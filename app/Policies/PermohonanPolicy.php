@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\User;
+use App\Models\Permohonan;
+
+class PermohonanPolicy
+{
+    /**
+     * Determine if the user can view the permohonan
+     */
+    public function view(User $user, Permohonan $permohonan): bool
+    {
+        // Admins can view all permohonan
+        if ($user->role === 'admin') {
+            return true;
+        }
+
+        // Participants can only view their own
+        return $user->id === $permohonan->user_id;
+    }
+
+    /**
+     * Determine if the user can create a permohonan
+     */
+    public function create(User $user): bool
+    {
+        return $user->role === 'participant';
+    }
+
+    /**
+     * Determine if the user can update the permohonan
+     */
+    public function update(User $user, Permohonan $permohonan): bool
+    {
+        // Admins can update all permohonan
+        if ($user->role === 'admin') {
+            return true;
+        }
+
+        // Participants can only update their own if still in Draf status
+        return $user->id === $permohonan->user_id && $permohonan->status === 'Draf';
+    }
+
+    /**
+     * Determine if the user can delete the permohonan
+     */
+    public function delete(User $user, Permohonan $permohonan): bool
+    {
+        // Admins can delete all permohonan
+        if ($user->role === 'admin') {
+            return true;
+        }
+
+        // Participants can only delete their own if still in Draf status
+        return $user->id === $permohonan->user_id && $permohonan->status === 'Draf';
+    }
+}

@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Permohonan extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    private const TAHAP_TRL_OPTIONS = [
+        'TRL 4' => 'TRL 4 - Sistem / teknologi disahkan di makmal',
+        'TRL 5' => 'TRL 5 - Sistem / teknologi disahkan dalam simulasi persekitaran sebenar',
+        'TRL 6' => 'TRL 6 - Sistem / teknologi digunakan dalam persekitaran sebenar',
+        'TRL 7' => 'TRL 7 - Sistem / teknologi beroperasi sepenuhnya dalam persekitaran sebenar',
+        'TRL 8' => 'TRL 8 - Sistem / teknologi telah lengkap dan layak digunakan',
+        'TRL 9' => 'TRL 9 - Sistem / teknologi telah terbukti dalam persekitaran sebenar',
+    ];
+
+    protected $table = 'permohonan';
+
+    protected $fillable = [
+        'user_id',
+        'nama_syarikat',
+        'no_pendaftaran_syarikat',
+        'tahun_penubuhan',
+        'alamat_syarikat',
+        'kategori_syarikat',
+        'bidang_perniagaan',
+        'ketua_nama',
+        'ketua_nokp',
+        'ketua_jawatan',
+        'ketua_emel',
+        'ketua_telefon',
+        'ketua_hp',
+        'pengalaman_teknologi_kuantum',
+        'tajuk_cadangan',
+        'tahap_trl',
+        'skop_projek',
+        'objektif_projek',
+        'hasil_dijangka',
+        'kategori_cadangan',
+        'perlukan_geran',
+        'jumlah_geran',
+        'sumber_sokongan',
+        'keperluan_khas',
+        'status',
+        'catatan_penolakan',
+        'dokumen_profil_syarikat',
+        'dokumen_ssm',
+        'dokumen_cv_pasukan',
+        'dokumen_cadangan_penuh',
+        'dokumen_garis_masa',
+        'dokumen_jadual_perancangan',
+        'nama_penandatangan',
+        'jawatan_penandatangan',
+        'tarikh_pengesahan',
+        'tandatangan_digital',
+    ];
+
+    protected $casts = [
+        'tahun_penubuhan' => 'integer',
+        'perlukan_geran' => 'boolean',
+        'jumlah_geran' => 'decimal:2',
+        'tarikh_pengesahan' => 'date',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public static function tahapTrlOptions(): array
+    {
+        return self::TAHAP_TRL_OPTIONS;
+    }
+
+    public function getTahapTrlLabelAttribute(): string
+    {
+        return self::TAHAP_TRL_OPTIONS[$this->tahap_trl] ?? $this->tahap_trl;
+    }
+
+    public function ahliProjek(): HasMany
+    {
+        return $this->hasMany(AhliProjek::class);
+    }
+
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(StatusHistory::class)->orderBy('created_at', 'desc');
+    }
+}

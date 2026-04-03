@@ -1,0 +1,108 @@
+SISTEM PENGURUSAN DAN
+PEMANTAUAN PROGRAM [SP3]
+
+BAHAGIAN PENGURUSAN PROJEK | PTPKM@CSCDC
+
+ringkasan ttg sistem :
+Sistem SP3-POC PQC adalah untuk menguruskan permohonan bagi pelaksanaan
+Program POC PQC Initiatif Sandbox Pelan Migrasi PQC Kebangsaan.
+
+Objektif sistem :Mengurus dan memantau permohonan pelaksanaan program POC PQC
+secara atas talian bagi memudahkan proses pemantauan kerja.
+
+Fungsi & Ciri-ciri Sistem :
+1. Pendaftaran permohonan secara online
+2. Dashboard pemantauan permohonan
+3. Pemakluman Pengesahan/Kelulusan atas talian
+4. Penilaian pemarkahan secara atas talian oleh panel penilai
+5. Dokumen serahan dimuatnaik/muat turun melalui sistem
+6. Sistem akan menghantar e-mel peringatan kepada peserta
+
+Pengguna sistem :
+1. peserta program POC PQC
+2. pengarah
+3. panel penilai
+4. ketua pmo
+5. sekretariat
+6. pentadbir sistem
+
+
+modul sistem :
+1. Modul permohonan
+2. Modul Serahan Dokumen
+3. Modul Pengurusan Geran
+4. Modul Perlantikan Panel Penilai
+5. Modul Penilaian
+6. Modul Laporan & Statistik
+7. Modul Pengurusan Pengguna
+8. Modul Log Aktiviti
+
+Modul permohonan
+- Borang permohonan atas talian
+    Maklumat permohonan:
+    - Nama syarikat
+    - No. pendaftaran syarikat
+    - Tahun penubuhan syarikat
+    - Alamat syarikat (berdaftar)
+    - Kategori syarikat (Syarikat Bumiputera /GLC/Akademik/Badan Berkanun/Agensi Kerajaan/Lain-lain)
+    - Bidang perniagaan
+    - Nama Ketua PROJEK
+    - Nokp Ketua PROJEK
+    - Jawatan Ketua PROJEK
+    - Emel Ketua PROJEK
+    - No. telefon Ketua PROJEK
+    - No.hp Ketua PROJEK
+
+    Maklumat Ahli PROJEK (boleh tambah lebih dari 1 ahli):
+      - Nama Ahli PROJEK
+      - Nokp Ahli PROJEK
+      - Jawatan Ahli PROJEK
+      - Emel Ahli PROJEK
+      - No.hp Ahli PROJEK
+    Maklumat latar belakang syarikat
+        - tempoh penglibatan dalam bidang teknologi kuantum  bulan/tahun
+        - pengalaman syarikat dalam bidang teknologi kuantum (nyatakan projek yang pernah dijalankan)
+        tahun
+        nama_projek
+        Status (aktif/tidak aktif/tamat)
+
+    Maklumat Umum cadangan Teknologi POC PQC
+        - Tajuk cadangan POC PQC
+        - Tahap TRL (pilih satu)
+        - Skop projek (pilih satu)
+        - Objektif projek
+        - Hasil yang dijangka
+        - Kategori
+
+    Sumber dan Keperluan Projek
+        - perlukan geran ? ya/tidak
+        - jika ya, nyatakan jumlah geran yang dipohon (RM)
+        - sumber tambahan / sokongan (Sumber kewangan atau teknikal lain seperti rakan kongsi, geran lain, dsb)
+        - keperluan khas (peralatan / kemudahan makmal / akses khusus / dll)
+
+    Muat naik dokumen sokongan
+        - Profil syarikat (PDF)
+        - Salinan Pendaftaran Syarikat SSM (PDF)
+        - CV Pasukan teknikal (PDF)
+        - Kertas Cadangan Penuh (PDF)
+        - Garis Masa Pelaksanaan Projek - 6 bulan (PDF)
+        - Jadual Perancangan Projek - 6 bulan (Excel)
+
+    Perakuan dan pengesahan
+        - Pernyataan kebenaran maklumat
+        - Tandatangan digital & cop syarikat
+        - Tarikh
+        - Nama penuh
+        - Jawatan
+
+    
+
+- Senaraian permohonan
+- Paparan status permohonan
+
+
+
+
+
+
+
