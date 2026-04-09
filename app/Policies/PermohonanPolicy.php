@@ -7,13 +7,18 @@ use App\Models\Permohonan;
 
 class PermohonanPolicy
 {
+    private function isStaff(User $user): bool
+    {
+        return $user->role !== 'participant';
+    }
+
     /**
      * Determine if the user can view the permohonan
      */
     public function view(User $user, Permohonan $permohonan): bool
     {
-        // Admins can view all permohonan
-        if ($user->role === 'admin') {
+        // Staff roles can view all permohonan
+        if ($this->isStaff($user)) {
             return true;
         }
 
@@ -34,8 +39,8 @@ class PermohonanPolicy
      */
     public function update(User $user, Permohonan $permohonan): bool
     {
-        // Admins can update all permohonan
-        if ($user->role === 'admin') {
+        // Staff roles can update all permohonan
+        if ($this->isStaff($user)) {
             return true;
         }
 
@@ -48,8 +53,8 @@ class PermohonanPolicy
      */
     public function delete(User $user, Permohonan $permohonan): bool
     {
-        // Admins can delete all permohonan
-        if ($user->role === 'admin') {
+        // Staff roles can delete all permohonan
+        if ($this->isStaff($user)) {
             return true;
         }
 

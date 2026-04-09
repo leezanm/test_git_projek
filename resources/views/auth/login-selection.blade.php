@@ -29,7 +29,7 @@
                 </div>
 
                 <div class="p-8">
-                    <p class="text-gray-600 text-sm mb-6">Gunakan No. SSM anda untuk mengakses portal peserta program PQC.</p>
+                    <p class="text-gray-600 text-sm mb-6">Gunakan ID PQC anda untuk mengakses portal peserta program PQC.</p>
                     <a href="{{ route('login') }}" class="block w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold py-3 px-4 rounded-lg transition text-center">
                         Masuk Sebagai Peserta
                     </a>

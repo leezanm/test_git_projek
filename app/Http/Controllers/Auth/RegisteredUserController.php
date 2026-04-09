@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -36,18 +35,27 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $normalizedNoSsm = strtoupper($request->string('no_ssm')->trim()->value());
+        $pqcId = User::generatePqcId($normalizedNoSsm);
+
         $user = User::create([
-            'no_ssm' => $request->no_ssm,
-            'company_name' => $request->company_name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'participant',
-        ]);
+        'name' => $request->company_name,
+        'no_ssm' => $normalizedNoSsm,
+        'pqc_id' => $pqcId,
+        'company_name' => $request->company_name,
+        'email' => $request->email, 
+        'password' => Hash::make($request->password),
+        'role' => 'participant',
+    ]);
 
-        event(new Registered($user));
+        Auth::guard('participant')->login($user);
+        $request->session()->regenerate();
 
-        Auth::login($user);
+        // Send verification email after the response is returned — non-blocking
+        dispatch(function () use ($user) {
+            $user->sendEmailVerificationNotification();
+        })->afterResponse();
 
-        return redirect()->route('dashboard')->with('success', 'Akaun berjaya dibuat sebagai ' . $request->company_name . '. Selamat datang!');
+        return redirect()->route('verification.notice')->with('success', 'Akaun berjaya dibuat sebagai ' . $request->company_name . '. ID log masuk anda: ' . $pqcId . '. Sila semak e-mel anda untuk mengesahkan akaun dalam tempoh 24 jam.');
     }
 }

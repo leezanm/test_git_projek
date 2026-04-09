@@ -84,9 +84,12 @@
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Status Semasa</h3>
                 <span class="inline-block px-4 py-2 rounded-full text-sm font-medium
                     @if($permohonan->status === 'Draf') bg-gray-100 text-gray-800
-                    @elseif($permohonan->status === 'Dikemukakan') bg-blue-100 text-blue-800
-                    @elseif($permohonan->status === 'Semakan') bg-yellow-100 text-yellow-800
-                    @elseif($permohonan->status === 'Diluluskan') bg-green-100 text-green-800
+                    @elseif($permohonan->status === 'Baru') bg-blue-100 text-blue-800
+                    @elseif($permohonan->status === 'Sedang Diproses') bg-yellow-100 text-yellow-800
+                    @elseif($permohonan->status === 'Menunggu Dokumen Perjanjian') bg-indigo-100 text-indigo-800
+                    @elseif($permohonan->status === 'Menunggu Surat Tawaran MKN') bg-purple-100 text-purple-800
+                    @elseif($permohonan->status === 'Semakan Perjanjian') bg-amber-100 text-amber-800
+                    @elseif($permohonan->status === 'Selesai Perjanjian') bg-green-100 text-green-800
                     @else bg-red-100 text-red-800
                     @endif
                 ">

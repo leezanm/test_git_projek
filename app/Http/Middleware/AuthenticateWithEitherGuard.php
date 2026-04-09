@@ -18,6 +18,22 @@ class AuthenticateWithEitherGuard
             return $next($request);
         }
 
+        // Recovery path for legacy sessions that were logged into the default web guard
+        if (Auth::guard('web')->check()) {
+            $user = Auth::guard('web')->user();
+            Auth::guard('web')->logout();
+
+            if ($user && $user->role === 'participant') {
+                Auth::guard('participant')->login($user);
+            } elseif ($user) {
+                Auth::guard('staff')->login($user);
+            }
+
+            $request->session()->regenerate();
+
+            return $next($request);
+        }
+
         return redirect()->route('login.selection')->with('warning', 'Sila log masuk terlebih dahulu.');
     }
 }

@@ -58,6 +58,7 @@
                         <span>Senarai Permohonan</span>
                     </a>
                 @else
+                    @php $myApp = auth()->user()->permohonan()->first(); @endphp
                     <a href="{{ route('permohonan.index') }}" class="flex items-center px-4 py-3 rounded-lg {{ request()->routeIs('permohonan.*') ? 'bg-blue-600' : 'hover:bg-blue-600' }} transition">
                         <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
@@ -65,8 +66,24 @@
                         <span>Permohonan Saya</span>
                     </a>
 
+                    @if($myApp)
+                        <a href="{{ route('perjanjian.index', $myApp->id) }}" class="flex items-center px-4 py-3 rounded-lg ml-4 {{ request()->routeIs('perjanjian.*') ? 'bg-blue-600 text-white' : 'text-blue-100 hover:text-white hover:bg-blue-600' }} transition text-sm">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <span>Modul Perjanjian</span>
+                        </a>
+                    @else
+                        <span class="flex items-center px-4 py-3 rounded-lg ml-4 text-blue-200/70 transition text-sm cursor-not-allowed opacity-75" title="Buat permohonan dahulu untuk akses Modul Perjanjian">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <span>Modul Perjanjian</span>
+                        </span>
+                    @endif
+
                     <!-- Buat Permohonan - Only if no existing application -->
-                    @if(!auth()->user()->permohonan()->exists())
+                    @if(!$myApp)
                         <a href="{{ route('permohonan.create') }}" class="flex items-center px-4 py-3 rounded-lg ml-4 text-blue-100 hover:text-white hover:bg-blue-600 transition text-sm bg-blue-600">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
@@ -83,6 +100,14 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                         </svg>
                         <span>Senarai Permohonan</span>
+                    </a>
+
+                    <!-- Modul Perjanjian (Staff) -->
+                    <a href="{{ route('permohonan.index') }}" class="flex items-center px-4 py-3 rounded-lg ml-4 {{ request()->routeIs('perjanjian.*') ? 'bg-blue-600 text-white' : 'text-blue-100 hover:text-white hover:bg-blue-600' }} transition text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <span>Modul Perjanjian</span>
                     </a>
 
                     <!-- Buat Permohonan -->

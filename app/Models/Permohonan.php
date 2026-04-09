@@ -60,6 +60,7 @@ class Permohonan extends Model
         'jawatan_penandatangan',
         'tarikh_pengesahan',
         'tandatangan_digital',
+        'perjanjian_submitted_at',
     ];
 
     protected $casts = [
@@ -67,6 +68,7 @@ class Permohonan extends Model
         'perlukan_geran' => 'boolean',
         'jumlah_geran' => 'decimal:2',
         'tarikh_pengesahan' => 'date',
+        'perjanjian_submitted_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
@@ -92,5 +94,10 @@ class Permohonan extends Model
     public function statusHistories(): HasMany
     {
         return $this->hasMany(StatusHistory::class)->orderBy('created_at', 'desc');
+    }
+
+    public function perjanjianDocuments(): HasMany
+    {
+        return $this->hasMany(PerjanjianDocument::class);
     }
 }

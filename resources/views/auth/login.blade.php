@@ -25,6 +25,12 @@
             </div>
 
             <div class="p-8">
+                <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
+                    <p class="text-sm font-semibold">Peringatan Format ID Login Peserta</p>
+                    <p class="mt-1 text-sm">Masukkan ID dalam format <strong>PQC + No SSM</strong> (contoh: <strong>PQC5555555A</strong>).</p>
+                    <p class="mt-1 text-xs">No SSM sahaja tanpa awalan PQC tidak boleh digunakan untuk log masuk.</p>
+                </div>
+
                 @if ($errors->any())
                     <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
                         <h3 class="text-red-800 font-semibold mb-2 flex items-center">
@@ -44,20 +50,21 @@
                 <form action="{{ route('login') }}" method="POST" class="space-y-6">
                     @csrf
 
-                    <!-- No. SSM -->
+                    <!-- ID PQC -->
                     <div>
-                        <label for="no_ssm" class="block text-sm font-medium text-gray-700 mb-2">No. SSM</label>
+                        <label for="pqc_id" class="block text-sm font-medium text-gray-700 mb-2">ID PQC</label>
                         <input
                             type="text"
-                            id="no_ssm"
-                            name="no_ssm"
-                            value="{{ old('no_ssm') }}"
+                            id="pqc_id"
+                            name="pqc_id"
+                            value="{{ old('pqc_id') }}"
                             required
                             autofocus
-                            pattern="[a-zA-Z0-9]*"
+                            pattern="[Pp][Qq][Cc][a-zA-Z0-9]+"
                             class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition"
-                            placeholder="e.g., 123456ABB1234"
+                            placeholder="Contoh: PQC5555555A"
                         >
+                        <p class="text-xs text-gray-500 mt-1">Format wajib: PQC + No SSM (contoh: PQC5555555A).</p>
                     </div>
 
                     <!-- Password -->

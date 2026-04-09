@@ -24,6 +24,11 @@
                 @if($permohonan->status === 'Draf') bg-gray-200 text-gray-800
                 @elseif($permohonan->status === 'Baru') bg-blue-200 text-blue-800
                 @elseif($permohonan->status === 'Sedang Diproses') bg-yellow-200 text-yellow-800
+                @elseif($permohonan->status === 'Menunggu Dokumen Perjanjian') bg-indigo-200 text-indigo-800
+                @elseif($permohonan->status === 'Menunggu Surat Tawaran MKN') bg-purple-200 text-purple-800
+                @elseif($permohonan->status === 'Semakan Perjanjian') bg-amber-200 text-amber-800
+                @elseif($permohonan->status === 'Ditolak (Pembetulan)') bg-red-200 text-red-800
+                @elseif($permohonan->status === 'Selesai Perjanjian') bg-green-200 text-green-800
                 @else bg-gray-200 text-gray-800
                 @endif
             ">
@@ -328,6 +333,15 @@
                     </form>
                     <a href="{{ route('permohonan.edit', $permohonan->id) }}" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium inline-block">
                         Kemaskini Permohonan
+                    </a>
+                @endif
+
+                @if (
+                    auth()->user()->role !== 'participant'
+                    || in_array($permohonan->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'])
+                )
+                    <a href="{{ route('perjanjian.index', $permohonan->id) }}" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium inline-block">
+                        Modul Perjanjian
                     </a>
                 @endif
             </div>

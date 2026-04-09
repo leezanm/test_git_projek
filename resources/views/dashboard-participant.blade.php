@@ -121,6 +121,11 @@
                             @if($application->status === 'Draf') bg-gray-200 text-gray-800
                             @elseif($application->status === 'Baru') bg-blue-200 text-blue-800
                             @elseif($application->status === 'Sedang Diproses') bg-yellow-200 text-yellow-800
+                            @elseif($application->status === 'Menunggu Dokumen Perjanjian') bg-indigo-200 text-indigo-800
+                            @elseif($application->status === 'Menunggu Surat Tawaran MKN') bg-purple-200 text-purple-800
+                            @elseif($application->status === 'Semakan Perjanjian') bg-amber-200 text-amber-800
+                            @elseif($application->status === 'Ditolak (Pembetulan)') bg-red-200 text-red-800
+                            @elseif($application->status === 'Selesai Perjanjian') bg-green-200 text-green-800
                             @else bg-gray-200 text-gray-800
                             @endif
                         ">
@@ -128,6 +133,11 @@
                                 @case('Draf') Draf (Draft) @break
                                 @case('Baru') Telah Dihantar (Submitted) @break
                                 @case('Sedang Diproses') Sedang Diproses (In Progress) @break
+                                @case('Menunggu Dokumen Perjanjian') Menunggu Dokumen Perjanjian @break
+                                @case('Menunggu Surat Tawaran MKN') Menunggu Surat Tawaran MKN @break
+                                @case('Semakan Perjanjian') Semakan Perjanjian @break
+                                @case('Ditolak (Pembetulan)') Ditolak (Pembetulan) @break
+                                @case('Selesai Perjanjian') Selesai Perjanjian @break
                                 @default {{ $application->status }}
                             @endswitch
                         </span>
@@ -237,6 +247,7 @@
                         </svg>
                         Lihat Perincian (Baca Sahaja)
                     </a>
+
                     @endif
                 </div>
             </div>

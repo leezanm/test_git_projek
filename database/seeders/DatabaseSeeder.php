@@ -39,6 +39,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Encik Ahmad Karim',
                 'password' => Hash::make('password'),
                 'no_ssm' => 'SSM001122',
+                'pqc_id' => User::generatePqcId('SSM001122'),
                 'company_name' => 'TechNext Solutions Sdn Bhd',
                 'role' => 'participant',
             ]
@@ -113,6 +114,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Puan Siti Nurhaliza',
                 'password' => Hash::make('password'),
                 'no_ssm' => 'SSM003344',
+                'pqc_id' => User::generatePqcId('SSM003344'),
                 'company_name' => 'Innovation Labs Malaysia Sdn Bhd',
                 'role' => 'participant',
             ]
@@ -201,6 +203,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Tuan Ravi Shankar',
                 'password' => Hash::make('password'),
                 'no_ssm' => 'SSM-005566',
+                'pqc_id' => User::generatePqcId('SSM-005566'),
                 'company_name' => 'Quantum Secure Technologies Sdn Bhd',
                 'role' => 'participant',
             ]

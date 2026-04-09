@@ -7,6 +7,7 @@ use App\Models\AhliProjek;
 use App\Models\KategoriCadangan;
 use App\Models\StatusHistory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -18,8 +19,13 @@ class PermohonanController extends Controller
      */
     public function index(): View
     {
-        $permohonan = Permohonan::where('user_id', auth()->id())
-            ->paginate(10);
+        $query = Permohonan::query();
+
+        if (Auth::user()?->role === 'participant') {
+            $query->where('user_id', Auth::id());
+        }
+
+        $permohonan = $query->latest()->paginate(10);
 
         return view('permohonan.index', compact('permohonan'));
     }
@@ -29,9 +35,12 @@ class PermohonanController extends Controller
      */
     public function create()
     {
+        /** @var \App\Models\User|null $currentUser */
+        $currentUser = Auth::user();
+
         // Check if participant already has an application
-        if (auth()->user()->role === 'participant') {
-            $existingApplication = auth()->user()->permohonan()->first();
+        if ($currentUser && $currentUser->role === 'participant') {
+            $existingApplication = $currentUser->permohonan()->first();
             if ($existingApplication) {
                 return redirect()->route('dashboard')
                     ->with('warning', 'Anda hanya boleh membuat satu permohonan. Sila kemaskini permohonan sedia ada anda.');
@@ -68,7 +77,9 @@ class PermohonanController extends Controller
             'ketua_emel' => 'required|email',
             'ketua_telefon' => 'required|string',
             'ketua_hp' => 'required|string',
-            'tahun_bulan_penglibatan' => 'required|regex:/^\d+\/\d+$/',
+            'tahun_bulan_penglibatan' => 'nullable|required_without_all:tempoh_tahun_penglibatan,tempoh_bulan_penglibatan|regex:/^\d+\/\d+$/',
+            'tempoh_tahun_penglibatan' => 'nullable|integer|min:0',
+            'tempoh_bulan_penglibatan' => 'nullable|integer|min:0|max:12',
             'pengalaman_teknologi_kuantum' => 'nullable|string',
             'tahun_penglibatan.*' => 'nullable|integer|min:0|max:' . date('Y'),
             'nama_projek.*' => 'nullable|string|max:255',
@@ -92,18 +103,23 @@ class PermohonanController extends Controller
             'ahli_hp.*' => 'nullable|string',
         ]);
 
+        if (empty($validated['tahun_bulan_penglibatan']) && isset($validated['tempoh_tahun_penglibatan'], $validated['tempoh_bulan_penglibatan'])) {
+            $validated['tahun_bulan_penglibatan'] = $validated['tempoh_tahun_penglibatan'] . '/' . $validated['tempoh_bulan_penglibatan'];
+        }
+
         // Parse tahun/bulan format
         [$tahun, $bulan] = explode('/', $validated['tahun_bulan_penglibatan']);
 
-        $validated['user_id'] = auth()->id();
-        $validated['nama_syarikat'] = auth()->user()->company_name;
-        $validated['no_pendaftaran_syarikat'] = auth()->user()->no_ssm;
+        $validated['user_id'] = Auth::id();
+        $validated['nama_syarikat'] = Auth::user()?->company_name;
+        $validated['no_pendaftaran_syarikat'] = Auth::user()?->no_ssm;
         $validated['status'] = 'Draf';
         $validated['tahun_penglibatan'] = (int)$tahun;
         $validated['bulan_penglibatan'] = (int)$bulan;
 
         // Remove the combined field before inserting
         unset($validated['tahun_bulan_penglibatan']);
+        unset($validated['tempoh_tahun_penglibatan'], $validated['tempoh_bulan_penglibatan']);
 
         // Collect project data
         $projects = [];
@@ -130,7 +146,7 @@ class PermohonanController extends Controller
             'permohonan_id' => $permohonan->id,
             'old_status' => null,
             'new_status' => 'Draf',
-            'changed_by' => auth()->id(),
+            'changed_by' => Auth::id(),
             'created_at' => now(),
         ]);
 
@@ -206,7 +222,9 @@ class PermohonanController extends Controller
             'ketua_emel' => 'required|email',
             'ketua_telefon' => 'required|string',
             'ketua_hp' => 'required|string',
-            'tahun_bulan_penglibatan' => 'required|regex:/^\d+\/\d+$/',
+            'tahun_bulan_penglibatan' => 'nullable|required_without_all:tempoh_tahun_penglibatan,tempoh_bulan_penglibatan|regex:/^\d+\/\d+$/',
+            'tempoh_tahun_penglibatan' => 'nullable|integer|min:0',
+            'tempoh_bulan_penglibatan' => 'nullable|integer|min:0|max:12',
             'pengalaman_teknologi_kuantum' => 'nullable|string',
             'tahun_penglibatan.*' => 'nullable|integer|min:0|max:' . date('Y'),
             'nama_projek.*' => 'nullable|string|max:255',
@@ -230,16 +248,21 @@ class PermohonanController extends Controller
             'ahli_hp.*' => 'nullable|string',
         ]);
 
+        if (empty($validated['tahun_bulan_penglibatan']) && isset($validated['tempoh_tahun_penglibatan'], $validated['tempoh_bulan_penglibatan'])) {
+            $validated['tahun_bulan_penglibatan'] = $validated['tempoh_tahun_penglibatan'] . '/' . $validated['tempoh_bulan_penglibatan'];
+        }
+
         // Parse tahun/bulan format
         [$tahun, $bulan] = explode('/', $validated['tahun_bulan_penglibatan']);
 
-        $validated['nama_syarikat'] = auth()->user()->company_name;
-        $validated['no_pendaftaran_syarikat'] = auth()->user()->no_ssm;
+        $validated['nama_syarikat'] = Auth::user()?->company_name;
+        $validated['no_pendaftaran_syarikat'] = Auth::user()?->no_ssm;
         $validated['tahun_penglibatan'] = (int)$tahun;
         $validated['bulan_penglibatan'] = (int)$bulan;
 
         // Remove the combined field before updating
         unset($validated['tahun_bulan_penglibatan']);
+        unset($validated['tempoh_tahun_penglibatan'], $validated['tempoh_bulan_penglibatan']);
 
         // Collect project data
         $projects = [];
@@ -265,7 +288,7 @@ class PermohonanController extends Controller
                 'permohonan_id' => $permohonan->id,
                 'old_status' => $permohonan->status,
                 'new_status' => $validated['status'],
-                'changed_by' => auth()->id(),
+                'changed_by' => Auth::id(),
                 'created_at' => now(),
             ]);
         }
@@ -318,7 +341,7 @@ class PermohonanController extends Controller
             'permohonan_id' => $permohonan->id,
             'old_status' => $oldStatus,
             'new_status' => 'Baru',
-            'changed_by' => auth()->id(),
+            'changed_by' => Auth::id(),
             'created_at' => now(),
         ]);
 

@@ -202,14 +202,15 @@
                 <h2 class="text-2xl font-bold text-gray-900 mb-6">Latar Belakang & Kepakaran Syarikat</h2>
 
                 <label class="block text-sm font-medium text-gray-700 mb-4">Tempoh penglibatan syarikat dalam Kriptografi / Keselamatan Siber</label>
+                <input type="hidden" id="tahun_bulan_penglibatan" name="tahun_bulan_penglibatan" value="{{ old('tahun_bulan_penglibatan') }}">
                 <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
                     <div>
-                        <label for="tahun_penglibatan" class="text-sm font-medium text-gray-700 mb-2">Tahun</label>
-                        <input type="text" id="tahun_penglibatan" name="tahun_penglibatan" value="{{ old('tahun_penglibatan') }}" placeholder="Tahun" pattern="\d+" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-300">
+                        <label for="tempoh_tahun_penglibatan" class="text-sm font-medium text-gray-700 mb-2">Tahun</label>
+                        <input type="text" id="tempoh_tahun_penglibatan" name="tempoh_tahun_penglibatan" value="{{ old('tempoh_tahun_penglibatan') }}" placeholder="Tahun" pattern="\d+" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-300">
                     </div>
                     <div>
-                        <label for="bulan_penglibatan" class="text-sm font-medium text-gray-700 mb-2">Bulan</label>
-                        <input type="text" id="bulan_penglibatan" name="bulan_penglibatan" value="{{ old('bulan_penglibatan') }}" placeholder="Bulan" pattern="\d+" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-300">
+                        <label for="tempoh_bulan_penglibatan" class="text-sm font-medium text-gray-700 mb-2">Bulan</label>
+                        <input type="text" id="tempoh_bulan_penglibatan" name="tempoh_bulan_penglibatan" value="{{ old('tempoh_bulan_penglibatan') }}" placeholder="Bulan" pattern="\d+" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-300">
                     </div>
                 </div>
 
@@ -268,7 +269,7 @@
                             @endforeach
                         </select>
                     </div>
-                    {{-- <div>
+                    <div>
                         <label for="skop_projek" class="block text-sm font-medium text-gray-700 mb-2">Skop Projek *</label>
                         <select id="skop_projek" name="skop_projek" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                             <option value="">-- Pilih Skop --</option>
@@ -276,7 +277,7 @@
                                 <option value="{{ $skop }}" {{ old('skop_projek') === $skop ? 'selected' : '' }}>{{ $skop }}</option>
                             @endforeach
                         </select>
-                    </div> --}}
+                    </div>
                 </div>
 
                 <div class="mb-6">
@@ -439,7 +440,22 @@ document.addEventListener('DOMContentLoaded', function() {
     const projekContainer = document.getElementById('projek-container');
     const currentTabSpan = document.getElementById('currentTab');
     const progressBar = document.getElementById('progressBar');
+    const form = document.querySelector('form[action="{{ route('permohonan.store') }}"]');
+    const tempohTahunInput = document.getElementById('tempoh_tahun_penglibatan');
+    const tempohBulanInput = document.getElementById('tempoh_bulan_penglibatan');
+    const tahunBulanCombinedInput = document.getElementById('tahun_bulan_penglibatan');
     let currentTab = 0;
+
+    function syncTempohPenglibatan() {
+        const tahun = (tempohTahunInput?.value || '').trim();
+        const bulan = (tempohBulanInput?.value || '').trim();
+
+        if (tahun && bulan) {
+            tahunBulanCombinedInput.value = `${tahun}/${bulan}`;
+        } else {
+            tahunBulanCombinedInput.value = '';
+        }
+    }
 
     function updateProgress() {
         const progress = ((currentTab + 1) / tabContents.length) * 100;
@@ -580,6 +596,13 @@ document.addEventListener('DOMContentLoaded', function() {
             jumlahGeranDiv.style.display = this.value === '1' ? 'block' : 'none';
         });
     });
+
+    tempohTahunInput?.addEventListener('input', syncTempohPenglibatan);
+    tempohBulanInput?.addEventListener('input', syncTempohPenglibatan);
+    form?.addEventListener('submit', syncTempohPenglibatan);
+
+    // Initialize combined value on load (including old input after validation errors)
+    syncTempohPenglibatan();
 
     showTab(0);
 });

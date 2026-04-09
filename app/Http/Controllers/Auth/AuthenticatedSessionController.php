@@ -24,24 +24,26 @@ class AuthenticatedSessionController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'no_ssm' => ['required', 'string', 'alpha_num'],
+            'pqc_id' => ['required', 'string', 'max:30', 'regex:/^[Pp][Qq][Cc][A-Za-z0-9]+$/'],
             'password' => ['required'],
         ]);
 
-        // Cari user berdasarkan no_ssm
-        $user = \App\Models\User::where('no_ssm', $request->no_ssm)->first();
+        $pqcId = strtoupper(trim($request->string('pqc_id')->value()));
+
+        // Cari user berdasarkan pqc_id
+        $user = \App\Models\User::where('pqc_id', $pqcId)->first();
 
         if (!$user || !\Illuminate\Support\Facades\Hash::check($request->password, $user->password)) {
             return back()->withErrors([
-                'no_ssm' => 'No. SSM atau kata laluan tidak sah.',
-            ])->onlyInput('no_ssm');
+                'pqc_id' => 'ID PQC atau kata laluan tidak sah.',
+            ])->onlyInput('pqc_id');
         }
 
         // Pastikan user adalah peserta
         if ($user->role !== 'participant') {
             return back()->withErrors([
-                'no_ssm' => 'Akaun kakitangan tidak boleh masuk melalui portal ini. Sila gunakan portal kakitangan.',
-            ])->onlyInput('no_ssm');
+                'pqc_id' => 'Akaun kakitangan tidak boleh masuk melalui portal ini. Sila gunakan portal kakitangan.',
+            ])->onlyInput('pqc_id');
         }
 
         // Login user
@@ -61,6 +63,10 @@ class AuthenticatedSessionController extends Controller
             Auth::guard('participant')->logout();
         } elseif (Auth::guard('staff')->check()) {
             Auth::guard('staff')->logout();
+        }
+
+        if (Auth::guard('web')->check()) {
+            Auth::guard('web')->logout();
         }
 
         $request->session()->invalidate();

@@ -28,14 +28,33 @@ Pengguna sistem :
 
 
 modul sistem :
-1. Modul permohonan
-2. Modul Serahan Dokumen
-3. Modul Pengurusan Geran
-4. Modul Perlantikan Panel Penilai
-5. Modul Penilaian
-6. Modul Laporan & Statistik
-7. Modul Pengurusan Pengguna
-8. Modul Log Aktiviti
+1. Modul pendaftaran
+2. Modul permohonan
+3. Modul perjanjian
+4. Modul Serahan Dokumen
+5. Modul Pengurusan Geran
+6. Modul Perlantikan Panel Penilai
+7. Modul Penilaian
+8. Modul Laporan & Statistik
+9. Modul Pengurusan Pengguna
+10. Modul Log Aktiviti
+
+Modul pendaftaran
+- Daftar menggunakan:
+    - NO SSM
+    - Email
+    - Password
+
+- create auto-generate ID:
+    - PQC [No SSM]
+
+- Email verifikasi(tempoh luput 24 jam)
+
+- Login:
+    - Peserta - guna PQC ID
+    - staff - guna email
+
+- Role-Based Access Control (RBAC)
 
 Modul permohonan
 - Borang permohonan atas talian
@@ -95,14 +114,57 @@ Modul permohonan
         - Nama penuh
         - Jawatan
 
-    
+Modul perjanjian
+Modul perjanjian (fokus semasa)
+- Sumber template dokumen: folder modulPerjanjianTemplates
+
+- Dokumen wajib (8 dokumen):
+    - 7 dokumen auto-generate dari template
+    - 1 dokumen Surat Tawaran (upload oleh sekretariat, bukan auto-generate)
+
+- Senarai template semasa dalam folder modulPerjanjianTemplates:
+    - Perakuan Di Bawah Akta Rahsia Rasmi_NDA.pdf
+    - Surat Perwakilan Kuasa.pdf
+    - Templat POC PQC Sandbox Disclosure Form.docx
+    - Templat Surat Akujanji Penyertaan & Geran Kebangsaan .docx
+    - Templat Surat Akujanji Penyertaan POC PQC Sandbox.docx
+    - Templat Surat Setuju Penyertaan (LOI) POC PQC Sandbox.docx
+    - Templat Surat Setuju Perjanjian Pemilikan Bersama IP.docx
+
+- Cadangan pemetaan dokumen sistem:
+    - Surat Perakuan Terima -> Templat POC PQC Sandbox Disclosure Form.docx
+    - Surat Aku Janji -> Templat Surat Akujanji Penyertaan POC PQC Sandbox.docx
+    - Surat Aku Janji (Geran) -> Templat Surat Akujanji Penyertaan & Geran Kebangsaan .docx
+    - Surat Perwakilan Kuasa -> Surat Perwakilan Kuasa.pdf
+    - Surat Setuju IP -> Templat Surat Setuju Perjanjian Pemilikan Bersama IP.docx
+    - NDA -> Perakuan Di Bawah Akta Rahsia Rasmi_NDA.pdf
+    - Surat Setuju Penyertaan (LOI) -> Templat Surat Setuju Penyertaan (LOI) POC PQC Sandbox.docx
+
+- Aliran proses modul:
+    - Sistem jana dokumen berdasarkan template apabila permohonan diluluskan
+    - Pengguna muat turun dokumen (PDF/docx, ikut template asal)
+    - Pengguna isi, tandatangan, dan muat naik semula dokumen lengkap
+    - Sekretariat muat naik Surat Tawaran daripada MKN
+    - Sistem sahkan 8/8 dokumen lengkap sebelum benarkan ke modul seterusnya
+
+- Validasi upload:
+    - format fail: PDF sahaja untuk dokumen yang ditandatangani
+    - saiz maksimum: 10MB setiap fail
+    - semua dokumen wajib lengkap sebelum status boleh berubah ke "Selesai Perjanjian"
+
+- Tindakan sekretariat:
+    - semak dokumen
+    - Lulus/Tolak
+    - jika Tolak, sistem simpan sebab penolakan dan minta pengguna muat naik semula
+
+- Status cadangan modul perjanjian:
+    - Draf
+    - Menunggu Dokumen Pengguna
+    - Menunggu Surat Tawaran MKN
+    - Semakan Sekretariat
+    - Ditolak (Pembetulan)
+    - Selesai Perjanjian
+
 
 - Senaraian permohonan
 - Paparan status permohonan
-
-
-
-
-
-
-
