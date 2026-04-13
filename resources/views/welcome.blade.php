@@ -1,78 +1,104 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SP3-POC PQC - Sistem Pengurusan dan Pemantauan Program</title>
+    <title>Program POC PQC — Inisiatif Sandbox Pelan Migrasi PQC Kebangsaan</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+        html { scroll-behavior: smooth; }
+        *, *::before, *::after { font-family: 'Inter', 'Segoe UI', sans-serif; box-sizing: border-box; }
 
-        .animate-fade-in-up {
-            animation: fadeInUp 0.6s ease-out;
+        .hero-section {
+            background:
+                radial-gradient(ellipse 80% 60% at 70% 40%, rgba(6,182,212,0.10) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 15% 80%, rgba(59,130,246,0.12) 0%, transparent 55%),
+                linear-gradient(150deg, #060d24 0%, #0d1f4a 30%, #0b3060 60%, #064060 100%);
         }
-
-        .gradient-text {
-            background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+        .hero-grid {
+            background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+        .grad-text {
+            background: linear-gradient(90deg, #38bdf8 0%, #67e8f9 50%, #a5f3fc 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        .pill-dark {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 14px; border-radius: 999px;
+            font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #67e8f9;
         }
-
-        .hero-gradient {
-            background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+        .pill-light {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 14px; border-radius: 999px;
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+            background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8;
         }
-
-        .float-animation {
-            animation: float 3s ease-in-out infinite;
+        .btn-glass {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.20);
+            color: #fff; padding: 12px 28px; border-radius: 12px;
+            font-weight: 600; font-size: 0.875rem; transition: background 0.2s, border-color 0.2s; text-decoration: none;
         }
-
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-20px);
-            }
+        .btn-glass:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.30); }
+        .info-card {
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 32px;
+            transition: box-shadow 0.25s, transform 0.25s;
         }
+        .info-card:hover { box-shadow: 0 12px 40px rgba(11,47,96,0.10); transform: translateY(-3px); }
+        .accent-card {
+            background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #1d4ed8;
+            border-radius: 0 16px 16px 0; padding: 18px 22px; transition: box-shadow 0.2s;
+        }
+        .accent-card:hover { box-shadow: 0 4px 16px rgba(29,78,216,0.08); }
+        .accent-card-green {
+            background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #16a34a;
+            border-radius: 0 16px 16px 0; padding: 18px 22px; transition: box-shadow 0.2s;
+        }
+        .accent-card-green:hover { box-shadow: 0 4px 16px rgba(22,163,74,0.08); }
+        .skop-card {
+            background: linear-gradient(145deg, #f8faff 0%, #fff 100%);
+            border: 1px solid #dbeafe; border-radius: 20px; padding: 28px;
+            transition: box-shadow 0.25s, transform 0.25s;
+        }
+        .skop-card:hover { box-shadow: 0 12px 40px rgba(29,78,216,0.10); transform: translateY(-3px); }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-white text-gray-900">
-    <!-- Navigation Bar -->
-    <nav class="sticky top-0 z-50 bg-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center gap-2">
-                    <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg flex items-center justify-center">
-                        <span class="text-white font-bold text-lg">SP</span>
-                    </div>
-                    <span class="font-bold text-xl text-gray-900">SP3-POC PQC</span>
-                </div>
+<body class="bg-slate-50 text-slate-900 antialiased">
 
-                <div class="flex items-center gap-4">
+    <!-- NAVBAR -->
+    <nav style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid #e2e8f0;box-shadow:0 1px 8px rgba(0,0,0,0.06);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="h-16 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div style="flex-shrink:0;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#1d4ed8,#0c3d72);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(29,78,216,0.30);">
+                        <span style="color:#fff;font-weight:900;font-size:11px;letter-spacing:-0.5px;">SP3</span>
+                    </div>
+                    <div class="hidden sm:block min-w-0">
+                        <p class="font-bold text-slate-800 text-sm leading-tight truncate">Program POC PQC Inisiatif Sandbox</p>
+                        <p class="text-xs text-slate-400 font-medium mt-0.5">Pelan Migrasi PQC Kebangsaan &middot; NACSA / PTPKM</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
                     @auth
-                        <a href="{{ route('dashboard') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition">
+                        <a href="{{ route('dashboard') }}" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;padding:9px 18px;border-radius:10px;font-weight:600;font-size:0.8rem;text-decoration:none;box-shadow:0 2px 8px rgba(29,78,216,0.30);">
+                            <svg style="width:15px;height:15px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                             Dashboard
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="text-blue-600 hover:text-blue-700 font-medium transition">
-                            Log Masuk
-                        </a>
-                        <a href="{{ route('register') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition">
-                            Pendaftaran
+                        <a href="{{ route('login') }}" class="hidden sm:inline text-slate-600 hover:text-blue-700 font-semibold text-sm transition-colors px-3 py-2" style="text-decoration:none;">Log Masuk</a>
+                        <a href="{{ route('register') }}" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;padding:9px 18px;border-radius:10px;font-weight:600;font-size:0.8rem;text-decoration:none;box-shadow:0 2px 8px rgba(29,78,216,0.30);">
+                            Daftar Sekarang
                         </a>
                     @endauth
                 </div>
@@ -80,412 +106,182 @@
         </div>
     </nav>
 
-    <!-- Carousel Section -->
-    <section id="carousel-section" class="relative bg-gradient-to-br from-blue-50 to-blue-100 min-h-[500px] flex items-center overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12">
-            <div class="grid md:grid-cols-2 gap-12 items-center">
-                <div class="animate-fade-in-up">
-                    <!-- Carousel Content -->
-                    <div id="carousel" class="space-y-6">
-                        <!-- Slide 1 -->
-                        <div class="carousel-slide active">
-                            <div class="inline-block bg-blue-200 text-blue-800 px-4 py-2 rounded-full text-sm font-semibold mb-6">
-                                Slide 1 dari 3
-                            </div>
-                            <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-                                Sistem Pengurusan <br />
-                                <span class="gradient-text">Program POC PQC</span>
-                            </h1>
-                            <p class="text-xl text-gray-600 mb-8 leading-relaxed">
-                                Platform bersepadu untuk menguruskan dan memantau permohonan program POC PQC dengan mudah, cepat dan sistematik.
-                            </p>
-                        </div>
+    <!-- HERO -->
+    <section class="relative overflow-hidden" style="background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(6,182,212,0.14) 0%, transparent 60%), radial-gradient(ellipse 60% 80% at 15% 80%, rgba(59,130,246,0.14) 0%, transparent 55%), linear-gradient(150deg, #050b1f 0%, #0b1d47 30%, #0a3264 62%, #07496f 100%); background-image: linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px), radial-gradient(ellipse 80% 60% at 70% 40%, rgba(6,182,212,0.14) 0%, transparent 60%), radial-gradient(ellipse 60% 80% at 15% 80%, rgba(59,130,246,0.14) 0%, transparent 55%), linear-gradient(150deg, #050b1f 0%, #0b1d47 30%, #0a3264 62%, #07496f 100%); background-size: 60px 60px, 60px 60px, auto, auto, auto;">
+        <div style="position:absolute;top:-80px;right:-80px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.12),transparent 65%);pointer-events:none;"></div>
+        <div style="position:absolute;bottom:-60px;left:-60px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,0.10),transparent 65%);pointer-events:none;"></div>
 
-                        <!-- Slide 2 -->
-                        <div class="carousel-slide hidden">
-                            <div class="inline-block bg-green-200 text-green-800 px-4 py-2 rounded-full text-sm font-semibold mb-6">
-                                Slide 2 dari 3
-                            </div>
-                            <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-                                Kemudahan <br />
-                                <span class="gradient-text">Pendaftaran & Pemantauan</span>
-                            </h1>
-                            <p class="text-xl text-gray-600 mb-8 leading-relaxed">
-                                Daftar permohonan dengan hanya beberapa klik dan pantau status secara real-time melalui dashboard interaktif kami.
-                            </p>
-                        </div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 lg:pt-14 lg:pb-28">
+            <div class="max-w-3xl">
+                <span class="pill-dark">
+                    <svg style="width:11px;height:11px;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+                    Panggilan Penyertaan 2026
+                </span>
 
-                        <!-- Slide 3 -->
-                        <div class="carousel-slide hidden">
-                            <div class="inline-block bg-purple-200 text-purple-800 px-4 py-2 rounded-full text-sm font-semibold mb-6">
-                                Slide 3 dari 3
-                            </div>
-                            <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-                                Keselamatan & <br />
-                                <span class="gradient-text">Kepercayaan Data</span>
-                            </h1>
-                            <p class="text-xl text-gray-600 mb-8 leading-relaxed">
-                                Data anda dilindungi dengan enkripsi tingkat industri dan protokol keselamatan terkini untuk menjamin keselamatan informasi.
-                            </p>
-                        </div>
-                    </div>
+                <h1 class="mt-6 font-black text-white leading-tight tracking-tight" style="font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;text-shadow:0 2px 18px rgba(2,8,23,0.35);">
+                    Pelan Migrasi PQC Kebangsaan
+                    <span class="grad-text block mt-1">Program Inisiatif Sandbox POC PQC</span>
+                </h1>
 
-                    <!-- Carousel Controls -->
-                    <div class="flex gap-4 mt-8">
-                        <button id="prev-btn" class="bg-white border-2 border-blue-600 text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-lg font-semibold transition">← Sebelumnya</button>
-                        <button id="next-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition">Seterusnya →</button>
-                    </div>
+                <p class="mt-7 leading-relaxed" style="font-size:1.05rem;max-width:600px;color:#cfe6ff;">
+                    <strong class="text-white font-semibold">PTPKM</strong>, sebuah entiti di bawah pengurusan <strong class="text-white font-semibold">NACSA</strong>, telah diamanahkan untuk menerajui pelan migrasi PQC Malaysia bagi tahun 2025–2030. Program ini menyediakan platform khidmat nasihat teknikal dan pengurusan bagi Malaysia berhijrah kepada algoritma PQC demi menjamin keselamatan infrastruktur digital negara.
+                </p>
 
-                    <div class="mt-12 pt-8 border-t border-blue-200">
-                        <p class="text-sm text-gray-600 font-medium mb-4">Dipercayai oleh pengguna di:</p>
-                        <div class="flex gap-8 text-gray-500 text-sm">
-                            <span>Sektor Awam</span>
-                            <span>Institusi Pendidikan</span>
-                            <span>Organisasi Swasta</span>
-                        </div>
-                    </div>
+                @guest
+                <div class="mt-10 flex flex-wrap gap-3">
+                    <a href="{{ route('register') }}" style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1e3a8a;padding:13px 30px;border-radius:12px;font-weight:700;font-size:0.875rem;text-decoration:none;box-shadow:0 4px 20px rgba(0,0,0,0.20);">
+                        <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        Daftar Akaun Baharu
+                    </a>
+                    <a href="{{ route('login') }}" class="btn-glass">
+                        Log Masuk
+                        <svg style="width:15px;height:15px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </a>
                 </div>
+                @endguest
 
-                <div class="relative hidden md:block">
-                    <div class="absolute inset-0 bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl opacity-10"></div>
-                    <div class="relative bg-blue-600 rounded-2xl p-8 text-white shadow-2xl">
-                        <div class="space-y-4">
-                            <div class="bg-blue-500 rounded-lg p-4">
-                                <div class="text-sm font-medium mb-2">Jumlah Permohonan</div>
-                                <div class="text-3xl font-bold">1,234</div>
-                            </div>
-                            <div class="bg-blue-500 rounded-lg p-4">
-                                <div class="text-sm font-medium mb-2">Diluluskan</div>
-                                <div class="text-3xl font-bold text-green-300">856</div>
-                            </div>
-                            <div class="bg-blue-500 rounded-lg p-4">
-                                <div class="text-sm font-medium mb-2">Dalam Proses</div>
-                                <div class="text-3xl font-bold text-yellow-300">248</div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="mt-12 pt-8 flex flex-wrap gap-x-8 gap-y-3" style="border-top:1px solid rgba(255,255,255,0.10);">
+                    <span class="flex items-center gap-2 text-blue-300 text-sm font-medium">
+                        <svg style="width:15px;height:15px;color:#38bdf8;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                        Di bawah pengurusan NACSA
+                    </span>
+                    <span class="flex items-center gap-2 text-blue-300 text-sm font-medium">
+                        <svg style="width:15px;height:15px;color:#38bdf8;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
+                        Inisiatif Kebangsaan 2025–2030
+                    </span>
+                    <span class="flex items-center gap-2 text-blue-300 text-sm font-medium">
+                        <svg style="width:15px;height:15px;color:#38bdf8;" fill="currentColor" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/></svg>
+                        Syarikat &amp; Agensi Malaysia
+                    </span>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Program Info Cards Section -->
-    <section class="py-20 bg-white">
+    <!-- KELAYAKAN & OBJEKTIF -->
+    <section class="py-24 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16">
-                <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Maklumat Program POC PQC</h2>
-                <p class="text-xl text-gray-600">Pelajari tentang keistimewaan dan faedah program kami</p>
+                <span class="pill-light">Maklumat Program</span>
+                <h2 class="mt-4 text-3xl md:text-4xl font-black text-slate-900 tracking-tight">Kelayakan &amp; Objektif</h2>
+                <p class="mt-3 text-slate-500 max-w-md mx-auto text-base">Kriteria kelayakan dan matlamat utama program Sandbox POC PQC 2026.</p>
             </div>
 
-            <div class="grid md:grid-cols-3 gap-8">
-                <!-- Card 1 -->
-                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-8 hover:shadow-xl transition transform hover:scale-105">
-                    <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mb-4">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div class="info-card">
+                    <div class="flex items-center gap-4 mb-7">
+                        <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#eff6ff,#dbeafe);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <svg style="width:22px;height:22px;color:#1d4ed8;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">Siapa Yang Layak</h3>
                     </div>
-                    <h3 class="text-2xl font-bold text-gray-900 mb-3">Pendaftaran Termudah</h3>
-                    <p class="text-gray-600 mb-4">Proses pendaftaran permohonan yang ringkas dan mudah diikuti. Hanya memerlukan maklumat asas dan dokumen sokongan.</p>
-                    <ul class="space-y-2 text-sm text-gray-700">
-                        <li>✓ Isnin - Jumaat 9am - 5pm</li>
-                        <li>✓ Jawab balas dalam 5 hari kerja</li>
-                        <li>✓ Dokumen dijaga dengan selamat</li>
-                    </ul>
+                    <div class="space-y-3">
+                        <div class="accent-card"><p class="text-slate-700 text-sm leading-relaxed">Syarikat berdaftar di Malaysia atau agensi Malaysia.</p></div>
+                        <div class="accent-card"><p class="text-slate-700 text-sm leading-relaxed">Pakar dalam keselamatan ICT, kriptografi, atau sistem maklumat.</p></div>
+                        <div class="accent-card"><p class="text-slate-700 text-sm leading-relaxed">Mempunyai produk atau teknologi komersial yang sedia dikomersialkan <strong class="text-slate-800 font-semibold">(TRL 4+)</strong>.</p></div>
+                    </div>
                 </div>
 
-                <!-- Card 2 -->
-                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-8 hover:shadow-xl transition transform hover:scale-105">
-                    <div class="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center mb-4">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                        </svg>
+                <div class="info-card">
+                    <div class="flex items-center gap-4 mb-7">
+                        <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <svg style="width:22px;height:22px;color:#16a34a;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">Objektif Program</h3>
                     </div>
-                    <h3 class="text-2xl font-bold text-gray-900 mb-3">Pemantauan Real-Time</h3>
-                    <p class="text-gray-600 mb-4">Pantau status permohonan anda setiap masa melalui dashboard yang interaktif dan mudah difahami.</p>
-                    <ul class="space-y-2 text-sm text-gray-700">
-                        <li>✓ Notifikasi terkini setiap hari</li>
-                        <li>✓ Muat laporan pemantauan</li>
-                        <li>✓ Analitik terperinsi</li>
-                    </ul>
-                </div>
-
-                <!-- Card 3 -->
-                <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-8 hover:shadow-xl transition transform hover:scale-105">
-                    <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center mb-4">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-2xl font-bold text-gray-900 mb-3">Keselamatan Data Tinggi</h3>
-                    <p class="text-gray-600 mb-4">Semua data diasingkan dan dikodkan dengan teknologi enkripsi terkini untuk melindungi privasi anda.</p>
-                    <ul class="space-y-2 text-sm text-gray-700">
-                        <li>✓ Enkripsi SSL 256-bit</li>
-                        <li>✓ Backup harian</li>
-                        <li>✓ Sertifikasi keamanan</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Program Details Section -->
-    <section class="py-20 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid md:grid-cols-2 gap-12 items-center mb-16">
-                <div>
-                    <h2 class="text-4xl font-bold text-gray-900 mb-6">Keuntungan Program POC PQC</h2>
-                    <div class="space-y-6">
-                        <div class="flex gap-4">
-                            <div class="flex-shrink-0">
-                                <div class="flex items-center justify-center h-12 w-12 rounded-md bg-blue-600 text-white">
-                                    <span>1</span>
-                                </div>
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-bold text-gray-900">Peluang Pendanaan Penuh</h3>
-                                <p class="text-gray-600 mt-2">Dapatkan hingga 100% pembiayaan untuk projek inovatif anda dalam sektor teknologi.</p>
-                            </div>
-                        </div>
-                        <div class="flex gap-4">
-                            <div class="flex-shrink-0">
-                                <div class="flex items-center justify-center h-12 w-12 rounded-md bg-blue-600 text-white">
-                                    <span>2</span>
-                                </div>
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-bold text-gray-900">Bimbingan Teknikal</h3>
-                                <p class="text-gray-600 mt-2">Dapatkan sokongan daripada pakar industri sepanjang tempoh pelaksanaan projek.</p>
-                            </div>
-                        </div>
-                        <div class="flex gap-4">
-                            <div class="flex-shrink-0">
-                                <div class="flex items-center justify-center h-12 w-12 rounded-md bg-blue-600 text-white">
-                                    <span>3</span>
-                                </div>
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-bold text-gray-900">Pemasaran Bersama</h3>
-                                <p class="text-gray-600 mt-2">Manfaatkan platform pemasaran kami untuk mempromosikan produk inovasi anda.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-white rounded-xl shadow-lg p-8">
-                    <div class="space-y-6">
-                        <div class="border-l-4 border-blue-600 pl-6">
-                            <h3 class="font-bold text-gray-900 mb-2">Tempoh Permohonan</h3>
-                            <p class="text-gray-600">Sepanjang tahun (Rolling Basis)</p>
-                        </div>
-                        <div class="border-l-4 border-green-600 pl-6">
-                            <h3 class="font-bold text-gray-900 mb-2">Jumlah Pembiayaan</h3>
-                            <p class="text-gray-600">Sehingga RM 500,000 setiap projek</p>
-                        </div>
-                        <div class="border-l-4 border-purple-600 pl-6">
-                            <h3 class="font-bold text-gray-900 mb-2">Tempoh Projek</h3>
-                            <p class="text-gray-600">12 hingga 24 bulan</p>
-                        </div>
-                        <div class="border-l-4 border-orange-600 pl-6">
-                            <h3 class="font-bold text-gray-900 mb-2">Kategori Syarikat</h3>
-                            <p class="text-gray-600">Startup hingga SME termasuk non-bumiputera</p>
-                        </div>
+                    <div class="space-y-3">
+                        <div class="accent-card-green"><p class="text-slate-700 text-sm leading-relaxed">Melaksanakan piawaian PQC cadangan antarabangsa serta calon PQC MySEAL pada teknologi organisasi.</p></div>
+                        <div class="accent-card-green"><p class="text-slate-700 text-sm leading-relaxed">Menilai prestasi pada teknologi yang dicadangkan oleh organisasi.</p></div>
+                        <div class="accent-card-green"><p class="text-slate-700 text-sm leading-relaxed">Membina kerjasama dengan pakar keselamatan siber merentas pelbagai sektor.</p></div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Login & Register Section -->
-    <section class="py-20 bg-white">
+    <!-- SKOP PROGRAM -->
+    <section style="padding:80px 0;background:linear-gradient(180deg,#f1f5f9 0%,#e8eef7 100%);">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16">
-                <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Mula Perjalanan Anda</h2>
-                <p class="text-xl text-gray-600">Daftar akaun baru atau log masuk ke akaun sedia ada</p>
+                <span class="pill-light">Skop Pelaksanaan</span>
+                <h2 class="mt-4 text-3xl md:text-4xl font-black text-slate-900 tracking-tight">Skop Program</h2>
+                <p class="mt-3 text-slate-500 max-w-md mx-auto text-base">Tiga aktiviti teras yang akan dilaksanakan sepanjang program berjalan.</p>
             </div>
 
-            <div class="grid md:grid-cols-2 gap-12">
-                <!-- Register Card -->
-                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl shadow-lg p-8">
-                    <div class="text-center mb-8">
-                        <div class="inline-block bg-blue-600 text-white rounded-full p-4 mb-4">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m0 0h6m-6-6h6m0 0h6"></path>
-                            </svg>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="skop-card">
+                    <div class="flex items-center justify-between mb-5">
+                        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);display:flex;align-items:center;justify-content:center;">
+                            <svg style="width:20px;height:20px;color:#1d4ed8;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
                         </div>
-                        <h3 class="text-3xl font-bold text-gray-900 mb-2">Daftar Akaun Baru</h3>
-                        <p class="text-gray-600">Jika anda baru pertama kali, daftarkan akaun anda sekarang</p>
+                        <span style="font-size:2rem;font-weight:900;color:#60a5fa;letter-spacing:-1px;opacity:0.55;text-shadow:0 1px 0 rgba(255,255,255,0.65);">01</span>
                     </div>
-
-                    <div class="space-y-4 mb-8">
-                        <div class="flex gap-3">
-                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white flex-shrink-0">✓</span>
-                            <span class="text-gray-700">Proses pendaftaran cepat dan mudah</span>
-                        </div>
-                        <div class="flex gap-3">
-                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white flex-shrink-0">✓</span>
-                            <span class="text-gray-700">Hanya memerlukan SSM dan maklumat asas</span>
-                        </div>
-                        <div class="flex gap-3">
-                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white flex-shrink-0">✓</span>
-                            <span class="text-gray-700">Dapatkan akses segera ke sistem</span>
-                        </div>
-                        <div class="flex gap-3">
-                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white flex-shrink-0">✓</span>
-                            <span class="text-gray-700">Sokongan pelanggan 24/7</span>
-                        </div>
-                    </div>
-
-                    @guest
-                        <a href="{{ route('register') }}" class="block w-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-bold transition text-center transform hover:scale-105">
-                            Daftar Sekarang
-                        </a>
-                    @else
-                        <a href="{{ route('dashboard') }}" class="block w-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-bold transition text-center">
-                            Pergi ke Dashboard
-                        </a>
-                    @endguest
+                    <h4 class="font-bold text-slate-900 mb-3 text-base">Persekitaran Sandbox</h4>
+                    <p class="text-slate-500 text-sm leading-relaxed">Membangunkan persekitaran sandbox yang menjalankan piawaian PQC cadangan antarabangsa serta calon PQC MySEAL pada teknologi yang dicadangkan oleh organisasi.</p>
                 </div>
 
-                <!-- Login Card -->
-                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl shadow-lg p-8">
-                    <div class="text-center mb-8">
-                        <div class="inline-block bg-green-600 text-white rounded-full p-4 mb-4">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-                            </svg>
+                <div class="skop-card" style="background:linear-gradient(145deg,#f0f4ff 0%,#fff 100%);border-color:#c7d7fe;">
+                    <div class="flex items-center justify-between mb-5">
+                        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#e0e7ff,#c7d2fe);display:flex;align-items:center;justify-content:center;">
+                            <svg style="width:20px;height:20px;color:#4338ca;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                         </div>
-                        <h3 class="text-3xl font-bold text-gray-900 mb-2">Daftar Masuk</h3>
-                        <p class="text-gray-600">Sudah ada akaun? Log masuk untuk mengakses sistem</p>
+                        <span style="font-size:2rem;font-weight:900;color:#818cf8;letter-spacing:-1px;opacity:0.55;text-shadow:0 1px 0 rgba(255,255,255,0.65);">02</span>
                     </div>
-
-                    <div class="space-y-4 mb-8">
-                        <div class="flex gap-3">
-                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-green-600 text-white flex-shrink-0">✓</span>
-                            <span class="text-gray-700">Akses ke dashboard peribadi anda</span>
-                        </div>
-                        <div class="flex gap-3">
-                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-green-600 text-white flex-shrink-0">✓</span>
-                            <span class="text-gray-700">Pantau status permohonan secara real-time</span>
-                        </div>
-                        <div class="flex gap-3">
-                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-green-600 text-white flex-shrink-0">✓</span>
-                            <span class="text-gray-700">Kelola dokumen dan permohonan anda</span>
-                        </div>
-                        <div class="flex gap-3">
-                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-green-600 text-white flex-shrink-0">✓</span>
-                            <span class="text-gray-700">Komunikasi langsung dengan pentadbir</span>
-                        </div>
-                    </div>
-
-                        @guest
-                        <a href="{{ route('login') }}" class="block w-full bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-lg font-bold transition text-center transform hover:scale-105">
-                            Log Masuk Sekarang
-                        </a>
-                    @else
-                        <a href="{{ route('dashboard') }}" class="block w-full bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-lg font-bold transition text-center">
-                            Pergi ke Dashboard
-                        </a>
-                    @endguest
+                    <h4 class="font-bold text-slate-900 mb-3 text-base">Analisis &amp; Penilaian</h4>
+                    <p class="text-slate-500 text-sm leading-relaxed">Melaksanakan analisis dan penilaian terhadap piawaian PQC cadangan antarabangsa serta calon PQC MySEAL pada teknologi yang dicadangkan oleh organisasi.</p>
                 </div>
-            </div>
 
-            <!-- Additional Info -->
-            <div class="mt-16 pt-16 border-t border-gray-200">
-                <div class="grid md:grid-cols-3 gap-8 text-center">
-                    <div>
-                        <div class="text-4xl font-bold text-blue-600 mb-2">1000+</div>
-                        <p class="text-gray-600">Pengguna Aktif</p>
+                <div class="skop-card" style="background:linear-gradient(145deg,#f0fffe 0%,#fff 100%);border-color:#99f6e4;">
+                    <div class="flex items-center justify-between mb-5">
+                        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#ccfbf1,#99f6e4);display:flex;align-items:center;justify-content:center;">
+                            <svg style="width:20px;height:20px;color:#0f766e;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <span style="font-size:2rem;font-weight:900;color:#2dd4bf;letter-spacing:-1px;opacity:0.55;text-shadow:0 1px 0 rgba(255,255,255,0.65);">03</span>
                     </div>
-                    <div>
-                        <div class="text-4xl font-bold text-blue-600 mb-2">500+</div>
-                        <p class="text-gray-600">Permohonan Diluluskan</p>
-                    </div>
-                    <div>
-                        <div class="text-4xl font-bold text-blue-600 mb-2">99.9%</div>
-                        <p class="text-gray-600">Sistem Uptime</p>
-                    </div>
+                    <h4 class="font-bold text-slate-900 mb-3 text-base">Laporan Analisis</h4>
+                    <p class="text-slate-500 text-sm leading-relaxed">Menghasilkan laporan analisis dan penilaian komprehensif bagi setiap organisasi yang menyertai program ini.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="bg-gray-900 text-white py-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid md:grid-cols-4 gap-8 mb-8">
-                <div>
-                    <div class="flex items-center gap-2 mb-4">
-                        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                            <span class="text-white font-bold text-lg">SP</span>
-                        </div>
-                        <span class="font-bold text-lg">SP3-POC PQC</span>
-                    </div>
-                    <p class="text-gray-400">Sistem Pengurusan dan Pemantauan Program</p>
-                </div>
-
-                <div>
-                    <h4 class="font-bold text-lg mb-4">Pautan Pantas</h4>
-                    <ul class="space-y-2 text-gray-400">
-                        <li><a href="#" class="hover:text-white transition">Laman Utama</a></li>
-                        <li><a href="#" class="hover:text-white transition">Tentang Kami</a></li>
-                        <li><a href="{{ route('login') }}" class="hover:text-white transition">Daftar Masuk</a></li>
-                        <li><a href="{{ route('register') }}" class="hover:text-white transition">Daftar Akaun</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 class="font-bold text-lg mb-4">Maklumat</h4>
-                    <ul class="space-y-2 text-gray-400">
-                        <li><a href="#" class="hover:text-white transition">Panduan Pengguna</a></li>
-                        <li><a href="#" class="hover:text-white transition">FAQ</a></li>
-                        <li><a href="#" class="hover:text-white transition">Syarat & Syarat</a></li>
-                        <li><a href="#" class="hover:text-white transition">Privasi</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 class="font-bold text-lg mb-4">Hubungi Kami</h4>
-                    <div class="text-gray-400 space-y-2">
-                        <p>Email: support@sp3pocpqc.gov.my</p>
-                        <p>Telefon: +603-1234-5678</p>
-                        <p>Jam Operasi: Isnin - Jumaat, 9am - 5pm</p>
-                    </div>
-                </div>
+    <!-- CTA -->
+    @guest
+    <section class="relative overflow-hidden" style="padding:80px 0; background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(6,182,212,0.14) 0%, transparent 60%), radial-gradient(ellipse 60% 80% at 15% 80%, rgba(59,130,246,0.14) 0%, transparent 55%), linear-gradient(150deg, #050b1f 0%, #0b1d47 30%, #0a3264 62%, #07496f 100%); background-image: linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px), radial-gradient(ellipse 80% 60% at 70% 40%, rgba(6,182,212,0.14) 0%, transparent 60%), radial-gradient(ellipse 60% 80% at 15% 80%, rgba(59,130,246,0.14) 0%, transparent 55%), linear-gradient(150deg, #050b1f 0%, #0b1d47 30%, #0a3264 62%, #07496f 100%); background-size: 60px 60px, 60px 60px, auto, auto, auto;">
+        <div style="position:absolute;top:-60px;right:-40px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.12),transparent 65%);pointer-events:none;"></div>
+        <div style="position:absolute;bottom:-40px;left:5%;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,0.08),transparent 65%);pointer-events:none;"></div>
+        <div class="relative max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <span class="pill-dark">Mulakan Perjalanan Anda</span>
+            <h2 class="mt-6 text-3xl md:text-4xl font-black text-white tracking-tight">Sedia Untuk Menyertai?</h2>
+            <p class="mt-4 text-blue-200 leading-relaxed" style="font-size:1.05rem;">Daftar akaun baharu dengan maklumat asas organisasi anda dan mulakan proses permohonan hari ini.</p>
+            <div class="mt-10 flex flex-wrap justify-center gap-4">
+                <a href="{{ route('register') }}" style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1e3a8a;padding:14px 32px;border-radius:12px;font-weight:700;font-size:0.875rem;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,0.22);">
+                    <svg style="width:17px;height:17px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    Daftar Akaun Baharu
+                </a>
+                <a href="{{ route('login') }}" class="btn-glass" style="padding:14px 32px;">
+                    Sudah Ada Akaun?
+                    <svg style="width:17px;height:17px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
             </div>
+        </div>
+    </section>
+    @endguest
 
-            <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
-                <p>&copy; 2024 SP3-POC PQC. Semua hak terpelihara.</p>
-                <p class="mt-2 text-sm">Versi 1.0.0 | Dikemaskini: Januari 2026</p>
+    <!-- FOOTER -->
+    <footer style="background:#060d24;padding:28px 0;border-top:1px solid rgba(255,255,255,0.06);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#1d4ed8,#0c3d72);display:flex;align-items:center;justify-content:center;">
+                        <span style="color:#fff;font-weight:900;font-size:9px;">SP3</span>
+                    </div>
+                    <span style="color:#94a3b8;font-size:0.8rem;font-weight:500;">Program POC PQC Inisiatif Sandbox &mdash; Pelan Migrasi PQC Kebangsaan</span>
+                </div>
+                <p style="color:#64748b;font-size:0.8rem;">&copy; 2026 PTPKM &middot; NACSA. Hak cipta terpelihara.</p>
             </div>
         </div>
     </footer>
+
 </body>
 </html>
-
-    <script>
-        // Carousel functionality
-        let currentSlide = 0;
-        const slides = document.querySelectorAll('.carousel-slide');
-        const totalSlides = slides.length;
-
-        function showSlide(n) {
-            slides.forEach(slide => slide.classList.add('hidden'));
-            slides[n].classList.remove('hidden');
-        }
-
-        document.getElementById('next-btn').addEventListener('click', () => {
-            currentSlide = (currentSlide + 1) % totalSlides;
-            showSlide(currentSlide);
-        });
-
-        document.getElementById('prev-btn').addEventListener('click', () => {
-            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
-            showSlide(currentSlide);
-        });
-
-        // Auto-advance carousel every 8 seconds
-        setInterval(() => {
-            currentSlide = (currentSlide + 1) % totalSlides;
-            showSlide(currentSlide);
-        }, 8000);
-    </script>

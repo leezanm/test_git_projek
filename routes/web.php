@@ -11,12 +11,19 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Middleware\SetAuthGuard;
 use App\Http\Middleware\AuthenticateWithEitherGuard;
+use App\Models\Permohonan;
 
 
 
 // Landing Page
 Route::get('/', function () {
-    return view('welcome');
+    $liveStats = [
+        'direkod' => Permohonan::query()->count(),
+        'dalam_semakan' => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Semakan Perjanjian'])->count(),
+        'lulus_selesai' => Permohonan::query()->whereIn('status', ['Diluluskan', 'Selesai Perjanjian'])->count(),
+    ];
+
+    return view('welcome', compact('liveStats'));
 })->name('landing');
 
 // Redirect root if already logged in
