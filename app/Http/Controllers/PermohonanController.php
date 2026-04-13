@@ -8,6 +8,7 @@ use App\Models\KategoriCadangan;
 use App\Models\StatusHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -64,6 +65,7 @@ class PermohonanController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->authorize('create', Permohonan::class);
+        $submitAction = $request->input('submit_action', 'simpan');
 
         $kategoriCadangan = KategoriCadangan::query()
             ->where('aktif', true)
@@ -100,11 +102,13 @@ class PermohonanController extends Controller
             'keperluan_khas' => 'nullable|string',
             'nama_penandatangan' => 'required|string|max:255',
             'jawatan_penandatangan' => 'required|string',
+            'dokumen_jadual_perancangan' => 'required|file|mimes:pdf|max:5120',
             'ahli_nama.*' => 'nullable|string|max:255',
             'ahli_nokp.*' => 'nullable|string|max:12',
             'ahli_jawatan.*' => 'nullable|string',
             'ahli_emel.*' => 'nullable|email',
             'ahli_hp.*' => 'nullable|string',
+            'ahli_cv.*' => 'nullable|file|mimes:pdf|max:5120',
         ]);
 
         if (empty($validated['tahun_bulan_penglibatan']) && isset($validated['tempoh_tahun_penglibatan'], $validated['tempoh_bulan_penglibatan'])) {
@@ -117,7 +121,7 @@ class PermohonanController extends Controller
         $validated['user_id'] = Auth::id();
         $validated['nama_syarikat'] = Auth::user()?->company_name;
         $validated['no_pendaftaran_syarikat'] = Auth::user()?->no_ssm;
-        $validated['status'] = 'Draf';
+        $validated['status'] = $submitAction === 'hantar' ? 'Baru' : 'Draf';
         $validated['tahun_penglibatan'] = (int)$tahun;
         $validated['bulan_penglibatan'] = (int)$bulan;
 
@@ -149,15 +153,20 @@ class PermohonanController extends Controller
         StatusHistory::create([
             'permohonan_id' => $permohonan->id,
             'old_status' => null,
-            'new_status' => 'Draf',
+            'new_status' => $validated['status'],
             'changed_by' => Auth::id(),
             'created_at' => now(),
         ]);
 
         // Simpan ahli projek
+        $cvFiles = $request->file('ahli_cv') ?? [];
         if ($request->has('ahli_nama')) {
             for ($i = 0; $i < count($request->ahli_nama); $i++) {
                 if ($request->ahli_nama[$i]) {
+                    $cvPath = null;
+                    if (isset($cvFiles[$i]) && $cvFiles[$i] instanceof \Illuminate\Http\UploadedFile && $cvFiles[$i]->isValid()) {
+                        $cvPath = $cvFiles[$i]->store("cv-ahli/{$permohonan->id}");
+                    }
                     AhliProjek::create([
                         'permohonan_id' => $permohonan->id,
                         'nama' => $request->ahli_nama[$i],
@@ -165,13 +174,16 @@ class PermohonanController extends Controller
                         'jawatan' => $request->ahli_jawatan[$i] ?? null,
                         'emel' => $request->ahli_emel[$i] ?? null,
                         'hp' => $request->ahli_hp[$i] ?? null,
+                        'cv_path' => $cvPath,
                     ]);
                 }
             }
         }
 
         return redirect()->route('permohonan.show', $permohonan->id)
-            ->with('success', 'Permohonan berjaya disimpan.');
+            ->with('success', $submitAction === 'hantar'
+                ? 'Permohonan berjaya dihantar.'
+                : 'Permohonan berjaya disimpan sebagai draf.');
     }
 
     /**
@@ -210,6 +222,8 @@ class PermohonanController extends Controller
     {
         $this->authorize('update', $permohonan);
 
+        $submitAction = $request->input('submit_action', 'simpan');
+
         $kategoriCadangan = KategoriCadangan::query()
             ->where('aktif', true)
             ->pluck('nama')
@@ -250,6 +264,7 @@ class PermohonanController extends Controller
             'ahli_jawatan.*' => 'nullable|string',
             'ahli_emel.*' => 'nullable|email',
             'ahli_hp.*' => 'nullable|string',
+            'ahli_cv.*' => 'nullable|file|mimes:pdf|max:5120',
         ]);
 
         if (empty($validated['tahun_bulan_penglibatan']) && isset($validated['tempoh_tahun_penglibatan'], $validated['tempoh_bulan_penglibatan'])) {
@@ -286,24 +301,23 @@ class PermohonanController extends Controller
             $validated['projects_data'] = json_encode($projects);
         }
 
-        // Record status change if status is being updated
-        if (isset($validated['status']) && $validated['status'] !== $permohonan->status) {
-            StatusHistory::create([
-                'permohonan_id' => $permohonan->id,
-                'old_status' => $permohonan->status,
-                'new_status' => $validated['status'],
-                'changed_by' => Auth::id(),
-                'created_at' => now(),
-            ]);
-        }
-
         $permohonan->update($validated);
 
-        // Hapus ahli projek lama dan simpan yang baru
+        // Hapus ahli projek lama dan simpan yang baru (preserve existing CV paths)
+        $cvFiles = $request->file('ahli_cv') ?? [];
+        $cvExistingPaths = $request->input('ahli_cv_existing', []);
         $permohonan->ahliProjek()->delete();
         if ($request->has('ahli_nama')) {
             for ($i = 0; $i < count($request->ahli_nama); $i++) {
                 if ($request->ahli_nama[$i]) {
+                    $cvPath = $cvExistingPaths[$i] ?: null;
+                    if (isset($cvFiles[$i]) && $cvFiles[$i] instanceof \Illuminate\Http\UploadedFile && $cvFiles[$i]->isValid()) {
+                        // Delete old file if being replaced
+                        if ($cvPath) {
+                            Storage::delete($cvPath);
+                        }
+                        $cvPath = $cvFiles[$i]->store("cv-ahli/{$permohonan->id}");
+                    }
                     AhliProjek::create([
                         'permohonan_id' => $permohonan->id,
                         'nama' => $request->ahli_nama[$i],
@@ -311,13 +325,46 @@ class PermohonanController extends Controller
                         'jawatan' => $request->ahli_jawatan[$i] ?? null,
                         'emel' => $request->ahli_emel[$i] ?? null,
                         'hp' => $request->ahli_hp[$i] ?? null,
+                        'cv_path' => $cvPath,
                     ]);
                 }
             }
         }
 
+        if ($submitAction === 'hantar' && $permohonan->status === 'Draf') {
+            $oldStatus = $permohonan->status;
+            $permohonan->update(['status' => 'Baru']);
+
+            StatusHistory::create([
+                'permohonan_id' => $permohonan->id,
+                'old_status' => $oldStatus,
+                'new_status' => 'Baru',
+                'changed_by' => Auth::id(),
+                'created_at' => now(),
+            ]);
+
+            return redirect()->route('permohonan.show', $permohonan->id)
+                ->with('success', 'Permohonan berjaya dihantar.');
+        }
+
         return redirect()->route('permohonan.show', $permohonan->id)
             ->with('success', 'Permohonan berjaya dikemaskini.');
+    }
+
+    /**
+     * Muat turun CV ahli projek
+     */
+    public function downloadAhliCv(Permohonan $permohonan, AhliProjek $ahli): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $this->authorize('view', $permohonan);
+
+        if (!$ahli->cv_path || !Storage::exists($ahli->cv_path)) {
+            abort(404, 'CV tidak dijumpai.');
+        }
+
+        $filename = 'CV-' . preg_replace('/[^A-Za-z0-9 _\-]/', '', $ahli->nama) . '.pdf';
+
+        return Storage::download($ahli->cv_path, $filename);
     }
 
     /**
@@ -490,5 +537,29 @@ class PermohonanController extends Controller
 
         return redirect()->route('perjanjian.index', $permohonan->id)
             ->with('success', 'Modul Perjanjian telah diaktifkan.');
+    }
+
+    /**
+     * Padam permohonan
+     */
+    public function destroy(Permohonan $permohonan): RedirectResponse
+    {
+        $this->authorize('delete', $permohonan);
+
+        $cvPaths = $permohonan->ahliProjek()
+            ->whereNotNull('cv_path')
+            ->pluck('cv_path')
+            ->filter()
+            ->all();
+
+        foreach ($cvPaths as $path) {
+            Storage::delete($path);
+        }
+
+        $permohonan->ahliProjek()->delete();
+        $permohonan->delete();
+
+        return redirect()->route('permohonan.index')
+            ->with('success', 'Permohonan berjaya dipadam.');
     }
 }

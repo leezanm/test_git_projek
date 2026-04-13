@@ -186,6 +186,31 @@
                                     <input type="text" name="ahli_hp[]" value="{{ $ahli->hp }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                                 </div>
                             </div>
+
+                            {{-- CV field --}}
+                            <div class="mt-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">CV (PDF, maks 5MB)</label>
+                                @if($ahli->cv_path)
+                                    <div class="mb-2">
+                                        <a href="{{ route('permohonan.ahli-cv', [$permohonan, $ahli]) }}" target="_blank"
+                                           class="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                      d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                            </svg>
+                                            Lihat CV Semasa
+                                        </a>
+                                    </div>
+                                @endif
+                                <input type="hidden" name="ahli_cv_existing[]" value="{{ $ahli->cv_path }}">
+                                @if($permohonan->status === 'Draf')
+                                    <input type="file" name="ahli_cv[]" accept=".pdf"
+                                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <p class="text-xs text-gray-500 mt-1">Biarkan kosong jika tidak ingin tukar CV.</p>
+                                @else
+                                    <p class="text-xs text-gray-400 mt-1">CV tidak boleh ditukar kerana status bukan Draf.</p>
+                                @endif
+                            </div>
                         </div>
                     @empty
                     @endforelse
@@ -307,10 +332,10 @@
                     <table class="w-full text-sm">
                         <thead>
                             <tr class="border-b-2 border-gray-300 bg-gray-100">
-                                <th class="px-4 py-2 text-left font-semibold text-gray-900">Tahun</th>
+                                <th class="px-4 py-2 text-left font-semibold text-gray-900 w-28">Tahun</th>
                                 <th class="px-4 py-2 text-left font-semibold text-gray-900">Nama Projek</th>
                                 <th class="px-4 py-2 text-left font-semibold text-gray-900">Status</th>
-                                <th class="px-4 py-2 text-center font-semibold text-gray-900">Tindakan</th>
+                                <th class="px-4 py-2 text-center font-semibold text-gray-900"></th>
                             </tr>
                         </thead>
                         <tbody id="projekContainer">
@@ -319,7 +344,7 @@
                             @endphp
                             @forelse($projects as $project)
                                 <tr class="projek-item border-b border-gray-200 hover:bg-gray-50">
-                                    <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" value="{{ $project['tahun'] ?? '' }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
+                                    <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" value="{{ $project['tahun'] ?? '' }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
                                     <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" value="{{ $project['nama'] ?? '' }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
                                     <td class="px-4 py-3"><select name="status_projek[]" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                                         <option value="">Pilih Status</option>
@@ -331,7 +356,7 @@
                                 </tr>
                             @empty
                                 <tr class="projek-item border-b border-gray-200 hover:bg-gray-50">
-                                    <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
+                                    <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
                                     <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
                                     <td class="px-4 py-3"><select name="status_projek[]" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
                                         <option value="">Pilih Status</option>
@@ -369,6 +394,8 @@
                 <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
                     <p class="text-sm text-blue-800">Dengan mengklik butang "Simpan Permohonan", saya mengakui dan menerima semua terma dan syarat yang ditetapkan untuk program SP3-POC PQC.</p>
                 </div>
+
+                <p class="text-xs text-gray-600">Kami akan memastikan semua data yang dikemukakan disimpan dengan selamat dan dilindungi.</p>
             </div>
         </div>
 
@@ -382,9 +409,17 @@
                     Seterusnya →
                 </button>
             </div>
-            <button type="submit" id="submitBtn" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium hidden" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }}>
-                Simpan Permohonan
-            </button>
+            <div id="finalActions" class="hidden flex items-center gap-3">
+                <button type="submit" id="saveBtn" name="submit_action" value="simpan" formnovalidate class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }}>
+                    Simpan
+                </button>
+                <button type="submit" id="submitBtn" name="submit_action" value="hantar" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium" onclick="return confirm('Anda pasti ingin menghantar permohonan ini? Selepas dihantar, maklumat tidak boleh diubah.');" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }}>
+                    Hantar
+                </button>
+                <button type="button" id="deleteBtn" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }}>
+                    Padam
+                </button>
+            </div>
             <a href="{{ route('permohonan.index') }}" class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium">
                 Batal
             </a>
@@ -398,7 +433,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const tabContents = document.querySelectorAll('.tab-content');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
-    const submitBtn = document.getElementById('submitBtn');
+    const finalActions = document.getElementById('finalActions');
+    const deleteBtn = document.getElementById('deleteBtn');
     const progressBar = document.getElementById('progressBar');
     const currentTabSpan = document.getElementById('currentTab');
     let currentTab = 0;
@@ -427,7 +463,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         prevBtn.classList.toggle('hidden', index === 0);
         nextBtn.classList.toggle('hidden', index === tabContents.length - 1);
-        submitBtn.classList.toggle('hidden', index !== tabContents.length - 1);
+        finalActions.classList.toggle('hidden', index !== tabContents.length - 1);
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -444,6 +480,32 @@ document.addEventListener('DOMContentLoaded', function() {
 
     nextBtn.addEventListener('click', function() {
         showTab(currentTab + 1);
+    });
+
+    deleteBtn?.addEventListener('click', function() {
+        const confirmed = confirm('Anda pasti ingin memadam permohonan ini? Tindakan ini tidak boleh dibatalkan.');
+        if (!confirmed) {
+            return;
+        }
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{{ route('permohonan.destroy', $permohonan->id) }}';
+
+        const csrf = document.createElement('input');
+        csrf.type = 'hidden';
+        csrf.name = '_token';
+        csrf.value = '{{ csrf_token() }}';
+
+        const method = document.createElement('input');
+        method.type = 'hidden';
+        method.name = '_method';
+        method.value = 'DELETE';
+
+        form.appendChild(csrf);
+        form.appendChild(method);
+        document.body.appendChild(form);
+        form.submit();
     });
 
     // Add ahli projek
@@ -483,6 +545,12 @@ document.addEventListener('DOMContentLoaded', function() {
                         <input type="text" name="ahli_hp[]" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     </div>
                 </div>
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">CV (PDF, maks 5MB)</label>
+                    <input type="hidden" name="ahli_cv_existing[]" value="">
+                    <input type="file" name="ahli_cv[]" accept=".pdf" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">Muat naik CV ahli projek dalam format PDF.</p>
+                </div>
             </div>
         `;
         ahliContainer.insertAdjacentHTML('beforeend', html);
@@ -517,7 +585,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const newRow = document.createElement('tr');
         newRow.className = 'projek-item border-b border-gray-200 hover:bg-gray-50';
         newRow.innerHTML = `
-            <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
+            <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
             <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
             <td class="px-4 py-3"><select name="status_projek[]" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
                 <option value="">Pilih Status</option>

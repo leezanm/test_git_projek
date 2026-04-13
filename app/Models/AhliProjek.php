@@ -19,6 +19,7 @@ class AhliProjek extends Model
         'jawatan',
         'emel',
         'hp',
+        'cv_path',
     ];
 
     public function permohonan(): BelongsTo

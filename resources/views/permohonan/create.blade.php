@@ -144,11 +144,11 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                         <div>
-                            <label for="ketua_telefon" class="block text-sm font-medium text-gray-700 mb-2">No. Telefon *</label>
+                            <label for="ketua_telefon" class="block text-sm font-medium text-gray-700 mb-2">No. Telefon (Pejabat)*</label>
                             <input type="text" id="ketua_telefon" name="ketua_telefon" value="{{ old('ketua_telefon') }}" required inputmode="numeric" pattern="[0-9]*" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                         </div>
                         <div>
-                            <label for="ketua_hp" class="block text-sm font-medium text-gray-700 mb-2">No. H/P *</label>
+                            <label for="ketua_hp" class="block text-sm font-medium text-gray-700 mb-2">No. Telefon (Bimbit)*</label>
                             <input type="text" id="ketua_hp" name="ketua_hp" value="{{ old('ketua_hp') }}" required inputmode="numeric" pattern="[0-9]*" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                         </div>
                     </div>
@@ -188,8 +188,14 @@
                                     <input type="text" name="ahli_hp[]" inputmode="numeric" pattern="[0-9]*" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                                 </div>
                             </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">CV (PDF, maks 5MB)</label>
+                                <input type="file" name="ahli_cv[]" accept=".pdf" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <p class="text-xs text-gray-500 mt-1">Muat naik CV ahli projek dalam format PDF.</p>
+                            </div>
                         </div>
-                </div>
+                    </div>
 
                     <button type="button" id="tambah-ahli" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
                         + Tambah Ahli Projek
@@ -221,15 +227,15 @@
                         <table class="w-full">
                             <thead class="bg-gray-100 border-b border-gray-300">
                                 <tr>
-                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700 w-20">Tahun</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700 w-28">Tahun</th>
                                     <th class="px-4 py-3 text-left text-sm font-medium text-gray-700 flex-1">Nama Projek</th>
                                     <th class="px-4 py-3 text-left text-sm font-medium text-gray-700 w-40">Status</th>
-                                    <th class="px-4 py-3 text-center text-sm font-medium text-gray-700 w-16">Tindakan</th>
+                                    <th class="px-4 py-3 text-center text-sm font-medium text-gray-700 w-16"></th>
                                 </tr>
                             </thead>
                             <tbody id="projek-container">
                                 <tr class="projek-item border-b border-gray-200 hover:bg-gray-50">
-                                    <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" inputmode="numeric" pattern="\d+" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
+                                    <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" inputmode="numeric" pattern="\d+" class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
                                     <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
                                     <td class="px-4 py-3">
                                         <select name="status_projek[]" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
@@ -354,11 +360,6 @@
                     </div>
 
                     <div>
-                        <label for="dokumen_cv_pasukan" class="block text-sm font-medium text-gray-700 mb-2">CV Pasukan Teknikal (PDF)</label>
-                        <input type="file" id="dokumen_cv_pasukan" name="dokumen_cv_pasukan" accept=".pdf" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    </div>
-
-                    <div>
                         <label for="dokumen_cadangan_penuh" class="block text-sm font-medium text-gray-700 mb-2">Kertas Cadangan Penuh (PDF)</label>
                         <input type="file" id="dokumen_cadangan_penuh" name="dokumen_cadangan_penuh" accept=".pdf" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     </div>
@@ -369,8 +370,8 @@
                     </div>
 
                     <div>
-                        <label for="dokumen_jadual_perancangan" class="block text-sm font-medium text-gray-700 mb-2">Jadual Perancangan Projek - 6 Bulan (Excel)</label>
-                        <input type="file" id="dokumen_jadual_perancangan" name="dokumen_jadual_perancangan" accept=".xlsx,.xls" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <label for="dokumen_jadual_perancangan" class="block text-sm font-medium text-gray-700 mb-2">Jadual Perancangan Projek - 6 Bulan (PDF)</label>
+                        <input type="file" id="dokumen_jadual_perancangan" name="dokumen_jadual_perancangan" accept=".pdf" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     </div>
                 </div>
             </div>
@@ -408,7 +409,7 @@
                     <input type="file" id="tandatangan_digital" name="tandatangan_digital" accept="image/*" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                 </div>
 
-                <p class="text-xs text-gray-600">Tarikh pengesahan akan dicatat secara automatik apabila borang ini dikemukakan.</p>
+                <p class="text-xs text-gray-600 mt-2">Kami akan memastikan semua data yang dikemukakan disimpan dengan selamat dan dilindungi.</p>
             </div>
 
             <!-- Navigation Buttons -->
@@ -419,9 +420,14 @@
                 <button type="button" id="next-btn" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
                     Seterusnya →
                 </button>
-                <button type="submit" id="submit-btn" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium hidden">
-                    Simpan sebagai Draf
-                </button>
+                <div id="final-actions" class="hidden flex items-center gap-3">
+                    <button type="submit" id="save-btn" name="submit_action" value="simpan" formnovalidate class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                        Simpan
+                    </button>
+                    <button type="submit" id="submit-btn" name="submit_action" value="hantar" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium" onclick="return confirm('Anda pasti ingin menghantar permohonan ini? Selepas dihantar, maklumat utama tidak boleh diubah.');">
+                        Hantar
+                    </button>
+                </div>
             </div>
         </div>
     </form>
@@ -433,7 +439,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const tabContents = document.querySelectorAll('.tab-content');
     const prevBtn = document.getElementById('prev-btn');
     const nextBtn = document.getElementById('next-btn');
-    const submitBtn = document.getElementById('submit-btn');
+    const finalActions = document.getElementById('final-actions');
     const tambahAhliBtn = document.getElementById('tambah-ahli');
     const ahliContainer = document.getElementById('ahli-container');
     const tambahProjekBtn = document.getElementById('tambah-projek');
@@ -481,7 +487,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         prevBtn.classList.toggle('hidden', index === 0);
         nextBtn.classList.toggle('hidden', index === tabContents.length - 1);
-        submitBtn.classList.toggle('hidden', index !== tabContents.length - 1);
+        finalActions.classList.toggle('hidden', index !== tabContents.length - 1);
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -537,6 +543,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                 </div>
 
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">CV (PDF, maks 5MB)</label>
+                    <input type="file" name="ahli_cv[]" accept=".pdf" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">Muat naik CV ahli projek dalam format PDF.</p>
+                </div>
+
 
             </div>
         `;
@@ -564,7 +576,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const newRow = document.createElement('tr');
         newRow.className = 'projek-item border-b border-gray-200 hover:bg-gray-50';
         newRow.innerHTML = `
-            <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" inputmode="numeric" pattern="\\d+" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
+            <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" inputmode="numeric" pattern="\\d+" class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
             <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
             <td class="px-4 py-3"><select name="status_projek[]" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
                 <option value="">Pilih Status</option>
