@@ -135,7 +135,7 @@
         </div>
 
         <!-- Footer Info -->
-        <div class="mt-8 text-center text-blue-100 text-xs">
+        <div class="mt-8 text-center text-gray-800 text-xs">
             <p>BAHAGIAN PENGURUSAN PROJEK | PTPKM@CSCDC</p>
             <p class="mt-2">© 2026 Sistem SP3-POC PQC. Semua hak terpelihara.</p>
         </div>

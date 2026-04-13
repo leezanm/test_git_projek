@@ -161,17 +161,6 @@
 
                 <!-- Right Side -->
                 <div class="flex items-center space-x-6">
-                    <!-- Notification -->
-                    <button class="relative text-gray-600 hover:text-gray-900">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
-                        </svg>
-                        <span class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">3</span>
-                    </button>
-
-                    <!-- Divider -->
-                    <div class="w-px h-6 bg-gray-300"></div>
-
                     <!-- User Dropdown -->
                     <div class="relative" x-data="{ open: false }">
                         <button @click="open = !open" class="flex items-center space-x-2 text-gray-700 hover:text-gray-900">
@@ -224,26 +213,10 @@
         <!-- Footer -->
         <footer class="bg-white border-t border-gray-200 mt-12">
             <div class="px-6 py-8">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-                    <div>
+                <div class="mb-8 flex justify-center">
+                    <div class="max-w-3xl text-center">
                         <h4 class="font-semibold text-gray-900 mb-3">Sistem SP3-POC PQC</h4>
-                        <p class="text-gray-600 text-sm">Sistem Pengurusan dan Pemantauan Program POC PQC Initiative Sandbox Pelan Migrasi PQC Kebangsaan</p>
-                    </div>
-                    <div>
-                        <h4 class="font-semibold text-gray-900 mb-3">Pautan Pantas</h4>
-                        <ul class="space-y-2 text-sm text-gray-600">
-                            <li><a href="#" class="hover:text-blue-600">Halaman Utama</a></li>
-                            <li><a href="#" class="hover:text-blue-600">Permohonan</a></li>
-                            <li><a href="#" class="hover:text-blue-600">Sokongan</a></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 class="font-semibold text-gray-900 mb-3">Hubungi Kami</h4>
-                        <p class="text-sm text-gray-600">
-                            <strong>Bahagian Pengurusan Projek</strong><br>
-                            PTPKM@CSCDC<br>
-                            <a href="mailto:support@ptpkm.gov.my" class="text-blue-600 hover:text-blue-700">support@ptpkm.gov.my</a>
-                        </p>
+                        <p class="text-gray-600 text-sm">Sistem Pengurusan dan Pemantauan Program POC PQC Inisiatif Sandbox Pelan Migrasi PQC Kebangsaan</p>
                     </div>
                 </div>
                 <div class="border-t border-gray-200 pt-6 text-center text-sm text-gray-600">

@@ -66,6 +66,7 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         Route::resource('permohonan', PermohonanController::class);
         Route::patch('permohonan/{permohonan}/submit', [PermohonanController::class, 'submit'])->name('permohonan.submit');
         Route::get('permohonan/{permohonan}/status', [PermohonanController::class, 'status'])->name('permohonan.status');
+        Route::get('permohonan/{permohonan}/ahli/{ahli}/cv', [PermohonanController::class, 'downloadAhliCv'])->name('permohonan.ahli-cv');
 
         // Modul Perjanjian
         Route::get('permohonan/{permohonan}/perjanjian', [PerjanjianController::class, 'index'])->name('perjanjian.index');
