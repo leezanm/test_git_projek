@@ -43,13 +43,16 @@ class RegisteredUserController extends Controller
         'no_ssm' => $normalizedNoSsm,
         'pqc_id' => $pqcId,
         'company_name' => $request->company_name,
-        'email' => $request->email, 
+        'email' => $request->email,
         'password' => Hash::make($request->password),
         'role' => 'participant',
     ]);
 
         Auth::guard('participant')->login($user);
         $request->session()->regenerate();
+
+        // Mark that the registration flow requires email verification for this session.
+        $request->session()->put('must_verify_email', true);
 
         // Send verification email after the response is returned — non-blocking
         dispatch(function () use ($user) {

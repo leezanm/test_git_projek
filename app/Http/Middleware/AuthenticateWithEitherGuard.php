@@ -34,6 +34,6 @@ class AuthenticateWithEitherGuard
             return $next($request);
         }
 
-        return redirect()->route('login.selection')->with('warning', 'Sila log masuk terlebih dahulu.');
+        return redirect()->route('login')->with('warning', 'Sila log masuk terlebih dahulu.');
     }
 }

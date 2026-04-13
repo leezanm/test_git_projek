@@ -26,11 +26,15 @@ class EnsureParticipantEmailIsVerified
             return $next($request);
         }
 
-        // For participants, enforce email verification
-        if ($user instanceof MustVerifyEmail && !$user->hasVerifiedEmail()) {
-            return $request->expectsJson()
-                ? abort(403, 'Your email address is not verified.')
-                : redirect()->route('verification.notice');
+        // Only enforce verification if the registration flow set the session flag.
+        // This keeps email verification required after registration, but does
+        // not block users who log in normally from accessing the dashboard.
+        if ($request->session()->get('must_verify_email')) {
+            if ($user instanceof MustVerifyEmail && !$user->hasVerifiedEmail()) {
+                return $request->expectsJson()
+                    ? abort(403, 'Your email address is not verified.')
+                    : redirect()->route('verification.notice');
+            }
         }
 
         return $next($request);

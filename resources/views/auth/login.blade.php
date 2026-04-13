@@ -3,33 +3,21 @@
 @section('title', 'Daftar Masuk - SP3-POC PQC')
 
 @section('content')
-{{-- <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800 px-4"> --}}
 <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-blue-200 px-4">
-    <div class="w-full max-w-md">
+    <div class="w-full max-w-md mx-auto">
         <!-- Header -->
         <div class="text-center mb-8">
-            <div class="inline-block bg-white rounded-lg p-4 mb-4">
-                <svg class="w-16 h-16 text-blue-600 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                </svg>
-            </div>
-            <h1 class="text-3xl font-bold text-white mb-2">SP3-POC PQC</h1>
-            <p class="text-blue-800">Sistem Pengurusan dan Pemantauan Program</p>
+            <h1 class="text-3xl font-bold text-blue-800">SP3-POC PQC</h1>
+            <p class="text-blue-800">Inisiatif Sandbox Pelan Migrasi PQC Kebangsaan</p>
         </div>
 
         <!-- Login Card -->
         <div class="bg-white rounded-xl shadow-2xl overflow-hidden">
             <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-8">
-                <h2 class="text-2xl font-bold text-white">Daftar Masuk</h2>
-                <p class="text-blue-100 text-sm mt-1">Gunakan akaun anda untuk mengakses sistem</p>
+                <h2 class="text-2xl font-bold text-white">Log Masuk</h2>
             </div>
 
             <div class="p-8">
-                <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
-                    <p class="text-sm font-semibold">Peringatan Format ID Login Peserta</p>
-                    <p class="mt-1 text-sm">Masukkan ID dalam format <strong>PQC + No SSM</strong> (contoh: <strong>PQC5555555A</strong>).</p>
-                    <p class="mt-1 text-xs">No SSM sahaja tanpa awalan PQC tidak boleh digunakan untuk log masuk.</p>
-                </div>
 
                 @if ($errors->any())
                     <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
@@ -52,7 +40,7 @@
 
                     <!-- ID PQC -->
                     <div>
-                        <label for="pqc_id" class="block text-sm font-medium text-gray-700 mb-2">ID PQC</label>
+                        <label for="pqc_id" class="block text-sm font-medium text-gray-700 mb-2">ID</label>
                         <input
                             type="text"
                             id="pqc_id"
@@ -62,9 +50,7 @@
                             autofocus
                             pattern="[Pp][Qq][Cc][a-zA-Z0-9]+"
                             class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition"
-                            placeholder="Contoh: PQC5555555A"
                         >
-                        <p class="text-xs text-gray-500 mt-1">Format wajib: PQC + No SSM (contoh: PQC5555555A).</p>
                     </div>
 
                     <!-- Password -->
@@ -101,7 +87,7 @@
                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v2a2 2 0 01-2 2H7a2 2 0 01-2-2v-2m14-4V7a2 2 0 00-2-2H7a2 2 0 00-2 2v5m14 0a2 2 0 01-2 2H7a2 2 0 01-2-2m14 0V5a2 2 0 00-2-2H7a2 2 0 00-2 2v10"></path>
                         </svg>
-                        Daftar Masuk
+                        Log Masuk
                     </button>
                 </form>
 
@@ -114,8 +100,8 @@
                         </a>
                     </p>
                     <p class="text-gray-600 text-sm">
-                        <a href="{{ route('login.selection') }}" class="text-blue-600 hover:text-blue-700 font-semibold">
-                            ← Kembali ke pilihan daftar masuk
+                        <a href="{{ route('landing') }}" class="text-blue-600 hover:text-blue-700 font-semibold">
+                            ← Kembali ke laman utama
                         </a>
                     </p>
                 </div>

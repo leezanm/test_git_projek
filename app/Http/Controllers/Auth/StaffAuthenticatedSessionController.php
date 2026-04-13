@@ -15,7 +15,7 @@ class StaffAuthenticatedSessionController extends Controller
      */
     public function create(): View
     {
-        return view('auth.login-staff');
+        return redirect()->route('login');
     }
 
     /**
@@ -56,7 +56,7 @@ class StaffAuthenticatedSessionController extends Controller
      */
     public function selection(): View
     {
-        return view('auth.login-selection');
+        return redirect()->route('login');
     }
 
     /**

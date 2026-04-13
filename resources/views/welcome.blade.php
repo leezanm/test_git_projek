@@ -68,7 +68,7 @@
                             Dashboard
                         </a>
                     @else
-                        <a href="{{ route('login.selection') }}" class="text-blue-600 hover:text-blue-700 font-medium transition">
+                        <a href="{{ route('login') }}" class="text-blue-600 hover:text-blue-700 font-medium transition">
                             Log Masuk
                         </a>
                         <a href="{{ route('register') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition">
@@ -377,8 +377,8 @@
                         </div>
                     </div>
 
-                    @guest
-                        <a href="{{ route('login.selection') }}" class="block w-full bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-lg font-bold transition text-center transform hover:scale-105">
+                        @guest
+                        <a href="{{ route('login') }}" class="block w-full bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-lg font-bold transition text-center transform hover:scale-105">
                             Log Masuk Sekarang
                         </a>
                     @else
@@ -428,7 +428,7 @@
                     <ul class="space-y-2 text-gray-400">
                         <li><a href="#" class="hover:text-white transition">Laman Utama</a></li>
                         <li><a href="#" class="hover:text-white transition">Tentang Kami</a></li>
-                        <li><a href="{{ route('login.selection') }}" class="hover:text-white transition">Daftar Masuk</a></li>
+                        <li><a href="{{ route('login') }}" class="hover:text-white transition">Daftar Masuk</a></li>
                         <li><a href="{{ route('register') }}" class="hover:text-white transition">Daftar Akaun</a></li>
                     </ul>
                 </div>

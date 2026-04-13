@@ -7,13 +7,8 @@
     <div class="w-full max-w-md">
         <!-- Header -->
         <div class="text-center mb-8">
-            <div class="inline-block bg-white rounded-lg p-4 mb-4">
-                <svg class="w-16 h-16 text-blue-600 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
-                </svg>
-            </div>
-            <h1 class="text-3xl font-bold text-white mb-2">SP3-POC PQC</h1>
-            <p class="text-blue-100">Daftar Akaun Baru</p>
+            <h1 class="text-3xl font-bold text-blue-800">SP3-POC PQC</h1>
+            <p class="text-blue-800">Inisiatif Sandbox Pelan Migrasi PQC Kebangsaan</p>
         </div>
 
         <!-- Register Card -->
@@ -97,9 +92,9 @@
                             name="password"
                             required
                             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition"
-                            placeholder="Masukkan kata laluan (min. 8 aksara)"
+                            placeholder="Masukkan kata laluan (min. 12 aksara)"
                         >
-                        <p class="text-xs text-gray-500 mt-1">Minimal 8 aksara</p>
+                        <p class="text-xs text-gray-500 mt-1">Minimal 12 aksara</p>
                     </div>
 
                     <!-- Confirm Password -->
@@ -132,7 +127,7 @@
                     <p class="text-gray-600 text-sm">
                         Sudah mempunyai akaun?
                         <a href="{{ route('login') }}" class="text-blue-600 hover:text-blue-700 font-semibold">
-                            Daftar masuk
+                            Log masuk
                         </a>
                     </p>
                 </div>
