@@ -21,8 +21,8 @@ class EnsureParticipantEmailIsVerified
             return $next($request);
         }
 
-        // Skip verification check for staff and admin roles
-        if (in_array($user->role, ['staff', 'admin'])) {
+        // Skip verification check for all non-participant roles.
+        if ($user->role !== 'participant') {
             return $next($request);
         }
 

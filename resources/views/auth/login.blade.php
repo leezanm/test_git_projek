@@ -38,18 +38,18 @@
                 <form action="{{ route('login') }}" method="POST" class="space-y-6">
                     @csrf
 
-                    <!-- ID PQC -->
+                    <!-- Pengenalan -->
                     <div>
-                        <label for="pqc_id" class="block text-sm font-medium text-gray-700 mb-2">ID</label>
+                        <label for="identifier" class="block text-sm font-medium text-gray-700 mb-2">ID Pengguna</label>
                         <input
                             type="text"
-                            id="pqc_id"
-                            name="pqc_id"
-                            value="{{ old('pqc_id') }}"
+                            id="identifier"
+                            name="identifier"
+                            value="{{ old('identifier', old('pqc_id')) }}"
                             required
                             autofocus
-                            pattern="[Pp][Qq][Cc][a-zA-Z0-9]+"
                             class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition"
+                            placeholder="Masukkan ID pengguna"
                         >
                     </div>
 

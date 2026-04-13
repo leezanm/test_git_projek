@@ -316,7 +316,12 @@ class PerjanjianController extends Controller
             return;
         }
 
-        // Access ownership is already protected by policy; participant with existing
-        // permohonan can enter the module from sidebar.
+        abort_unless(in_array($permohonan->status, [
+            'Diluluskan',
+            'Menunggu Dokumen Perjanjian',
+            'Semakan Perjanjian',
+            'Ditolak (Pembetulan)',
+            'Selesai Perjanjian',
+        ]), 403, 'Modul Perjanjian hanya boleh diakses selepas permohonan diluluskan.');
     }
 }

@@ -1,0 +1,74 @@
+Dekat landing page
+- [ ] Mintak nama panjang dekat logo (SP -> SP3)
+- [ ] Tambah siapa yg layak untuk menggunakan sistem ini
+- [ ] Card "Jumlah permohonan" buang, "dipercayai oleh pengguna" buang
+- [ ] Maklumat program dan objective rujuk at brochure sandbox tahun lepas
+        
+        Berdasarkan brochure:
+            
+        PANGGILAN PENYERTAAN
+        Pelan Migrasi PQC Kebangsaan: Program Inisiatif Sandbox POC PQC 2026
+
+        PTPKM, sebuah entiti di bawah pengurusan NACSA, telah diamanahkan untuk menerajui pelan migrasi PQC Malaysia bagi tahun 2025–2030. Pelan migrasi ini bertujuan untuk menyediakan platform khidmat nasihat teknikal dan pengurusan bagi Malaysia berhijrah kepada algoritma PQC demi menjamin keselamatan infrastruktur digitalnya. Program ini merangkumi, antara lain, mengenal pasti algoritma dan teknologi PQC yang sesuai, yang akan menyumbang ke arah memupuk ekosistem keselamatan siber yang mampan dan meningkatkan kapasiti nasional untuk migrasi berskala besar.
+
+       Organisasi yang menyertai mestilah memenuhi kriteria berikut:
+            Syarikat yang berdaftar di Malaysia atau agensi Malaysia.
+
+            Pakar dalam keselamatan ICT / kriptografi / sistem maklumat.
+
+            Mempunyai produk/teknologi komersial yang sedia untuk dikomersialkan (TRL 4+).
+           
+        Objectif:
+            Melaksanakan piawaian PQC yang dicadangkan di peringkat antarabangsa serta calon PQC MySEAL pada teknologi yang dicadangkan oleh organisasi.
+
+            Menilai prestasi pada teknologi yang dicadangkan oleh organisasi.
+
+            Membina kerjasama dengan pakar keselamatan siber merentas pelbagai sektor.
+
+        Skop:
+            Membangunkan persekitaran sandbox yang menjalankan piawaian PQC cadangan antarabangsa serta calon PQC MySEAL pada teknologi yang dicadangkan oleh organisasi.
+
+            Melaksanakan analisis dan penilaian terhadap piawaian PQC cadangan antarabangsa serta calon PQC MySEAL pada teknologi yang dicadangkan oleh organisasi.
+
+            Menghasilkan laporan analisis dan penilaian.
+
+- [ ] Part Keuntungan buang
+- [ ] Daftar akaun baru tak payah details (tak perlu mention kena letak PQC sebab takut hacker senang tahu cara nak login system. kalau nk bagitahu, bagitahu dekat email masa nak buat verification email after daftar account baru)
+- [ ] Data kena live
+- [ ] Edit footer (Buang FAQ, buang pautan pantas, buang hunbungi kami)
+
+Register page
+- [ ] Minimal password (12)
+- [ ] Ubah dekat Email auto generated (tambah sandbox, buang laravel)
+- [ ] Buang reminder (add PQC before No SSM) dekat login/register page
+
+Dashboard page
+- [ ] Edit and repair status permohonan
+- [ ] + Lupa password
+- [ ] Letak keputusan permohonanan (lulus / gagal) dekat status
+- [ ] Alignment catatan penting
+
+Permohonan page
+- [ ] Buat yg boleh edit/delete masa dekat draf
+- [ ] Matchkan dengan template
+- [ ] Besarkan field tahun
+- [ ] + cv utk setiap ahli projek
+- [ ] Dokumen sokongan as pdf
+- [ ] Dekat Tab pengesahan, tambah privasi ayat/pdpa
+- [ ] Tambah displat utl semua file diupload
+- [ ] Tandatangan digital buang
+- [ ] Utk skreteriat (buat button revert) (dah bukak permohonan baru sedang diproses, kalau perlu dipinda, hantar semula ke draf)
+- [ ] Status permohonan 
+Modul perjanjian
+- [ ] surat tawaran skreteriat upload
+- [ ] 
+
+Admin dashboard
+- [ ] Senarai permohonan Jadikan table
+
+
+all of this are synchronize with each role of the system(user, sekretariat, ketua pmo, panel penilai, pengarah, admin).
+
+the admin have to create account for the sekretariat, ketua pmo, pengarah with its dashboard. 
+
+status permohonanan atau apa apa modul lulus from the user lulus atau gagal disemak oleh sekretariat, disahkan oleh ketua pmo, pengarah boleh pantau pemohonanan. 

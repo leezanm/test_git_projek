@@ -17,11 +17,7 @@ class EmailVerificationNotificationController extends Controller
             return redirect()->intended(route('dashboard', absolute: false));
         }
 
-        // Send after response — non-blocking
-        $user = $request->user();
-        dispatch(function () use ($user) {
-            $user->sendEmailVerificationNotification();
-        })->afterResponse();
+        $request->user()->sendEmailVerificationNotification();
 
         return back()->with('status', 'verification-link-sent');
     }

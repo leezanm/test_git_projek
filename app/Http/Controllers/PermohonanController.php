@@ -35,6 +35,8 @@ class PermohonanController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Permohonan::class);
+
         /** @var \App\Models\User|null $currentUser */
         $currentUser = Auth::user();
 
@@ -61,6 +63,8 @@ class PermohonanController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', Permohonan::class);
+
         $kategoriCadangan = KategoriCadangan::query()
             ->where('aktif', true)
             ->pluck('nama')
@@ -346,6 +350,145 @@ class PermohonanController extends Controller
         ]);
 
         return redirect()->route('permohonan.show', $permohonan->id)
-            ->with('success', 'Permohonan berjaya dikemukakan sebagai Baru.');
+            ->with('success', 'Permohonan berjaya dikemukakan.');
+    }
+
+    /**
+     * Fasa 2a — Sekretariat mula semakan (Baru → Sedang Diproses)
+     */
+    public function semak(Permohonan $permohonan): RedirectResponse
+    {
+        abort_unless(Auth::user()?->role === 'sekretariat', 403);
+        abort_unless($permohonan->status === 'Baru', 422, 'Tindakan tidak sah untuk status semasa.');
+
+        $old = $permohonan->status;
+        $permohonan->update(['status' => 'Sedang Diproses']);
+
+        StatusHistory::create([
+            'permohonan_id' => $permohonan->id,
+            'old_status' => $old,
+            'new_status' => 'Sedang Diproses',
+            'changed_by' => Auth::id(),
+            'notes' => 'Semakan dimulakan oleh Sekretariat.',
+            'created_at' => now(),
+        ]);
+
+        return redirect()->route('permohonan.show', $permohonan->id)
+            ->with('success', 'Semakan permohonan telah dimulakan.');
+    }
+
+    /**
+     * Fasa 2b — Sekretariat sahkan lengkap (Sedang Diproses → Menunggu Pengesahan)
+     */
+    public function sahkan(Request $request, Permohonan $permohonan): RedirectResponse
+    {
+        abort_unless(Auth::user()?->role === 'sekretariat', 403);
+        abort_unless($permohonan->status === 'Sedang Diproses', 422, 'Tindakan tidak sah untuk status semasa.');
+
+        $request->validate(['catatan' => 'nullable|string|max:1000']);
+
+        $old = $permohonan->status;
+        $permohonan->update(['status' => 'Menunggu Pengesahan']);
+
+        StatusHistory::create([
+            'permohonan_id' => $permohonan->id,
+            'old_status' => $old,
+            'new_status' => 'Menunggu Pengesahan',
+            'changed_by' => Auth::id(),
+            'notes' => $request->catatan ?: 'Permohonan disahkan lengkap oleh Sekretariat.',
+            'created_at' => now(),
+        ]);
+
+        return redirect()->route('permohonan.show', $permohonan->id)
+            ->with('success', 'Permohonan disahkan dan dihantar ke Ketua PMO untuk pengesahan.');
+    }
+
+    /**
+     * Fasa 2 — Sekretariat hantar balik untuk pembetulan
+     */
+    public function hantarBalik(Request $request, Permohonan $permohonan): RedirectResponse
+    {
+        abort_unless(Auth::user()?->role === 'sekretariat', 403);
+        abort_unless(in_array($permohonan->status, ['Baru', 'Sedang Diproses']), 422, 'Tindakan tidak sah untuk status semasa.');
+
+        $request->validate(['catatan' => 'required|string|max:1000']);
+
+        $old = $permohonan->status;
+        $permohonan->update([
+            'status' => 'Ditolak (Pembetulan)',
+            'catatan_penolakan' => $request->catatan,
+        ]);
+
+        StatusHistory::create([
+            'permohonan_id' => $permohonan->id,
+            'old_status' => $old,
+            'new_status' => 'Ditolak (Pembetulan)',
+            'changed_by' => Auth::id(),
+            'notes' => $request->catatan,
+            'created_at' => now(),
+        ]);
+
+        return redirect()->route('permohonan.show', $permohonan->id)
+            ->with('success', 'Permohonan telah dihantar balik kepada peserta untuk pembetulan.');
+    }
+
+    /**
+     * Fasa 3 — Ketua PMO buat keputusan lulus/tolak (Menunggu Pengesahan → Diluluskan / Ditolak)
+     */
+    public function pengesahan(Request $request, Permohonan $permohonan): RedirectResponse
+    {
+        abort_unless(Auth::user()?->role === 'ketua_pmo', 403);
+        abort_unless($permohonan->status === 'Menunggu Pengesahan', 422, 'Tindakan tidak sah untuk status semasa.');
+
+        $request->validate([
+            'keputusan' => 'required|in:Diluluskan,Ditolak',
+            'ulasan'    => 'required_if:keputusan,Ditolak|nullable|string|max:2000',
+        ]);
+
+        $old = $permohonan->status;
+        $permohonan->update([
+            'status'          => $request->keputusan,
+            'ulasan_pengarah' => $request->ulasan,
+        ]);
+
+        StatusHistory::create([
+            'permohonan_id' => $permohonan->id,
+            'old_status'    => $old,
+            'new_status'    => $request->keputusan,
+            'changed_by'    => Auth::id(),
+            'notes'         => $request->ulasan,
+            'created_at'    => now(),
+        ]);
+
+        $msg = $request->keputusan === 'Diluluskan'
+            ? 'Permohonan telah diluluskan.'
+            : 'Permohonan telah ditolak.';
+
+        return redirect()->route('permohonan.show', $permohonan->id)
+            ->with('success', $msg);
+    }
+
+    /**
+     * Sekretariat aktifkan modul perjanjian (Diluluskan → Menunggu Dokumen Perjanjian)
+     */
+    public function aktifPerjanjian(Permohonan $permohonan): RedirectResponse
+    {
+        abort_unless(Auth::user()?->role === 'sekretariat', 403);
+        abort_unless($permohonan->status === 'Diluluskan', 422, 'Tindakan tidak sah untuk status semasa.');
+
+        $old = $permohonan->status;
+        $permohonan->update(['status' => 'Menunggu Dokumen Perjanjian']);
+
+        StatusHistory::create([
+            'permohonan_id' => $permohonan->id,
+            'old_status'    => $old,
+            'new_status'    => 'Menunggu Dokumen Perjanjian',
+            'changed_by'    => Auth::id(),
+            'notes'         => 'Modul Perjanjian diaktifkan oleh Sekretariat.',
+            'created_at'    => now(),
+        ]);
+
+        return redirect()->route('perjanjian.index', $permohonan->id)
+            ->with('success', 'Modul Perjanjian telah diaktifkan.');
     }
 }

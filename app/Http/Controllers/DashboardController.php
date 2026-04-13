@@ -2,22 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Permohonan;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class DashboardController extends Controller
 {
     /**
      * Display the dashboard.
      */
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
-        // If user is a participant, show participant dashboard
-        if (auth()->user()->role === 'participant') {
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+
+        abort_unless($user, 403);
+
+        if ($user->isParticipant()) {
             return $this->participantDashboard();
         }
 
-        // Otherwise show admin/general dashboard
-        return view('dashboard');
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return $this->staffDashboard();
     }
 
     /**
@@ -25,10 +35,122 @@ class DashboardController extends Controller
      */
     private function participantDashboard(): View
     {
-        $application = auth()->user()->permohonan()
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        $application = $user->permohonan()
             ->with('statusHistories.changedBy')
             ->first();
 
         return view('dashboard-participant', compact('application'));
+    }
+
+    private function staffDashboard(): View
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        return match ($user->role) {
+            'sekretariat' => $this->sekretariatDashboard(),
+            'ketua_pmo' => $this->ketuaPmoDashboard(),
+            'pengarah' => $this->pengarahDashboard(),
+            'panel_penilai' => $this->panelPenilaiDashboard(),
+            default => $this->genericStaffDashboard(),
+        };
+    }
+
+    private function sekretariatDashboard(): View
+    {
+        $stats = [
+            'baru'        => Permohonan::query()->where('status', 'Baru')->count(),
+            'diproses'    => Permohonan::query()->where('status', 'Sedang Diproses')->count(),
+            'perjanjian'  => Permohonan::query()->where('status', 'Menunggu Dokumen Perjanjian')->count(),
+            'pembetulan'  => Permohonan::query()->where('status', 'Ditolak (Pembetulan)')->count(),
+        ];
+
+        $latestPermohonan = Permohonan::query()
+            ->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Dokumen Perjanjian', 'Ditolak (Pembetulan)'])
+            ->latest()
+            ->limit(10)
+            ->get();
+
+        return view('dashboard-sekretariat', compact('stats', 'latestPermohonan'));
+    }
+
+    private function ketuaPmoDashboard(): View
+    {
+        $stats = [
+            'untuk_disahkan' => Permohonan::query()->where('status', 'Menunggu Pengesahan')->count(),
+            'menunggu_surat' => Permohonan::query()->where('status', 'Menunggu Surat Tawaran MKN')->count(),
+            'selesai' => Permohonan::query()->where('status', 'Selesai Perjanjian')->count(),
+        ];
+
+        $latestPermohonan = Permohonan::query()
+            ->whereIn('status', ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN'])
+            ->latest()
+            ->limit(10)
+            ->get();
+
+        return view('dashboard-ketua-pmo', compact('stats', 'latestPermohonan'));
+    }
+
+    private function pengarahDashboard(): View
+    {
+        $stats = [
+            'jumlah'      => Permohonan::query()->count(),
+            'aktif'       => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan', 'Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian'])->count(),
+            'diluluskan'  => Permohonan::query()->where('status', 'Diluluskan')->count(),
+            'selesai'     => Permohonan::query()->where('status', 'Selesai Perjanjian')->count(),
+        ];
+
+        $latestPermohonan = $this->latestPermohonan();
+
+        return view('dashboard-pengarah', compact('stats', 'latestPermohonan'));
+    }
+
+    private function panelPenilaiDashboard(): View
+    {
+        $stats = [
+            'untuk_dinilai' => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses'])->count(),
+            'semakan_perjanjian' => Permohonan::query()->where('status', 'Semakan Perjanjian')->count(),
+            'selesai' => Permohonan::query()->where('status', 'Selesai Perjanjian')->count(),
+        ];
+
+        $latestPermohonan = $this->latestPermohonan();
+
+        return view('dashboard-panel-penilai', compact('stats', 'latestPermohonan'));
+    }
+
+    private function genericStaffDashboard(): View
+    {
+        $stats = [
+            'total' => Permohonan::query()->count(),
+            'processing' => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Semakan Perjanjian'])->count(),
+            'completed' => Permohonan::query()->where('status', 'Selesai Perjanjian')->count(),
+        ];
+
+        $latestPermohonan = $this->latestPermohonan();
+
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $roleLabel = $user->role_label;
+
+        $roleTheme = [
+            'header' => 'from-sky-700 to-blue-800',
+            'subText' => 'text-sky-100',
+            'mutedText' => 'text-sky-200',
+            'accentText' => 'text-sky-600',
+            'accentHover' => 'hover:text-sky-700',
+        ];
+
+        return view('dashboard-staff', compact('stats', 'latestPermohonan', 'roleLabel', 'roleTheme'));
+    }
+
+    private function latestPermohonan()
+    {
+        return Permohonan::query()
+            ->latest()
+            ->limit(10)
+            ->get();
     }
 }

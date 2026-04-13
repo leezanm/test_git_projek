@@ -50,6 +50,7 @@ class Permohonan extends Model
         'keperluan_khas',
         'status',
         'catatan_penolakan',
+        'ulasan_pengarah',
         'dokumen_profil_syarikat',
         'dokumen_ssm',
         'dokumen_cv_pasukan',

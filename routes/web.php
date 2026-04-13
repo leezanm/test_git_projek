@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\PerjanjianController;
 use App\Http\Controllers\PermohonanController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -62,10 +64,23 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         // Dashboard
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+        // Admin module
+        Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+            Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+            Route::resource('users', AdminUserController::class)->except(['show']);
+        });
+
         // Modul Permohonan
         Route::resource('permohonan', PermohonanController::class);
         Route::patch('permohonan/{permohonan}/submit', [PermohonanController::class, 'submit'])->name('permohonan.submit');
         Route::get('permohonan/{permohonan}/status', [PermohonanController::class, 'status'])->name('permohonan.status');
+
+        // Workflow actions
+        Route::patch('permohonan/{permohonan}/semak', [PermohonanController::class, 'semak'])->name('permohonan.semak');
+        Route::patch('permohonan/{permohonan}/sahkan', [PermohonanController::class, 'sahkan'])->name('permohonan.sahkan');
+        Route::patch('permohonan/{permohonan}/hantar-balik', [PermohonanController::class, 'hantarBalik'])->name('permohonan.hantar-balik');
+        Route::patch('permohonan/{permohonan}/pengesahan', [PermohonanController::class, 'pengesahan'])->name('permohonan.pengesahan');
+        Route::patch('permohonan/{permohonan}/aktif-perjanjian', [PermohonanController::class, 'aktifPerjanjian'])->name('permohonan.aktif-perjanjian');
 
         // Modul Perjanjian
         Route::get('permohonan/{permohonan}/perjanjian', [PerjanjianController::class, 'index'])->name('perjanjian.index');

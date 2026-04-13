@@ -73,7 +73,7 @@
                         <!-- Telah Dihantar Stage -->
                         <div class="flex items-start">
                             <div class="flex flex-col items-center">
-                                @if(in_array($application->status, ['Baru', 'Sedang Diproses']))
+                                @if($application->status !== 'Draf')
                                     <div class="flex items-center justify-center w-10 h-10 bg-green-500 rounded-full text-white font-bold">✓</div>
                                 @else
                                     <div class="flex items-center justify-center w-10 h-10 {{ $application->status === 'Draf' ? 'bg-gray-300' : 'bg-gray-400' }} rounded-full text-white font-bold">
@@ -85,7 +85,7 @@
                             <div class="ml-4 pt-1">
                                 <h4 class="font-semibold text-gray-900">Telah Dihantar (Submitted)</h4>
                                 <p class="text-sm text-gray-600">Permohonan telah berjaya dihantar</p>
-                                @if(in_array($application->status, ['Baru', 'Sedang Diproses']))
+                                @if($application->status !== 'Draf')
                                     <p class="text-xs text-gray-500 mt-1">{{ $application->updated_at->format('d/m/Y \p\u\k\u\l H:i') }}</p>
                                 @endif
                             </div>
@@ -97,16 +97,43 @@
                                 @if($application->status === 'Sedang Diproses')
                                     <div class="flex items-center justify-center w-10 h-10 bg-yellow-500 rounded-full text-white font-bold animate-pulse">⚙</div>
                                 @else
-                                    <div class="flex items-center justify-center w-10 h-10 {{ in_array($application->status, ['Baru', 'Sedang Diproses']) ? 'bg-yellow-500' : 'bg-gray-300' }} rounded-full text-white font-bold">
-                                        {{ in_array($application->status, ['Baru', 'Sedang Diproses']) ? '✓' : '○' }}
+                                    <div class="flex items-center justify-center w-10 h-10 {{ in_array($application->status, ['Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']) ? 'bg-yellow-500' : 'bg-gray-300' }} rounded-full text-white font-bold">
+                                        {{ in_array($application->status, ['Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']) ? '✓' : '○' }}
                                     </div>
                                 @endif
+                                <div class="w-1 h-16 bg-gray-300 my-2"></div>
                             </div>
                             <div class="ml-4 pt-1">
                                 <h4 class="font-semibold text-gray-900">Sedang Diproses (In Progress)</h4>
                                 <p class="text-sm text-gray-600">Permohonan sedang dalam proses semakan dan penilaian</p>
                                 @if($application->status === 'Sedang Diproses')
                                     <p class="text-xs text-yellow-600 mt-1 font-medium">Sedang diproses...</p>
+                                @endif
+                            </div>
+                        </div>
+
+                        <!-- Keputusan Ketua PMO Stage -->
+                        <div class="flex items-start">
+                            <div class="flex flex-col items-center">
+                                @if($application->status === 'Menunggu Pengesahan')
+                                    <div class="flex items-center justify-center w-10 h-10 bg-orange-500 rounded-full text-white font-bold animate-pulse">⏳</div>
+                                @elseif($application->status === 'Diluluskan' || in_array($application->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']))
+                                    <div class="flex items-center justify-center w-10 h-10 bg-green-500 rounded-full text-white font-bold">✓</div>
+                                @elseif($application->status === 'Ditolak')
+                                    <div class="flex items-center justify-center w-10 h-10 bg-red-500 rounded-full text-white font-bold">✕</div>
+                                @else
+                                    <div class="flex items-center justify-center w-10 h-10 bg-gray-300 rounded-full text-white font-bold">○</div>
+                                @endif
+                            </div>
+                            <div class="ml-4 pt-1">
+                                <h4 class="font-semibold text-gray-900">Keputusan Ketua PMO</h4>
+                                <p class="text-sm text-gray-600">Permohonan diluluskan atau ditolak oleh Ketua PMO</p>
+                                @if($application->status === 'Menunggu Pengesahan')
+                                    <p class="text-xs text-orange-600 mt-1 font-medium">Menunggu keputusan Ketua PMO...</p>
+                                @elseif($application->status === 'Diluluskan' || in_array($application->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']))
+                                    <p class="text-xs text-green-600 mt-1 font-medium">Permohonan anda telah diluluskan.</p>
+                                @elseif($application->status === 'Ditolak')
+                                    <p class="text-xs text-red-600 mt-1 font-medium">Permohonan anda tidak diluluskan.</p>
                                 @endif
                             </div>
                         </div>
@@ -121,6 +148,9 @@
                             @if($application->status === 'Draf') bg-gray-200 text-gray-800
                             @elseif($application->status === 'Baru') bg-blue-200 text-blue-800
                             @elseif($application->status === 'Sedang Diproses') bg-yellow-200 text-yellow-800
+                            @elseif($application->status === 'Menunggu Pengesahan') bg-orange-200 text-orange-800
+                            @elseif($application->status === 'Diluluskan') bg-green-200 text-green-800
+                            @elseif($application->status === 'Ditolak') bg-red-200 text-red-800
                             @elseif($application->status === 'Menunggu Dokumen Perjanjian') bg-indigo-200 text-indigo-800
                             @elseif($application->status === 'Menunggu Surat Tawaran MKN') bg-purple-200 text-purple-800
                             @elseif($application->status === 'Semakan Perjanjian') bg-amber-200 text-amber-800
@@ -133,6 +163,9 @@
                                 @case('Draf') Draf (Draft) @break
                                 @case('Baru') Telah Dihantar (Submitted) @break
                                 @case('Sedang Diproses') Sedang Diproses (In Progress) @break
+                                @case('Menunggu Pengesahan') Menunggu Kelulusan Ketua PMO @break
+                                @case('Diluluskan') Lulus @break
+                                @case('Ditolak') Tidak Lulus @break
                                 @case('Menunggu Dokumen Perjanjian') Menunggu Dokumen Perjanjian @break
                                 @case('Menunggu Surat Tawaran MKN') Menunggu Surat Tawaran MKN @break
                                 @case('Semakan Perjanjian') Semakan Perjanjian @break
@@ -173,6 +206,15 @@
                     </div>
                     @else
                     <p class="text-sm text-gray-500">Tiada sejarah perubahan status tersedia.</p>
+                    @endif
+
+                    @if(in_array($application->status, ['Diluluskan', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']))
+                    <a href="{{ route('perjanjian.index', $application->id) }}" class="flex items-center justify-center w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Buka Modul Perjanjian
+                    </a>
                     @endif
                 </div>
             </div>

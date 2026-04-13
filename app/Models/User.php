@@ -13,6 +13,62 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLE_PARTICIPANT = 'participant';
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_SEKRETARIAT = 'sekretariat';
+    public const ROLE_KETUA_PMO = 'ketua_pmo';
+    public const ROLE_PENGARAH = 'pengarah';
+    public const ROLE_PANEL_PENILAI = 'panel_penilai';
+
+    /**
+     * Roles that can be created/managed from admin panel.
+     *
+     * @return array<int, string>
+     */
+    public static function manageableRoles(): array
+    {
+        return [
+            self::ROLE_ADMIN,
+            self::ROLE_SEKRETARIAT,
+            self::ROLE_KETUA_PMO,
+            self::ROLE_PENGARAH,
+            self::ROLE_PANEL_PENILAI,
+        ];
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isParticipant(): bool
+    {
+        return $this->role === self::ROLE_PARTICIPANT;
+    }
+
+    public function isStaff(): bool
+    {
+        return !$this->isParticipant();
+    }
+
+    public static function roleLabel(string $role): string
+    {
+        return match ($role) {
+            self::ROLE_ADMIN => 'Admin',
+            self::ROLE_SEKRETARIAT => 'Sekretariat',
+            self::ROLE_KETUA_PMO => 'Ketua PMO',
+            self::ROLE_PENGARAH => 'Pengarah',
+            self::ROLE_PANEL_PENILAI => 'Panel Penilai',
+            self::ROLE_PARTICIPANT => 'Peserta',
+            default => ucfirst(str_replace('_', ' ', $role)),
+        };
+    }
+
+    public function getRoleLabelAttribute(): string
+    {
+        return self::roleLabel((string) $this->role);
+    }
+
     /**
      * The attributes that are mass assignable.
      *

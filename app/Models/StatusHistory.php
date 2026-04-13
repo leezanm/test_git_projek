@@ -14,6 +14,7 @@ class StatusHistory extends Model
         'old_status',
         'new_status',
         'changed_by',
+        'notes',
         'created_at',
     ];
 

@@ -32,7 +32,7 @@ class RegisteredUserController extends Controller
             'no_ssm' => ['required', 'string', 'max:20', 'alpha_num', 'unique:'.User::class],
             'company_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => ['required', 'confirmed', Rules\Password::min(12)],
         ]);
 
         $normalizedNoSsm = strtoupper($request->string('no_ssm')->trim()->value());
@@ -59,6 +59,6 @@ class RegisteredUserController extends Controller
             $user->sendEmailVerificationNotification();
         })->afterResponse();
 
-        return redirect()->route('verification.notice')->with('success', 'Akaun berjaya dibuat sebagai ' . $request->company_name . '. ID log masuk anda: ' . $pqcId . '. Sila semak e-mel anda untuk mengesahkan akaun dalam tempoh 24 jam.');
+        return redirect()->route('verification.notice')->with('success', 'Akaun berjaya dibuat. Sila semak e-mel anda untuk pengesahan akaun dalam tempoh 24 jam.');
     }
 }

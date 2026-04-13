@@ -24,10 +24,14 @@
                 @if($permohonan->status === 'Draf') bg-gray-200 text-gray-800
                 @elseif($permohonan->status === 'Baru') bg-blue-200 text-blue-800
                 @elseif($permohonan->status === 'Sedang Diproses') bg-yellow-200 text-yellow-800
+                @elseif($permohonan->status === 'Menunggu Pengesahan') bg-orange-200 text-orange-800
+                @elseif($permohonan->status === 'Menunggu Kelulusan') bg-purple-200 text-purple-800
+                @elseif($permohonan->status === 'Diluluskan') bg-green-200 text-green-800
+                @elseif($permohonan->status === 'Ditolak') bg-red-200 text-red-800
+                @elseif($permohonan->status === 'Ditolak (Pembetulan)') bg-red-200 text-red-800
                 @elseif($permohonan->status === 'Menunggu Dokumen Perjanjian') bg-indigo-200 text-indigo-800
                 @elseif($permohonan->status === 'Menunggu Surat Tawaran MKN') bg-purple-200 text-purple-800
                 @elseif($permohonan->status === 'Semakan Perjanjian') bg-amber-200 text-amber-800
-                @elseif($permohonan->status === 'Ditolak (Pembetulan)') bg-red-200 text-red-800
                 @elseif($permohonan->status === 'Selesai Perjanjian') bg-green-200 text-green-800
                 @else bg-gray-200 text-gray-800
                 @endif
@@ -293,25 +297,28 @@
                 @if($permohonan->statusHistories->count() > 0)
                     <div class="space-y-3">
                         @foreach($permohonan->statusHistories as $history)
-                        <div class="flex items-start border-l-4 border-blue-500 pl-4 py-2">
-                            <div class="flex-1">
-                                <div class="flex items-center justify-between mb-1">
-                                    <span class="text-sm font-semibold text-gray-900">
-                                        @if($history->old_status)
-                                            {{ $history->old_status }} → {{ $history->new_status }}
-                                        @else
-                                            Status Awal: {{ $history->new_status }}
+                                <div class="flex items-start border-l-4 border-blue-500 pl-4 py-2">
+                                    <div class="flex-1">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-sm font-semibold text-gray-900">
+                                                @if($history->old_status)
+                                                    {{ $history->old_status }} → {{ $history->new_status }}
+                                                @else
+                                                    Status Awal: {{ $history->new_status }}
+                                                @endif
+                                            </span>
+                                        </div>
+                                        <div class="flex items-center text-xs text-gray-500 space-x-3">
+                                            <span>📅 {{ $history->created_at->format('d/m/Y H:i') }}</span>
+                                            @if($history->changedBy)
+                                            <span>👤 {{ $history->changedBy->name }}</span>
+                                            @endif
+                                        </div>
+                                        @if($history->notes)
+                                            <p class="text-xs text-gray-600 mt-1 italic">💬 {{ $history->notes }}</p>
                                         @endif
-                                    </span>
+                                    </div>
                                 </div>
-                                <div class="flex items-center text-xs text-gray-500 space-x-3">
-                                    <span>📅 {{ $history->created_at->format('d/m/Y H:i') }}</span>
-                                    @if($history->changedBy)
-                                    <span>👤 {{ $history->changedBy->name }}</span>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
                         @endforeach
                     </div>
                 @else
@@ -320,35 +327,205 @@
             </div>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="border-t border-gray-200 px-6 py-4 bg-gray-50 flex justify-between items-center">
-            <div class="space-x-3">
-                @if ($permohonan->status === 'Draf')
-                    <form action="{{ route('permohonan.submit', $permohonan->id) }}" method="POST" class="inline">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
-                            Hantar Permohonan
-                        </button>
-                    </form>
-                    <a href="{{ route('permohonan.edit', $permohonan->id) }}" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium inline-block">
-                        Kemaskini Permohonan
-                    </a>
-                @endif
+        <!-- Action Section -->
+        <div class="border-t border-gray-200 px-6 py-5 bg-gray-50">
 
-                @if (
-                    auth()->user()->role !== 'participant'
-                    || in_array($permohonan->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'])
-                )
-                    <a href="{{ route('perjanjian.index', $permohonan->id) }}" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium inline-block">
-                        Modul Perjanjian
-                    </a>
-                @endif
+            @php
+                $phase = match($permohonan->status) {
+                    'Draf'                       => ['Fasa 1', 'Persediaan Permohonan', 'gray'],
+                    'Baru'                       => ['Fasa 1', 'Menunggu Semakan Sekretariat', 'blue'],
+                    'Sedang Diproses'            => ['Fasa 2', 'Semakan Sekretariat Sedang Berjalan', 'yellow'],
+                    'Menunggu Pengesahan'        => ['Fasa 3', 'Menunggu Pengesahan Ketua PMO', 'orange'],
+                    'Menunggu Kelulusan'         => ['Fasa 4', 'Menunggu Kelulusan Pengarah', 'purple'],
+                    'Diluluskan'                 => ['Fasa 5', 'Permohonan Diluluskan ✓', 'green'],
+                    'Ditolak'                    => ['Fasa 5', 'Permohonan Tidak Diluluskan', 'red'],
+                    'Ditolak (Pembetulan)'       => ['Fasa 2', 'Dikembalikan — Perlukan Pembetulan', 'red'],
+                    default                      => ['Perjanjian', $permohonan->status, 'indigo'],
+                };
+            @endphp
+
+            {{-- Phase indicator --}}
+            <div class="mb-4 flex items-center gap-2 px-4 py-2 rounded-lg
+                @if($phase[2]==='gray') bg-gray-100 border border-gray-200 text-gray-700
+                @elseif($phase[2]==='blue') bg-blue-50 border border-blue-200 text-blue-800
+                @elseif($phase[2]==='yellow') bg-yellow-50 border border-yellow-200 text-yellow-800
+                @elseif($phase[2]==='orange') bg-orange-50 border border-orange-200 text-orange-800
+                @elseif($phase[2]==='purple') bg-purple-50 border border-purple-200 text-purple-800
+                @elseif($phase[2]==='green') bg-green-50 border border-green-200 text-green-800
+                @elseif($phase[2]==='red') bg-red-50 border border-red-200 text-red-800
+                @else bg-indigo-50 border border-indigo-200 text-indigo-800 @endif">
+                <span class="font-bold text-sm">{{ $phase[0] }}</span>
+                <span class="text-sm">— {{ $phase[1] }}</span>
             </div>
-            <a href="{{ route('permohonan.index') }}" class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium">
-                Kembali ke Senaraian
-            </a>
+
+            {{-- Pengarah ulasan for final decisions --}}
+            @if(in_array($permohonan->status, ['Diluluskan', 'Ditolak']) && $permohonan->ulasan_pengarah)
+                <div class="mb-4 px-4 py-3 rounded-lg {{ $permohonan->status === 'Diluluskan' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200' }}">
+                    <p class="text-xs font-semibold {{ $permohonan->status === 'Diluluskan' ? 'text-green-700' : 'text-red-700' }} mb-1">Ulasan Pengarah:</p>
+                    <p class="text-sm {{ $permohonan->status === 'Diluluskan' ? 'text-green-800' : 'text-red-800' }}">{{ $permohonan->ulasan_pengarah }}</p>
+                </div>
+            @endif
+
+            {{-- Rejection note for pembetulan --}}
+            @if($permohonan->status === 'Ditolak (Pembetulan)' && $permohonan->catatan_penolakan)
+                <div class="mb-4 px-4 py-3 rounded-lg bg-red-50 border border-red-200">
+                    <p class="text-xs font-semibold text-red-700 mb-1">Sebab Dikembalikan:</p>
+                    <p class="text-sm text-red-800">{{ $permohonan->catatan_penolakan }}</p>
+                </div>
+            @endif
+
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap gap-3">
+
+                    {{-- PESERTA: Hantar / Kemaskini --}}
+                    @if(auth()->user()->isParticipant() && $permohonan->status === 'Draf')
+                        <form action="{{ route('permohonan.submit', $permohonan->id) }}" method="POST" class="inline">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm">
+                                Hantar Permohonan
+                            </button>
+                        </form>
+                        <a href="{{ route('permohonan.edit', $permohonan->id) }}" class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm inline-block">
+                            Kemaskini Permohonan
+                        </a>
+                    @endif
+
+                    {{-- PESERTA: Kemaskini & Hantar Semula selepas dikembalikan --}}
+                    @if(auth()->user()->isParticipant() && $permohonan->status === 'Ditolak (Pembetulan)')
+                        <a href="{{ route('permohonan.edit', $permohonan->id) }}" class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm inline-block">
+                            Kemaskini & Hantar Semula
+                        </a>
+                    @endif
+
+                    {{-- SEKRETARIAT: Baru — Mula Semakan or Hantar Balik --}}
+                    @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Baru')
+                        <form action="{{ route('permohonan.semak', $permohonan->id) }}" method="POST" class="inline">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="px-5 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 font-medium text-sm">
+                                Mula Semakan
+                            </button>
+                        </form>
+                        <button onclick="document.getElementById('modal-hantar-balik').classList.remove('hidden')" class="px-5 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm">
+                            Hantar Balik
+                        </button>
+                    @endif
+
+                    {{-- SEKRETARIAT: Sedang Diproses — Sahkan or Hantar Balik --}}
+                    @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Sedang Diproses')
+                        <button onclick="document.getElementById('modal-sahkan').classList.remove('hidden')" class="px-5 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 font-medium text-sm">
+                            Sahkan Permohonan
+                        </button>
+                        <button onclick="document.getElementById('modal-hantar-balik').classList.remove('hidden')" class="px-5 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm">
+                            Hantar Balik
+                        </button>
+                    @endif
+
+                    {{-- SEKRETARIAT: Diluluskan — Aktifkan Modul Perjanjian --}}
+                    @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Diluluskan')
+                        <form action="{{ route('permohonan.aktif-perjanjian', $permohonan->id) }}" method="POST" class="inline">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm">
+                                Aktifkan Modul Perjanjian
+                            </button>
+                        </form>
+                    @endif
+
+                    {{-- KETUA PMO: Menunggu Pengesahan — Lulus atau Tolak --}}
+                    @if(auth()->user()->role === 'ketua_pmo' && $permohonan->status === 'Menunggu Pengesahan')
+                        <button onclick="document.getElementById('modal-pengesahan').classList.remove('hidden')" class="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 font-medium text-sm">
+                            Kemaskini Kelulusan
+                        </button>
+                    @endif
+
+                    {{-- PENGARAH: tiada tindakan, pemantauan sahaja --}}
+
+                    {{-- Modul Perjanjian (staff always, participant only in perjanjian states) --}}
+                    @if(
+                        in_array(auth()->user()->role, ['sekretariat','ketua_pmo','pengarah','panel_penilai'])
+                        || in_array($permohonan->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'])
+                    )
+                        <a href="{{ route('perjanjian.index', $permohonan->id) }}" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm inline-block">
+                            Modul Perjanjian
+                        </a>
+                    @endif
+
+                </div>
+                <a href="{{ route('permohonan.index') }}" class="px-5 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium text-sm">
+                    Kembali ke Senaraian
+                </a>
+            </div>
         </div>
+    </div>
+</div>
+
+{{-- Modal: Hantar Balik (Sekretariat) --}}
+<div id="modal-hantar-balik" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-1">Hantar Balik untuk Pembetulan</h3>
+        <p class="text-sm text-gray-500 mb-4">Nyatakan dokumen atau maklumat yang perlu diperbetulkan oleh peserta.</p>
+        <form action="{{ route('permohonan.hantar-balik', $permohonan->id) }}" method="POST">
+            @csrf @method('PATCH')
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Sebab Pembetulan <span class="text-red-500">*</span></label>
+                <textarea name="catatan" rows="4" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-400 outline-none" placeholder="Cth: Dokumen SSM tidak lengkap, maklumat penandatangan tidak tepat..."></textarea>
+            </div>
+            <div class="flex gap-3 justify-end">
+                <button type="button" onclick="document.getElementById('modal-hantar-balik').classList.add('hidden')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">Batal</button>
+                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm">Hantar Balik</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Modal: Sahkan (Sekretariat) --}}
+<div id="modal-sahkan" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-1">Sahkan Permohonan Lengkap</h3>
+        <p class="text-sm text-gray-500 mb-4">Permohonan akan disahkan lengkap dan dihantar ke Ketua PMO untuk pengesahan akhir.</p>
+        <form action="{{ route('permohonan.sahkan', $permohonan->id) }}" method="POST">
+            @csrf @method('PATCH')
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Catatan (pilihan)</label>
+                <textarea name="catatan" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-400 outline-none" placeholder="Catatan tambahan kepada Ketua PMO (jika ada)..."></textarea>
+            </div>
+            <div class="flex gap-3 justify-end">
+                <button type="button" onclick="document.getElementById('modal-sahkan').classList.add('hidden')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">Batal</button>
+                <button type="submit" class="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 text-sm">Sahkan Permohonan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Modal: Pengesahan & Kelulusan Ketua PMO --}}
+<div id="modal-pengesahan" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-1">Kelulusan Permohonan — Ketua PMO</h3>
+        <p class="text-sm text-gray-500 mb-4">Keputusan dan ulasan akan direkodkan dan dimaklumkan kepada peserta.</p>
+        <form action="{{ route('permohonan.pengesahan', $permohonan->id) }}" method="POST">
+            @csrf @method('PATCH')
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Keputusan <span class="text-red-500">*</span></label>
+                <div class="flex gap-6">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="keputusan" value="Diluluskan" class="w-4 h-4 text-green-600" required>
+                        <span class="text-green-700 font-semibold">Lulus</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="keputusan" value="Ditolak" class="w-4 h-4 text-red-600">
+                        <span class="text-red-700 font-semibold">Tidak Lulus</span>
+                    </label>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Ulasan</label>
+                <textarea name="ulasan" rows="4" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-400 outline-none" placeholder="Masukkan ulasan atau sebab keputusan..."></textarea>
+                <p class="text-xs text-gray-400 mt-1">Wajib diisi jika memilih Tidak Lulus.</p>
+            </div>
+            <div class="flex gap-3 justify-end">
+                <button type="button" onclick="document.getElementById('modal-pengesahan').classList.add('hidden')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">Batal</button>
+                <button type="submit" class="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm">Simpan Keputusan</button>
+            </div>
+        </form>
     </div>
 </div>
 
