@@ -37,7 +37,10 @@ class Permohonan extends Model
         'ketua_emel',
         'ketua_telefon',
         'ketua_hp',
+        'tahun_penglibatan',
+        'bulan_penglibatan',
         'pengalaman_teknologi_kuantum',
+        'projects_data',
         'tajuk_cadangan',
         'tahap_trl',
         'skop_projek',
@@ -66,6 +69,9 @@ class Permohonan extends Model
 
     protected $casts = [
         'tahun_penubuhan' => 'integer',
+        'tahun_penglibatan' => 'integer',
+        'bulan_penglibatan' => 'integer',
+        'projects_data' => 'array',
         'perlukan_geran' => 'boolean',
         'jumlah_geran' => 'decimal:2',
         'tarikh_pengesahan' => 'date',

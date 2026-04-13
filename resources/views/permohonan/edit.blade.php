@@ -340,7 +340,9 @@
                         </thead>
                         <tbody id="projekContainer">
                             @php
-                                $projects = json_decode($permohonan->projects_data, true) ?? [];
+                                $projects = is_array($permohonan->projects_data)
+                                    ? $permohonan->projects_data
+                                    : (json_decode($permohonan->projects_data ?? '[]', true) ?? []);
                             @endphp
                             @forelse($projects as $project)
                                 <tr class="projek-item border-b border-gray-200 hover:bg-gray-50">

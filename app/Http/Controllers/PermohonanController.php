@@ -6,6 +6,7 @@ use App\Models\Permohonan;
 use App\Models\AhliProjek;
 use App\Models\KategoriCadangan;
 use App\Models\StatusHistory;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -15,6 +16,24 @@ use Illuminate\Http\RedirectResponse;
 
 class PermohonanController extends Controller
 {
+    private const DOKUMEN_UPLOAD_FIELDS = [
+        'dokumen_profil_syarikat',
+        'dokumen_ssm',
+        'dokumen_cadangan_penuh',
+        'dokumen_garis_masa',
+        'dokumen_jadual_perancangan',
+        'tandatangan_digital',
+    ];
+
+    private const DOKUMEN_LABELS = [
+        'dokumen_profil_syarikat' => 'Profil-Syarikat',
+        'dokumen_ssm' => 'Dokumen-SSM',
+        'dokumen_cadangan_penuh' => 'Cadangan-Penuh',
+        'dokumen_garis_masa' => 'Garis-Masa-Projek',
+        'dokumen_jadual_perancangan' => 'Jadual-Perancangan',
+        'tandatangan_digital' => 'Tandatangan-Digital',
+    ];
+
     /**
      * Papar senaraian permohonan
      */
@@ -67,6 +86,17 @@ class PermohonanController extends Controller
         $this->authorize('create', Permohonan::class);
         $submitAction = $request->input('submit_action', 'simpan');
 
+        $noPendaftaranSyarikat = Auth::user()?->no_ssm;
+
+        // Prevent duplicate company registration number from hitting DB unique constraint.
+        if ($noPendaftaranSyarikat && Permohonan::query()->where('no_pendaftaran_syarikat', $noPendaftaranSyarikat)->exists()) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'no_pendaftaran_syarikat' => 'No. Pendaftaran Syarikat (SSM) ini telah digunakan dalam permohonan sedia ada.',
+                ]);
+        }
+
         $kategoriCadangan = KategoriCadangan::query()
             ->where('aktif', true)
             ->pluck('nama')
@@ -102,7 +132,12 @@ class PermohonanController extends Controller
             'keperluan_khas' => 'nullable|string',
             'nama_penandatangan' => 'required|string|max:255',
             'jawatan_penandatangan' => 'required|string',
+            'dokumen_profil_syarikat' => 'nullable|file|mimes:pdf|max:5120',
+            'dokumen_ssm' => 'nullable|file|mimes:pdf|max:5120',
+            'dokumen_cadangan_penuh' => 'nullable|file|mimes:pdf|max:5120',
+            'dokumen_garis_masa' => 'nullable|file|mimes:pdf|max:5120',
             'dokumen_jadual_perancangan' => 'required|file|mimes:pdf|max:5120',
+            'tandatangan_digital' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
             'ahli_nama.*' => 'nullable|string|max:255',
             'ahli_nokp.*' => 'nullable|string|max:12',
             'ahli_jawatan.*' => 'nullable|string',
@@ -115,12 +150,17 @@ class PermohonanController extends Controller
             $validated['tahun_bulan_penglibatan'] = $validated['tempoh_tahun_penglibatan'] . '/' . $validated['tempoh_bulan_penglibatan'];
         }
 
+        // Ensure uploaded files are stored via Storage::store(), not written directly into DB.
+        foreach (self::DOKUMEN_UPLOAD_FIELDS as $dokumenField) {
+            unset($validated[$dokumenField]);
+        }
+
         // Parse tahun/bulan format
         [$tahun, $bulan] = explode('/', $validated['tahun_bulan_penglibatan']);
 
         $validated['user_id'] = Auth::id();
         $validated['nama_syarikat'] = Auth::user()?->company_name;
-        $validated['no_pendaftaran_syarikat'] = Auth::user()?->no_ssm;
+        $validated['no_pendaftaran_syarikat'] = $noPendaftaranSyarikat;
         $validated['status'] = $submitAction === 'hantar' ? 'Baru' : 'Draf';
         $validated['tahun_penglibatan'] = (int)$tahun;
         $validated['bulan_penglibatan'] = (int)$bulan;
@@ -144,10 +184,20 @@ class PermohonanController extends Controller
         }
 
         if (!empty($projects)) {
-            $validated['projects_data'] = json_encode($projects);
+            $validated['projects_data'] = $projects;
         }
 
-        $permohonan = Permohonan::create($validated);
+        try {
+            $permohonan = Permohonan::create($validated);
+        } catch (UniqueConstraintViolationException $e) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'no_pendaftaran_syarikat' => 'No. Pendaftaran Syarikat (SSM) ini telah digunakan dalam permohonan sedia ada.',
+                ]);
+        }
+
+        $this->syncDokumenUploads($request, $permohonan);
 
         // Record initial status history
         StatusHistory::create([
@@ -259,6 +309,12 @@ class PermohonanController extends Controller
             'keperluan_khas' => 'nullable|string',
             'nama_penandatangan' => 'required|string|max:255',
             'jawatan_penandatangan' => 'required|string',
+            'dokumen_profil_syarikat' => 'nullable|file|mimes:pdf|max:5120',
+            'dokumen_ssm' => 'nullable|file|mimes:pdf|max:5120',
+            'dokumen_cadangan_penuh' => 'nullable|file|mimes:pdf|max:5120',
+            'dokumen_garis_masa' => 'nullable|file|mimes:pdf|max:5120',
+            'dokumen_jadual_perancangan' => 'nullable|file|mimes:pdf|max:5120',
+            'tandatangan_digital' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
             'ahli_nama.*' => 'nullable|string|max:255',
             'ahli_nokp.*' => 'nullable|string|max:12',
             'ahli_jawatan.*' => 'nullable|string',
@@ -269,6 +325,11 @@ class PermohonanController extends Controller
 
         if (empty($validated['tahun_bulan_penglibatan']) && isset($validated['tempoh_tahun_penglibatan'], $validated['tempoh_bulan_penglibatan'])) {
             $validated['tahun_bulan_penglibatan'] = $validated['tempoh_tahun_penglibatan'] . '/' . $validated['tempoh_bulan_penglibatan'];
+        }
+
+        // Ensure uploaded files are stored via Storage::store(), not written directly into DB.
+        foreach (self::DOKUMEN_UPLOAD_FIELDS as $dokumenField) {
+            unset($validated[$dokumenField]);
         }
 
         // Parse tahun/bulan format
@@ -298,10 +359,11 @@ class PermohonanController extends Controller
         }
 
         if (!empty($projects)) {
-            $validated['projects_data'] = json_encode($projects);
+            $validated['projects_data'] = $projects;
         }
 
         $permohonan->update($validated);
+        $this->syncDokumenUploads($request, $permohonan);
 
         // Hapus ahli projek lama dan simpan yang baru (preserve existing CV paths)
         $cvFiles = $request->file('ahli_cv') ?? [];
@@ -365,6 +427,27 @@ class PermohonanController extends Controller
         $filename = 'CV-' . preg_replace('/[^A-Za-z0-9 _\-]/', '', $ahli->nama) . '.pdf';
 
         return Storage::download($ahli->cv_path, $filename);
+    }
+
+    /**
+     * Muat turun dokumen sokongan permohonan
+     */
+    public function downloadDokumen(Permohonan $permohonan, string $field): RedirectResponse|\Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $this->authorize('view', $permohonan);
+
+        abort_unless(in_array($field, self::DOKUMEN_UPLOAD_FIELDS, true), 404);
+
+        $path = $permohonan->{$field};
+        if (!$path || !Storage::exists($path)) {
+            return back()->with('error', 'Dokumen tidak dijumpai atau tidak lagi sah. Sila muat naik semula dokumen tersebut.');
+        }
+
+        $label = self::DOKUMEN_LABELS[$field] ?? 'Dokumen';
+        $extension = pathinfo($path, PATHINFO_EXTENSION) ?: 'dat';
+        $filename = $label . '-' . $permohonan->id . '.' . $extension;
+
+        return Storage::download($path, $filename);
     }
 
     /**
@@ -556,10 +639,42 @@ class PermohonanController extends Controller
             Storage::delete($path);
         }
 
+        foreach (self::DOKUMEN_UPLOAD_FIELDS as $dokumenField) {
+            if (!empty($permohonan->{$dokumenField})) {
+                Storage::delete($permohonan->{$dokumenField});
+            }
+        }
+
         $permohonan->ahliProjek()->delete();
         $permohonan->delete();
 
         return redirect()->route('permohonan.index')
             ->with('success', 'Permohonan berjaya dipadam.');
+    }
+
+    private function syncDokumenUploads(Request $request, Permohonan $permohonan): void
+    {
+        $updates = [];
+
+        foreach (self::DOKUMEN_UPLOAD_FIELDS as $field) {
+            if (!$request->hasFile($field)) {
+                continue;
+            }
+
+            $uploadedFile = $request->file($field);
+            if (!$uploadedFile || !$uploadedFile->isValid()) {
+                continue;
+            }
+
+            if (!empty($permohonan->{$field})) {
+                Storage::delete($permohonan->{$field});
+            }
+
+            $updates[$field] = $uploadedFile->store("permohonan/{$permohonan->id}/dokumen");
+        }
+
+        if (!empty($updates)) {
+            $permohonan->update($updates);
+        }
     }
 }

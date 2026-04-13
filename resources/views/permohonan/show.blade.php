@@ -15,6 +15,12 @@
         </div>
     @endif
 
+    @if (session('error'))
+        <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+            <p class="text-red-800">{{ session('error') }}</p>
+        </div>
+    @endif
+
     <div class="bg-white rounded-lg shadow-lg overflow-hidden">
         <!-- Header -->
         <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4 text-white">
@@ -57,6 +63,9 @@
                 </button>
                 <button type="button" role="tab" data-tab="sumber-keperluan" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
                     Sumber & Keperluan
+                </button>
+                <button type="button" role="tab" data-tab="dokumen-sokongan" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
+                    Dokumen Sokongan
                 </button>
                 <button type="button" role="tab" data-tab="projek-portfolio" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
                     Portfolio Projek
@@ -157,6 +166,16 @@
                                         <p class="text-sm text-gray-600">No. H/P</p>
                                         <p class="font-semibold text-gray-900">{{ $ahli->hp }}</p>
                                     </div>
+                                    <div class="md:col-span-2">
+                                        <p class="text-sm text-gray-600">CV</p>
+                                        @if ($ahli->cv_path)
+                                            <a href="{{ route('permohonan.ahli-cv', [$permohonan, $ahli]) }}" class="font-semibold text-blue-700 hover:text-blue-900 hover:underline">
+                                                Muat Turun CV
+                                            </a>
+                                        @else
+                                            <p class="font-semibold text-gray-500">Tiada CV dimuat naik</p>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         @endforeach
@@ -240,11 +259,43 @@
                 </div>
             </div>
 
-            <!-- Tab 6: Portfolio Projek -->
+            <!-- Tab 6: Dokumen Sokongan -->
+            <div id="dokumen-sokongan" class="tab-content hidden">
+                <h3 class="text-lg font-bold text-gray-900 mb-4">Dokumen Sokongan</h3>
+                <div class="space-y-3">
+                    @php
+                        $dokumenSokongan = [
+                            'dokumen_profil_syarikat' => 'Profil Syarikat',
+                            'dokumen_ssm' => 'Salinan Pendaftaran SSM',
+                            'dokumen_cadangan_penuh' => 'Kertas Cadangan Penuh',
+                            'dokumen_garis_masa' => 'Garis Masa Pelaksanaan Projek',
+                            'dokumen_jadual_perancangan' => 'Jadual Perancangan Projek',
+                            'tandatangan_digital' => 'Imej Cop Syarikat',
+                        ];
+                    @endphp
+
+                    @foreach ($dokumenSokongan as $field => $label)
+                        <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
+                            <p class="text-sm font-medium text-gray-800">{{ $label }}</p>
+                            @if ($permohonan->{$field})
+                                <a href="{{ route('permohonan.dokumen.download', [$permohonan, $field]) }}" class="text-sm font-semibold text-blue-700 hover:text-blue-900 hover:underline">
+                                    Muat Turun
+                                </a>
+                            @else
+                                <span class="text-sm text-gray-500">Tiada fail</span>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Tab 7: Portfolio Projek -->
             <div id="projek-portfolio" class="tab-content hidden">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Portfolio Projek Terdahulu</h3>
                 @php
-                    $projects = json_decode($permohonan->projects_data, true) ?? [];
+                    $projects = is_array($permohonan->projects_data)
+                        ? $permohonan->projects_data
+                        : (json_decode($permohonan->projects_data ?? '[]', true) ?? []);
                 @endphp
                 @if (count($projects) > 0)
                     <div class="overflow-x-auto">
@@ -272,7 +323,7 @@
                 @endif
             </div>
 
-            <!-- Tab 7: Pengesahan -->
+            <!-- Tab 8: Pengesahan -->
             <div id="pengesahan" class="tab-content hidden">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Pengesahan</h3>
                 <div class="space-y-4 mb-6">
