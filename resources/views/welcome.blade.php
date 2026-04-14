@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="ms">
+<html lang="{{ session('guest_locale', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -72,9 +72,50 @@
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+        body[data-theme='dark'] {
+            background: #020617;
+            color: #e2e8f0;
+        }
+        body[data-theme='dark'] nav[style] {
+            background: rgba(15, 23, 42, 0.94) !important;
+            border-color: #1e293b !important;
+        }
+        body[data-theme='dark'] .guest-pref-button {
+            background: #0f172a !important;
+            color: #e2e8f0 !important;
+            border: 1px solid #334155 !important;
+        }
+        body[data-theme='dark'] .bg-white,
+        body[data-theme='dark'] .info-card,
+        body[data-theme='dark'] .accent-card,
+        body[data-theme='dark'] .accent-card-green,
+        body[data-theme='dark'] .skop-card {
+            background: #0f172a !important;
+            border-color: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+        body[data-theme='dark'] .text-slate-900,
+        body[data-theme='dark'] .text-slate-800,
+        body[data-theme='dark'] .text-slate-700,
+        body[data-theme='dark'] .text-slate-600,
+        body[data-theme='dark'] .text-slate-500,
+        body[data-theme='dark'] .text-gray-600,
+        body[data-theme='dark'] .text-gray-700,
+        body[data-theme='dark'] .text-gray-800 {
+            color: #e2e8f0 !important;
+        }
+        body[data-theme='dark'] .pill-light {
+            background: #0f172a;
+            border-color: #334155;
+            color: #93c5fd;
+        }
+        body[data-theme='dark'] section[style*='padding:80px 0;background:linear-gradient(180deg,#f1f5f9'] {
+            background: linear-gradient(180deg, #020617 0%, #0f172a 100%) !important;
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased">
+<body class="bg-slate-50 text-slate-900 antialiased" data-theme="{{ session('guest_theme', 'light') }}">
 
     <!-- NAVBAR -->
     <nav style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid #e2e8f0;box-shadow:0 1px 8px rgba(0,0,0,0.06);">
@@ -90,6 +131,24 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
+                    <form action="{{ route('guest.preferences.theme.toggle') }}" method="POST" class="inline">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="guest-pref-button flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-slate-200" title="{{ session('guest_theme', 'light') === 'dark' ? __('ui.light_mode') : __('ui.dark_mode') }}">
+                            @if(session('guest_theme', 'light') === 'dark')
+                                <svg style="width:18px;height:18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m8.66-10h-1M4.34 12h-1m15.02 6.36l-.7-.7M6.34 6.34l-.7-.7m12.72 0l-.7.7M6.34 17.66l-.7.7M12 8a4 4 0 100 8 4 4 0 000-8"></path></svg>
+                            @else
+                                <svg style="width:18px;height:18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3c0 .24-.01.48-.01.72A9 9 0 0021 12.79z"></path></svg>
+                            @endif
+                        </button>
+                    </form>
+                    <form action="{{ route('guest.preferences.language.toggle') }}" method="POST" class="inline">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="guest-pref-button flex h-10 min-w-10 items-center justify-center rounded-full bg-slate-100 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-200" title="{{ __('ui.language') }}">
+                            {{ strtoupper(session('guest_locale', app()->getLocale())) }}
+                        </button>
+                    </form>
                     @auth
                         <a href="{{ route('dashboard') }}" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;padding:9px 18px;border-radius:10px;font-weight:600;font-size:0.8rem;text-decoration:none;box-shadow:0 2px 8px rgba(29,78,216,0.30);">
                             <svg style="width:15px;height:15px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>

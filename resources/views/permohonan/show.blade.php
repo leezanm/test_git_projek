@@ -1,6 +1,54 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $currentUser = auth()->user();
+    $detailTheme = match ($currentUser->role) {
+        'admin' => [
+            'header' => 'from-slate-700 to-slate-900',
+            'subText' => 'text-slate-100',
+            'tabActive' => 'bg-slate-600',
+            'link' => 'text-slate-700 hover:text-slate-900',
+            'primaryButton' => 'bg-slate-600 hover:bg-slate-700',
+        ],
+        'sekretariat' => [
+            'header' => 'from-teal-700 to-cyan-800',
+            'subText' => 'text-teal-100',
+            'tabActive' => 'bg-teal-600',
+            'link' => 'text-teal-700 hover:text-teal-900',
+            'primaryButton' => 'bg-teal-600 hover:bg-teal-700',
+        ],
+        'ketua_pmo' => [
+            'header' => 'from-amber-700 to-orange-800',
+            'subText' => 'text-amber-100',
+            'tabActive' => 'bg-amber-600',
+            'link' => 'text-amber-700 hover:text-amber-900',
+            'primaryButton' => 'bg-amber-600 hover:bg-amber-700',
+        ],
+        'pengarah' => [
+            'header' => 'from-emerald-700 to-green-900',
+            'subText' => 'text-emerald-100',
+            'tabActive' => 'bg-emerald-600',
+            'link' => 'text-emerald-700 hover:text-emerald-900',
+            'primaryButton' => 'bg-emerald-600 hover:bg-emerald-700',
+        ],
+        'panel_penilai' => [
+            'header' => 'from-violet-700 to-purple-900',
+            'subText' => 'text-violet-100',
+            'tabActive' => 'bg-violet-600',
+            'link' => 'text-violet-700 hover:text-violet-900',
+            'primaryButton' => 'bg-violet-600 hover:bg-violet-700',
+        ],
+        default => [
+            'header' => 'from-blue-600 to-blue-700',
+            'subText' => 'text-blue-100',
+            'tabActive' => 'bg-blue-600',
+            'link' => 'text-blue-700 hover:text-blue-900',
+            'primaryButton' => 'bg-blue-600 hover:bg-blue-700',
+        ],
+    };
+@endphp
+
 <div class="container mx-auto px-4 py-6">
     <div class="mb-6 flex justify-between items-center">
         <h1 class="text-3xl font-bold text-gray-900">Butiran Permohonan</h1>
@@ -23,9 +71,9 @@
 
     <div class="bg-white rounded-lg shadow-lg overflow-hidden">
         <!-- Header -->
-        <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4 text-white">
+        <div class="bg-gradient-to-r {{ $detailTheme['header'] }} px-6 py-4 text-white">
             <h2 class="text-2xl font-bold">{{ $permohonan->tajuk_cadangan }}</h2>
-            <p class="text-blue-100 text-sm mt-2">Syarikat: {{ $permohonan->nama_syarikat }}</p>
+            <p class="{{ $detailTheme['subText'] }} text-sm mt-2">Syarikat: {{ $permohonan->nama_syarikat }}</p>
             <span class="inline-block mt-3 px-4 py-2 rounded-full text-sm font-medium
                 @if($permohonan->status === 'Draf') bg-gray-200 text-gray-800
                 @elseif($permohonan->status === 'Baru') bg-blue-200 text-blue-800
@@ -49,7 +97,7 @@
         <!-- Tab Navigation -->
         <div class="border-b border-gray-200 bg-gray-50 overflow-x-auto">
             <div class="flex gap-2 min-w-min px-4 py-2" role="tablist">
-                <button type="button" role="tab" data-tab="maklumat-asas" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-blue-600 text-white active" aria-selected="true">
+                <button type="button" role="tab" data-tab="maklumat-asas" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap {{ $detailTheme['tabActive'] }} text-white active" aria-selected="true">
                     Maklumat Asas
                 </button>
                 <button type="button" role="tab" data-tab="maklumat-ahli" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
@@ -169,7 +217,7 @@
                                     <div class="md:col-span-2">
                                         <p class="text-sm text-gray-600">CV</p>
                                         @if ($ahli->cv_path)
-                                            <a href="{{ route('permohonan.ahli-cv', [$permohonan, $ahli]) }}" class="font-semibold text-blue-700 hover:text-blue-900 hover:underline">
+                                            <a href="{{ route('permohonan.ahli-cv', [$permohonan, $ahli]) }}" class="font-semibold {{ $detailTheme['link'] }} hover:underline">
                                                 Muat Turun CV
                                             </a>
                                         @else
@@ -278,7 +326,7 @@
                         <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
                             <p class="text-sm font-medium text-gray-800">{{ $label }}</p>
                             @if ($permohonan->{$field})
-                                <a href="{{ route('permohonan.dokumen.download', [$permohonan, $field]) }}" class="text-sm font-semibold text-blue-700 hover:text-blue-900 hover:underline">
+                                <a href="{{ route('permohonan.dokumen.download', [$permohonan, $field]) }}" class="text-sm font-semibold {{ $detailTheme['link'] }} hover:underline">
                                     Muat Turun
                                 </a>
                             @else
@@ -408,14 +456,14 @@
                                 Hantar Permohonan
                             </button>
                         </form>
-                        <a href="{{ route('permohonan.edit', $permohonan->id) }}" class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm inline-block">
+                        <a href="{{ route('permohonan.edit', $permohonan->id) }}" class="px-5 py-2 {{ $detailTheme['primaryButton'] }} text-white rounded-lg font-medium text-sm inline-block">
                             Kemaskini Permohonan
                         </a>
                     @endif
 
                     {{-- PESERTA: Kemaskini & Hantar Semula selepas dikembalikan --}}
                     @if(auth()->user()->isParticipant() && $permohonan->status === 'Ditolak (Pembetulan)')
-                        <a href="{{ route('permohonan.edit', $permohonan->id) }}" class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm inline-block">
+                        <a href="{{ route('permohonan.edit', $permohonan->id) }}" class="px-5 py-2 {{ $detailTheme['primaryButton'] }} text-white rounded-lg font-medium text-sm inline-block">
                             Kemaskini & Hantar Semula
                         </a>
                     @endif
@@ -443,12 +491,30 @@
                         </button>
                     @endif
 
+                    @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Menunggu Pengesahan')
+                        <form action="{{ route('permohonan.revert', $permohonan->id) }}" method="POST" class="inline" onsubmit="return confirm('Kembalikan status permohonan ke Sedang Diproses?')">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="px-5 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-medium text-sm">
+                                Kembali ke Semakan
+                            </button>
+                        </form>
+                    @endif
+
                     {{-- SEKRETARIAT: Diluluskan — Aktifkan Fasa Perjanjian --}}
                     @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Diluluskan')
                         <form action="{{ route('permohonan.aktif-perjanjian', $permohonan->id) }}" method="POST" class="inline">
                             @csrf @method('PATCH')
                             <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm">
                                 Aktifkan Fasa Perjanjian
+                            </button>
+                        </form>
+                    @endif
+
+                    @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Menunggu Dokumen Perjanjian')
+                        <form action="{{ route('permohonan.revert', $permohonan->id) }}" method="POST" class="inline" onsubmit="return confirm('Batalkan fasa perjanjian dan kembalikan status ke Diluluskan?')">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="px-5 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-medium text-sm">
+                                Batal Fasa Perjanjian
                             </button>
                         </form>
                     @endif
@@ -556,16 +622,19 @@
 document.addEventListener('DOMContentLoaded', function() {
     const tabs = document.querySelectorAll('.tab-button');
     const tabContents = document.querySelectorAll('.tab-content');
+    const activeTabClasses = @json(explode(' ', $detailTheme['tabActive']));
 
     function showTab(index) {
         tabContents.forEach(content => content.classList.add('hidden'));
         tabs.forEach(tab => {
-            tab.classList.remove('bg-blue-600', 'text-white');
+            activeTabClasses.forEach(className => tab.classList.remove(className));
+            tab.classList.remove('text-white');
             tab.classList.add('bg-gray-200', 'text-gray-700');
         });
 
         tabContents[index].classList.remove('hidden');
-        tabs[index].classList.add('bg-blue-600', 'text-white');
+        activeTabClasses.forEach(className => tabs[index].classList.add(className));
+        tabs[index].classList.add('text-white');
         tabs[index].classList.remove('bg-gray-200', 'text-gray-700');
 
         window.scrollTo({ top: 0, behavior: 'smooth' });

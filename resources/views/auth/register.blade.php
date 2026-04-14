@@ -3,16 +3,16 @@
 @section('title', 'Pendaftaran - SP3-POC PQC')
 
 @section('content')
-<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-blue-200 px-4 py-8">
+<div class="guest-auth-shell min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-blue-200 px-4 py-8">
     <div class="w-full max-w-md">
         <!-- Header -->
         <div class="text-center mb-8">
-            <h1 class="text-3xl font-bold text-blue-800">SP3-POC PQC</h1>
-            <p class="text-blue-800">Inisiatif Sandbox Pelan Migrasi PQC Kebangsaan</p>
+            <h1 class="guest-auth-heading text-3xl font-bold text-blue-800">SP3-POC PQC</h1>
+            <p class="guest-auth-subheading text-blue-800">Inisiatif Sandbox Pelan Migrasi PQC Kebangsaan</p>
         </div>
 
         <!-- Register Card -->
-        <div class="bg-white rounded-xl shadow-2xl overflow-hidden">
+        <div class="guest-auth-card bg-white rounded-xl shadow-2xl overflow-hidden">
             <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-8">
                 <h2 class="text-2xl font-bold text-white">Pendaftaran</h2>
                 <p class="text-blue-100 text-sm mt-1">Daftar menggunakan No. SSM, e-mel dan kata laluan</p>
@@ -135,7 +135,7 @@
         </div>
 
         <!-- Footer Info -->
-        <div class="mt-8 text-center text-gray-800 text-xs">
+        <div class="guest-auth-footer mt-8 text-center text-gray-800 text-xs">
             <p>BAHAGIAN PENGURUSAN PROJEK | PTPKM@CSCDC</p>
             <p class="mt-2">© 2026 Sistem SP3-POC PQC. Semua hak terpelihara.</p>
         </div>

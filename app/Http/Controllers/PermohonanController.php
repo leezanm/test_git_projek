@@ -626,6 +626,51 @@ class PermohonanController extends Controller
     }
 
     /**
+     * Sekretariat kembalikan status ke fasa sebelumnya.
+     */
+    public function revert(Permohonan $permohonan): RedirectResponse
+    {
+        abort_unless(Auth::user()?->role === 'sekretariat', 403);
+
+        $revertMap = [
+            'Sedang Diproses' => [
+                'target' => 'Baru',
+                'notes' => 'Status dikembalikan ke Baru oleh Sekretariat.',
+                'message' => 'Status permohonan berjaya dikembalikan ke Baru.',
+            ],
+            'Menunggu Pengesahan' => [
+                'target' => 'Sedang Diproses',
+                'notes' => 'Status dikembalikan ke Sedang Diproses oleh Sekretariat.',
+                'message' => 'Status permohonan berjaya dikembalikan ke Semakan.',
+            ],
+            'Menunggu Dokumen Perjanjian' => [
+                'target' => 'Diluluskan',
+                'notes' => 'Fasa Perjanjian dibatalkan dan status dikembalikan ke Diluluskan oleh Sekretariat.',
+                'message' => 'Fasa Perjanjian berjaya dibatalkan.',
+            ],
+        ];
+
+        $transition = $revertMap[$permohonan->status] ?? null;
+
+        abort_unless($transition, 422, 'Tindakan tidak sah untuk status semasa.');
+
+        $old = $permohonan->status;
+        $permohonan->update(['status' => $transition['target']]);
+
+        StatusHistory::create([
+            'permohonan_id' => $permohonan->id,
+            'old_status' => $old,
+            'new_status' => $transition['target'],
+            'changed_by' => Auth::id(),
+            'notes' => $transition['notes'],
+            'created_at' => now(),
+        ]);
+
+        return redirect()->route('permohonan.show', $permohonan->id)
+            ->with('success', $transition['message']);
+    }
+
+    /**
      * Padam permohonan
      */
     public function destroy(Permohonan $permohonan): RedirectResponse

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PerjanjianController;
 use App\Http\Controllers\PermohonanController;
+use App\Http\Controllers\GuestPreferenceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\StaffAuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -21,6 +22,8 @@ use App\Models\Permohonan;
 
 // Landing Page
 Route::get('/', function () {
+    app()->setLocale(session('guest_locale', config('app.locale')));
+
     $liveStats = [
         'direkod' => Permohonan::query()->count(),
         'dalam_semakan' => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Semakan Perjanjian'])->count(),
@@ -29,6 +32,9 @@ Route::get('/', function () {
 
     return view('welcome', compact('liveStats'));
 })->name('landing');
+
+Route::patch('preferences/guest-theme-toggle', [GuestPreferenceController::class, 'toggleTheme'])->name('guest.preferences.theme.toggle');
+Route::patch('preferences/guest-language-toggle', [GuestPreferenceController::class, 'toggleLanguage'])->name('guest.preferences.language.toggle');
 
 // Redirect root if already logged in
 Route::get('/home', function () {
@@ -89,6 +95,7 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         Route::patch('permohonan/{permohonan}/hantar-balik', [PermohonanController::class, 'hantarBalik'])->name('permohonan.hantar-balik');
         Route::patch('permohonan/{permohonan}/pengesahan', [PermohonanController::class, 'pengesahan'])->name('permohonan.pengesahan');
         Route::patch('permohonan/{permohonan}/aktif-perjanjian', [PermohonanController::class, 'aktifPerjanjian'])->name('permohonan.aktif-perjanjian');
+        Route::patch('permohonan/{permohonan}/revert', [PermohonanController::class, 'revert'])->name('permohonan.revert');
 
         // Fasa Perjanjian
         Route::get('permohonan/{permohonan}/perjanjian', [PerjanjianController::class, 'index'])->name('perjanjian.index');
