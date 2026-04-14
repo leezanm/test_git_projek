@@ -68,9 +68,6 @@
                                     Kemaskini
                                 </a>
                             @endif
-                            <a href="{{ route('permohonan.status', $item->id) }}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm">
-                                Status
-                            </a>
                         </div>
                     </div>
                 </div>

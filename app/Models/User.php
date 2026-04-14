@@ -82,6 +82,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'pqc_id',
         'company_name',
         'role',
+        'theme_preference',
+        'locale_preference',
     ];
 
     /**

@@ -2,8 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PerjanjianController;
 use App\Http\Controllers\PermohonanController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -63,6 +65,11 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
     Route::middleware('participant.verified')->group(function () {
         // Dashboard
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('profil-saya', [ProfileController::class, 'show'])->name('profile.show');
+        Route::get('tetapan', [SettingsController::class, 'edit'])->name('settings.edit');
+        Route::patch('tetapan/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
+        Route::patch('tetapan/theme-toggle', [SettingsController::class, 'toggleTheme'])->name('settings.theme.toggle');
+        Route::patch('tetapan/language-toggle', [SettingsController::class, 'toggleLanguage'])->name('settings.language.toggle');
 
         // Admin module
         Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
@@ -70,10 +77,9 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
             Route::resource('users', AdminUserController::class)->except(['show']);
         });
 
-        // Modul Permohonan
+        // Fasa Permohonan
         Route::resource('permohonan', PermohonanController::class);
         Route::patch('permohonan/{permohonan}/submit', [PermohonanController::class, 'submit'])->name('permohonan.submit');
-        Route::get('permohonan/{permohonan}/status', [PermohonanController::class, 'status'])->name('permohonan.status');
         Route::get('permohonan/{permohonan}/ahli/{ahli}/cv', [PermohonanController::class, 'downloadAhliCv'])->name('permohonan.ahli-cv');
         Route::get('permohonan/{permohonan}/dokumen/{field}', [PermohonanController::class, 'downloadDokumen'])->name('permohonan.dokumen.download');
 
@@ -84,7 +90,7 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         Route::patch('permohonan/{permohonan}/pengesahan', [PermohonanController::class, 'pengesahan'])->name('permohonan.pengesahan');
         Route::patch('permohonan/{permohonan}/aktif-perjanjian', [PermohonanController::class, 'aktifPerjanjian'])->name('permohonan.aktif-perjanjian');
 
-        // Modul Perjanjian
+        // Fasa Perjanjian
         Route::get('permohonan/{permohonan}/perjanjian', [PerjanjianController::class, 'index'])->name('perjanjian.index');
         Route::get('permohonan/{permohonan}/perjanjian/template/{document}', [PerjanjianController::class, 'downloadTemplate'])->name('perjanjian.template.download');
         Route::post('permohonan/{permohonan}/perjanjian/upload/{document}', [PerjanjianController::class, 'uploadDocument'])->name('perjanjian.upload');

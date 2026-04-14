@@ -243,6 +243,19 @@ class PermohonanController extends Controller
     {
         $this->authorize('view', $permohonan);
 
+        $viewer = Auth::user();
+        if ($viewer && $viewer->role === 'sekretariat' && $permohonan->status === 'Baru') {
+            $permohonan->update(['status' => 'Sedang Diproses']);
+
+            StatusHistory::create([
+                'permohonan_id' => $permohonan->id,
+                'old_status' => 'Baru',
+                'new_status' => 'Sedang Diproses',
+                'changed_by' => $viewer->id,
+                'created_at' => now(),
+            ]);
+        }
+
         return view('permohonan.show', compact('permohonan'));
     }
 
@@ -451,16 +464,6 @@ class PermohonanController extends Controller
     }
 
     /**
-     * Papar status permohonan
-     */
-    public function status(Permohonan $permohonan): View
-    {
-        $this->authorize('view', $permohonan);
-
-        return view('permohonan.status', compact('permohonan'));
-    }
-
-    /**
      * Kemukakan permohonan
      */
     public function submit(Permohonan $permohonan): RedirectResponse
@@ -599,7 +602,7 @@ class PermohonanController extends Controller
     }
 
     /**
-     * Sekretariat aktifkan modul perjanjian (Diluluskan → Menunggu Dokumen Perjanjian)
+     * Sekretariat aktifkan fasa perjanjian (Diluluskan → Menunggu Dokumen Perjanjian)
      */
     public function aktifPerjanjian(Permohonan $permohonan): RedirectResponse
     {
@@ -614,12 +617,12 @@ class PermohonanController extends Controller
             'old_status'    => $old,
             'new_status'    => 'Menunggu Dokumen Perjanjian',
             'changed_by'    => Auth::id(),
-            'notes'         => 'Modul Perjanjian diaktifkan oleh Sekretariat.',
+            'notes'         => 'Fasa Perjanjian diaktifkan oleh Sekretariat.',
             'created_at'    => now(),
         ]);
 
         return redirect()->route('perjanjian.index', $permohonan->id)
-            ->with('success', 'Modul Perjanjian telah diaktifkan.');
+            ->with('success', 'Fasa Perjanjian telah diaktifkan.');
     }
 
     /**

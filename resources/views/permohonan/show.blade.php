@@ -381,34 +381,6 @@
         <!-- Action Section -->
         <div class="border-t border-gray-200 px-6 py-5 bg-gray-50">
 
-            @php
-                $phase = match($permohonan->status) {
-                    'Draf'                       => ['Fasa 1', 'Persediaan Permohonan', 'gray'],
-                    'Baru'                       => ['Fasa 1', 'Menunggu Semakan Sekretariat', 'blue'],
-                    'Sedang Diproses'            => ['Fasa 2', 'Semakan Sekretariat Sedang Berjalan', 'yellow'],
-                    'Menunggu Pengesahan'        => ['Fasa 3', 'Menunggu Pengesahan Ketua PMO', 'orange'],
-                    'Menunggu Kelulusan'         => ['Fasa 4', 'Menunggu Kelulusan Pengarah', 'purple'],
-                    'Diluluskan'                 => ['Fasa 5', 'Permohonan Diluluskan ✓', 'green'],
-                    'Ditolak'                    => ['Fasa 5', 'Permohonan Tidak Diluluskan', 'red'],
-                    'Ditolak (Pembetulan)'       => ['Fasa 2', 'Dikembalikan — Perlukan Pembetulan', 'red'],
-                    default                      => ['Perjanjian', $permohonan->status, 'indigo'],
-                };
-            @endphp
-
-            {{-- Phase indicator --}}
-            <div class="mb-4 flex items-center gap-2 px-4 py-2 rounded-lg
-                @if($phase[2]==='gray') bg-gray-100 border border-gray-200 text-gray-700
-                @elseif($phase[2]==='blue') bg-blue-50 border border-blue-200 text-blue-800
-                @elseif($phase[2]==='yellow') bg-yellow-50 border border-yellow-200 text-yellow-800
-                @elseif($phase[2]==='orange') bg-orange-50 border border-orange-200 text-orange-800
-                @elseif($phase[2]==='purple') bg-purple-50 border border-purple-200 text-purple-800
-                @elseif($phase[2]==='green') bg-green-50 border border-green-200 text-green-800
-                @elseif($phase[2]==='red') bg-red-50 border border-red-200 text-red-800
-                @else bg-indigo-50 border border-indigo-200 text-indigo-800 @endif">
-                <span class="font-bold text-sm">{{ $phase[0] }}</span>
-                <span class="text-sm">— {{ $phase[1] }}</span>
-            </div>
-
             {{-- Pengarah ulasan for final decisions --}}
             @if(in_array($permohonan->status, ['Diluluskan', 'Ditolak']) && $permohonan->ulasan_pengarah)
                 <div class="mb-4 px-4 py-3 rounded-lg {{ $permohonan->status === 'Diluluskan' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200' }}">
@@ -471,12 +443,12 @@
                         </button>
                     @endif
 
-                    {{-- SEKRETARIAT: Diluluskan — Aktifkan Modul Perjanjian --}}
+                    {{-- SEKRETARIAT: Diluluskan — Aktifkan Fasa Perjanjian --}}
                     @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Diluluskan')
                         <form action="{{ route('permohonan.aktif-perjanjian', $permohonan->id) }}" method="POST" class="inline">
                             @csrf @method('PATCH')
                             <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm">
-                                Aktifkan Modul Perjanjian
+                                Aktifkan Fasa Perjanjian
                             </button>
                         </form>
                     @endif
@@ -490,13 +462,13 @@
 
                     {{-- PENGARAH: tiada tindakan, pemantauan sahaja --}}
 
-                    {{-- Modul Perjanjian (staff always, participant only in perjanjian states) --}}
+                    {{-- Fasa Perjanjian (staff always, participant only in perjanjian states) --}}
                     @if(
                         in_array(auth()->user()->role, ['sekretariat','ketua_pmo','pengarah','panel_penilai'])
                         || in_array($permohonan->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'])
                     )
                         <a href="{{ route('perjanjian.index', $permohonan->id) }}" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm inline-block">
-                            Modul Perjanjian
+                            Fasa Perjanjian
                         </a>
                     @endif
 

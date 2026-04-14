@@ -8,7 +8,7 @@
     <div class="bg-gradient-to-r {{ $roleTheme['header'] }} rounded-lg shadow-lg p-8 text-white">
         <h1 class="text-3xl font-bold mb-2">Selamat Datang, {{ auth()->user()->name }}</h1>
         <p class="{{ $roleTheme['subText'] }}">Peranan: {{ $roleLabel }}</p>
-        <p class="{{ $roleTheme['mutedText'] }} text-sm mt-3">Gunakan menu untuk semak permohonan dan tindakan modul berkaitan.</p>
+        <p class="{{ $roleTheme['mutedText'] }} text-sm mt-3">Gunakan menu untuk semak permohonan dan tindakan fasa berkaitan.</p>
     </div>
 </div>
 

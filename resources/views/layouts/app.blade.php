@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,14 +19,60 @@
         .sidebar-transition {
             transition: all 0.3s ease-in-out;
         }
+
+        body[data-theme='dark'] {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+
+        body[data-theme='dark'] .bg-white {
+            background-color: #1e293b !important;
+            color: #e2e8f0;
+        }
+
+        body[data-theme='dark'] .text-gray-900,
+        body[data-theme='dark'] .text-gray-800,
+        body[data-theme='dark'] .text-gray-700,
+        body[data-theme='dark'] .text-gray-600,
+        body[data-theme='dark'] .text-gray-500 {
+            color: #e2e8f0 !important;
+        }
+
+        body[data-theme='dark'] .border-gray-200,
+        body[data-theme='dark'] .border-gray-300 {
+            border-color: #334155 !important;
+        }
+
+        body[data-theme='dark'] .bg-gray-50,
+        body[data-theme='dark'] .bg-gray-100 {
+            background-color: #0f172a !important;
+        }
+
+        body[data-theme='dark'] .tab-button.bg-gray-200 {
+            background-color: #334155 !important;
+            color: #e2e8f0 !important;
+            border: 1px solid #475569;
+        }
+
+        body[data-theme='dark'] .tab-button.hover\:bg-gray-300:hover,
+        body[data-theme='dark'] .tab-button.bg-gray-300 {
+            background-color: #475569 !important;
+            color: #f8fafc !important;
+        }
+
+        body[data-theme='dark'] [role='tablist'] {
+            scrollbar-color: #475569 #0f172a;
+        }
     </style>
     @yield('extra_css')
 </head>
-<body class="bg-gray-50">
+<body class="bg-gray-50" data-theme="{{ auth()->check() ? (auth()->user()->theme_preference ?? 'light') : 'light' }}">
     @php
         $authUser = auth()->user();
         $displayName = $authUser->company_name ?: $authUser->name;
         $avatarSeed = strtoupper(substr((string) $displayName, 0, 1));
+        $isDarkMode = ($authUser->theme_preference ?? 'light') === 'dark';
+        $currentLocale = $authUser->locale_preference ?? 'ms';
         $theme = match ($authUser->role) {
             'admin' => [
                 'sidebar' => 'from-slate-700 to-slate-900',
@@ -102,12 +148,9 @@
         <!-- Logo -->
         <div class="p-6 border-b {{ $theme['border'] }}">
             <div class="flex items-center">
-                <svg class="w-8 h-8 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                </svg>
                 <div>
                     <h1 class="font-bold text-lg">SP3-POC PQC</h1>
-                    <p class="text-xs {{ $theme['softText'] }}">Sistem Pengurusan</p>
+                    <p class="text-xs {{ $theme['softText'] }}">{{ __('ui.system_subtitle') }}</p>
                 </div>
             </div>
         </div>
@@ -120,7 +163,7 @@
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-3m0 0l7-4 7 4M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9m-9 11l4-4m0 0l4 4m-4-4v4"></path>
                     </svg>
-                    <span>Dashboard</span>
+                    <span>{{ __('ui.dashboard') }}</span>
                 </a>
 
                 @if(auth()->user()->isAdmin())
@@ -128,7 +171,7 @@
                         <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5V4H2v16h5m10 0v-2a3 3 0 00-3-3H10a3 3 0 00-3 3v2m10 0H7m10-10a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         </svg>
-                        <span>Pengurusan Akaun</span>
+                        <span>{{ __('ui.account_management') }}</span>
                     </a>
                 @endif
 
@@ -138,7 +181,7 @@
                         <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
-                        <span>Senarai Permohonan</span>
+                        <span>{{ __('ui.application_list') }}</span>
                     </a>
                 @else
                     @php $myApp = auth()->user()->permohonan()->first(); @endphp
@@ -155,7 +198,7 @@
                         <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
-                        <span>Permohonan Saya</span>
+                        <span>{{ __('ui.my_application') }}</span>
                     </a>
 
                     @if($canAccessPerjanjian)
@@ -163,14 +206,14 @@
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                             </svg>
-                            <span>Modul Perjanjian</span>
+                            <span>{{ __('ui.agreement_phase') }}</span>
                         </a>
                     @else
-                        <span class="flex items-center px-4 py-3 rounded-lg ml-4 {{ $theme['mutedSubText'] }} transition text-sm cursor-not-allowed opacity-75" title="Modul Perjanjian dibuka selepas permohonan diluluskan">
+                        <span class="flex items-center px-4 py-3 rounded-lg ml-4 {{ $theme['mutedSubText'] }} transition text-sm cursor-not-allowed opacity-75" title="{{ __('ui.agreement_phase_tooltip') }}">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                             </svg>
-                            <span>Modul Perjanjian</span>
+                            <span>{{ __('ui.agreement_phase') }}</span>
                         </span>
                     @endif
 
@@ -180,7 +223,7 @@
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                             </svg>
-                            <span>Permohonan Baru</span>
+                            <span>{{ __('ui.new_application') }}</span>
                         </a>
                     @endif
                 @endif
@@ -193,20 +236,20 @@
 
             <!-- Support Section -->
             <div class="space-y-2">
-                <p class="text-xs {{ $theme['softText'] }} px-4 font-semibold">SOKONGAN</p>
+                <p class="text-xs {{ $theme['softText'] }} px-4 font-semibold">{{ __('ui.support') }}</p>
 
                 <a href="#" class="flex items-center px-4 py-3 rounded-lg {{ $theme['subText'] }} hover:text-white {{ $theme['hoverBg'] }} transition">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.541-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
-                    <span class="text-sm">Bantuan</span>
+                    <span class="text-sm">{{ __('ui.help') }}</span>
                 </a>
 
                 <a href="#" class="flex items-center px-4 py-3 rounded-lg {{ $theme['subText'] }} hover:text-white {{ $theme['hoverBg'] }} transition">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                     </svg>
-                    <span class="text-sm">Hubungi Kami</span>
+                    <span class="text-sm">{{ __('ui.contact_us') }}</span>
                 </a>
             </div>
         </nav>
@@ -224,11 +267,35 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
                     </button>
-                    <h2 class="text-xl font-semibold text-gray-800">@yield('page_title', 'Halaman Utama')</h2>
+                    <h2 class="text-xl font-semibold text-gray-800">@yield('page_title', __('ui.default_page_title'))</h2>
                 </div>
 
                 <!-- Right Side -->
                 <div class="flex items-center space-x-6">
+                    <form action="{{ route('settings.theme.toggle') }}" method="POST" class="inline">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition" title="{{ $isDarkMode ? __('ui.light_mode') : __('ui.dark_mode') }}">
+                            @if($isDarkMode)
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m8.66-10h-1M4.34 12h-1m15.02 6.36l-.7-.7M6.34 6.34l-.7-.7m12.72 0l-.7.7M6.34 17.66l-.7.7M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+                                </svg>
+                            @else
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3c0 .24-.01.48-.01.72A9 9 0 0021 12.79z"></path>
+                                </svg>
+                            @endif
+                        </button>
+                    </form>
+
+                    <form action="{{ route('settings.language.toggle') }}" method="POST" class="inline">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="flex items-center justify-center min-w-10 h-10 px-3 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition text-sm font-semibold" title="{{ __('ui.language') }}">
+                            {{ strtoupper($currentLocale) }}
+                        </button>
+                    </form>
+
                     <!-- User Dropdown -->
                     <div class="relative" x-data="{ open: false }">
                         <button @click="open = !open" class="flex items-center space-x-2 text-gray-700 hover:text-gray-900">
@@ -242,17 +309,15 @@
                         </button>
 
                         <div x-show="open" @click.outside="open = false" class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl z-50">
-                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 first:rounded-t-lg">
-                                Profil Saya
+                            <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 first:rounded-t-lg">
+                                {{ __('ui.profile') }}
                             </a>
-                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                                Tetapan
-                            </a>
+                            <a href="{{ route('settings.edit') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">{{ __('ui.settings') }}</a>
                             <hr class="my-2">
                             <form action="{{ route('logout') }}" method="POST" class="block">
                                 @csrf
                                 <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100 last:rounded-b-lg">
-                                    Daftar Keluar
+                                    {{ __('ui.logout') }}
                                 </button>
                             </form>
                         </div>
@@ -269,7 +334,7 @@
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                     </svg>
                     <div>
-                        <h3 class="font-semibold text-green-800">Berjaya</h3>
+                        <h3 class="font-semibold text-green-800">{{ __('ui.success') }}</h3>
                         <p class="text-green-700 text-sm">{{ session('success') }}</p>
                     </div>
                 </div>
@@ -283,28 +348,12 @@
             <div class="px-6 py-8">
                 <div class="mb-8 flex justify-center">
                     <div class="max-w-3xl text-center">
-                        <h4 class="font-semibold text-gray-900 mb-3">Sistem SP3-POC PQC</h4>
-                        <p class="text-gray-600 text-sm">Sistem Pengurusan dan Pemantauan Program POC PQC Inisiatif Sandbox Pelan Migrasi PQC Kebangsaan</p>
-                    </div>
-                    <div>
-                        <h4 class="font-semibold text-gray-900 mb-3">Pautan Pantas</h4>
-                        <ul class="space-y-2 text-sm text-gray-600">
-                            <li><a href="#" class="{{ $theme['footerLink'] }}">Halaman Utama</a></li>
-                            <li><a href="#" class="{{ $theme['footerLink'] }}">Permohonan</a></li>
-                            <li><a href="#" class="{{ $theme['footerLink'] }}">Sokongan</a></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 class="font-semibold text-gray-900 mb-3">Hubungi Kami</h4>
-                        <p class="text-sm text-gray-600">
-                            <strong>Bahagian Pengurusan Projek</strong><br>
-                            PTPKM@CSCDC<br>
-                            <a href="mailto:support@ptpkm.gov.my" class="{{ str_replace('hover:', 'text-', $theme['footerLink']) }}">support@ptpkm.gov.my</a>
-                        </p>
+                        <h4 class="font-semibold text-gray-900 mb-3">{{ __('ui.footer_title') }}</h4>
+                        <p class="text-gray-600 text-sm">{{ __('ui.footer_description') }}</p>
                     </div>
                 </div>
                 <div class="border-t border-gray-200 pt-6 text-center text-sm text-gray-600">
-                    <p>© 2026 Sistem SP3-POC PQC. Semua hak terpelihara.</p>
+                    <p>{{ __('ui.footer_copyright') }}</p>
                 </div>
             </div>
         </footer>

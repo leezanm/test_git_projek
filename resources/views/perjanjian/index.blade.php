@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Modul Perjanjian - SP3-POC PQC')
-@section('page_title', 'Modul Perjanjian')
+@section('title', 'Fasa Perjanjian - SP3-POC PQC')
+@section('page_title', 'Fasa Perjanjian')
 
 @section('content')
 @php
@@ -24,7 +24,7 @@
     <div class="rounded-2xl bg-gradient-to-r from-slate-800 to-slate-700 text-white p-6 shadow-md border border-slate-600/40">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-                <h1 class="text-3xl font-bold">Modul Perjanjian</h1>
+                <h1 class="text-3xl font-bold">Fasa Perjanjian</h1>
                 <p class="text-slate-200 mt-1">{{ $permohonan->tajuk_cadangan }} • {{ $permohonan->nama_syarikat }}</p>
                 <div class="mt-3 inline-flex items-center px-3 py-1 rounded-full text-sm bg-white/15 border border-white/25">
                     Status permohonan semasa: <span class="font-semibold ml-1">{{ $permohonan->status }}</span>

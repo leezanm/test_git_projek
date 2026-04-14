@@ -23,6 +23,11 @@ class SetAuthGuard
             Auth::shouldUse('participant');
         }
 
+        $user = Auth::user();
+        if ($user && !empty($user->locale_preference)) {
+            app()->setLocale($user->locale_preference);
+        }
+
         return $next($request);
     }
 }

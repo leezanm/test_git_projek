@@ -57,9 +57,9 @@
                         <div class="flex items-start">
                             <div class="flex flex-col items-center">
                                 @if($application->status === 'Draf' || in_array($application->status, ['Baru', 'Sedang Diproses']))
-                                    <div class="flex items-center justify-center w-10 h-10 bg-blue-500 rounded-full text-white font-bold">✓</div>
+                                    <div class="flex items-center justify-center w-10 h-10 bg-green-500 rounded-full text-white font-bold">✓</div>
                                 @else
-                                    <div class="flex items-center justify-center w-10 h-10 bg-blue-500 rounded-full text-white font-bold">✓</div>
+                                    <div class="flex items-center justify-center w-10 h-10 bg-green-500 rounded-full text-white font-bold">✓</div>
                                 @endif
                                 <div class="w-1 h-16 bg-gray-300 my-2"></div>
                             </div>
@@ -94,20 +94,15 @@
                         <!-- Sedang Diproses Stage -->
                         <div class="flex items-start">
                             <div class="flex flex-col items-center">
-                                @if($application->status === 'Sedang Diproses')
-                                    <div class="flex items-center justify-center w-10 h-10 bg-yellow-500 rounded-full text-white font-bold animate-pulse">⚙</div>
-                                @else
-                                    <div class="flex items-center justify-center w-10 h-10 {{ in_array($application->status, ['Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']) ? 'bg-yellow-500' : 'bg-gray-300' }} rounded-full text-white font-bold">
-                                        {{ in_array($application->status, ['Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']) ? '✓' : '○' }}
-                                    </div>
-                                @endif
+                                <div class="flex items-center justify-center w-10 h-10 {{ in_array($application->status, ['Sedang Diproses', 'Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']) ? 'bg-green-500' : 'bg-gray-300' }} rounded-full text-white font-bold">
+                                    {{ in_array($application->status, ['Sedang Diproses', 'Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']) ? '✓' : '○' }}
+                                </div>
                                 <div class="w-1 h-16 bg-gray-300 my-2"></div>
                             </div>
                             <div class="ml-4 pt-1">
                                 <h4 class="font-semibold text-gray-900">Sedang Diproses (In Progress)</h4>
                                 <p class="text-sm text-gray-600">Permohonan sedang dalam proses semakan dan penilaian</p>
                                 @if($application->status === 'Sedang Diproses')
-                                    <p class="text-xs text-yellow-600 mt-1 font-medium">Sedang diproses...</p>
                                 @endif
                             </div>
                         </div>
@@ -126,10 +121,10 @@
                                 @endif
                             </div>
                             <div class="ml-4 pt-1">
-                                <h4 class="font-semibold text-gray-900">Keputusan Ketua PMO</h4>
-                                <p class="text-sm text-gray-600">Permohonan diluluskan atau ditolak oleh Ketua PMO</p>
+                                <h4 class="font-semibold text-gray-900">Keputusan Permohonan</h4>
+                                <p class="text-sm text-gray-600">Permohonan diluluskan atau ditolak</p>
                                 @if($application->status === 'Menunggu Pengesahan')
-                                    <p class="text-xs text-orange-600 mt-1 font-medium">Menunggu keputusan Ketua PMO...</p>
+                                    <p class="text-xs text-orange-600 mt-1 font-medium">Menunggu keputusan...</p>
                                 @elseif($application->status === 'Diluluskan' || in_array($application->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']))
                                     <p class="text-xs text-green-600 mt-1 font-medium">Permohonan anda telah diluluskan.</p>
                                 @elseif($application->status === 'Ditolak')
@@ -163,7 +158,7 @@
                                 @case('Draf') Draf (Draft) @break
                                 @case('Baru') Telah Dihantar (Submitted) @break
                                 @case('Sedang Diproses') Sedang Diproses (In Progress) @break
-                                @case('Menunggu Pengesahan') Menunggu Kelulusan Ketua PMO @break
+                                @case('Menunggu Pengesahan') Menunggu Kelulusan @break
                                 @case('Diluluskan') Lulus @break
                                 @case('Ditolak') Tidak Lulus @break
                                 @case('Menunggu Dokumen Perjanjian') Menunggu Dokumen Perjanjian @break
@@ -213,7 +208,7 @@
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
-                        Buka Modul Perjanjian
+                        Buka Fasa Perjanjian
                     </a>
                     @endif
                 </div>
@@ -282,14 +277,6 @@
                         </button>
                     </form>
                     @else
-                    <a href="{{ route('permohonan.edit', $application->id) }}" class="flex items-center justify-center w-full px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition font-medium text-sm" title="Anda boleh melihat tetapi tidak boleh mengubah permohonan yang telah dihantar">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                        </svg>
-                        Lihat Perincian (Baca Sahaja)
-                    </a>
-
                     @endif
                 </div>
             </div>
@@ -297,11 +284,10 @@
             <!-- Info Card -->
             <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
                 <h3 class="font-semibold text-blue-900 mb-3">Catatan Penting</h3>
-                <ul class="space-y-2 text-sm text-blue-800 list-disc list-inside">
-                    <li>Anda hanya boleh membuat satu permohonan</li>
-                    <li>Setelah dihantar, anda boleh melihat tetapi tidak boleh mengubah permohonan</li>
-                    <li>Status akan dikemas kini secara berkala</li>
-                    <li>Hubungi sokongan jika ada soalan</li>
+                <ul class="space-y-2 text-sm text-blue-800 list-disc list-outside pl-5 leading-relaxed">
+                    <li>Anda hanya boleh membuat satu permohonan.</li>
+                    <li>Setelah dihantar, anda boleh melihat tetapi tidak boleh mengubah permohonan.</li>
+                    <li>Status akan dikemas kini secara berkala.</li>
                 </ul>
             </div>
         </div>

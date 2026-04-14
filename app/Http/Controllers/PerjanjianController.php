@@ -322,6 +322,6 @@ class PerjanjianController extends Controller
             'Semakan Perjanjian',
             'Ditolak (Pembetulan)',
             'Selesai Perjanjian',
-        ]), 403, 'Modul Perjanjian hanya boleh diakses selepas permohonan diluluskan.');
+        ]), 403, 'Fasa Perjanjian hanya boleh diakses selepas permohonan diluluskan.');
     }
 }
