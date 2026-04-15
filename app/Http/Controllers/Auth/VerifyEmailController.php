@@ -16,7 +16,7 @@ class VerifyEmailController extends Controller
     {
         if ($request->user()->hasVerifiedEmail()) {
             $request->session()->forget('must_verify_email');
-            return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+            return redirect()->route('verification.notice', ['verified_via_link' => 1]);
         }
 
         if ($request->user()->markEmailAsVerified()) {
@@ -25,6 +25,6 @@ class VerifyEmailController extends Controller
         // Clear the registration verification flag for this session.
         $request->session()->forget('must_verify_email');
 
-        return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+        return redirect()->route('verification.notice', ['verified_via_link' => 1]);
     }
 }

@@ -135,12 +135,52 @@
             radial-gradient(circle at bottom right, rgba(var(--perjanjian-accent-strong-rgb), 0.15), transparent 26%);
     }
 
+    body[data-theme='dark'] .perjanjian-role-hero {
+        box-shadow: 0 24px 60px rgba(2, 6, 23, 0.35);
+    }
+
     body[data-theme='dark'] .perjanjian-stat-card,
     body[data-theme='dark'] .perjanjian-document-card,
     body[data-theme='dark'] .perjanjian-progress-card,
     body[data-theme='dark'] .perjanjian-submit-card {
-        border-color: #334155 !important;
-        box-shadow: none;
+        border-color: rgba(var(--perjanjian-accent-rgb), 0.14) !important;
+        background: linear-gradient(180deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96)) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    body[data-theme='dark'] .perjanjian-accent-label,
+    body[data-theme='dark'] .perjanjian-section-label {
+        color: rgba(var(--perjanjian-accent-rgb), 0.95) !important;
+    }
+
+    body[data-theme='dark'] .perjanjian-accent-icon {
+        background-color: rgba(var(--perjanjian-accent-rgb), 0.12) !important;
+        color: rgba(255, 255, 255, 0.92) !important;
+    }
+
+    body[data-theme='dark'] .perjanjian-role-back {
+        color: #f8fafc !important;
+        background-color: rgba(var(--perjanjian-accent-rgb), 0.12) !important;
+        border: 1px solid rgba(var(--perjanjian-accent-rgb), 0.18);
+    }
+
+    body[data-theme='dark'] .perjanjian-role-back:hover {
+        background-color: rgba(var(--perjanjian-accent-rgb), 0.2) !important;
+    }
+
+    body[data-theme='dark'] .perjanjian-role-outline {
+        background-color: rgba(var(--perjanjian-accent-rgb), 0.12) !important;
+        border: 1px solid rgba(var(--perjanjian-accent-rgb), 0.16);
+        color: #e2e8f0 !important;
+    }
+
+    body[data-theme='dark'] .perjanjian-role-outline:hover {
+        background-color: rgba(var(--perjanjian-accent-rgb), 0.2) !important;
+    }
+
+    body[data-theme='dark'] .perjanjian-progress-pill,
+    body[data-theme='dark'] .perjanjian-role-action {
+        box-shadow: 0 10px 24px rgba(var(--perjanjian-accent-rgb), 0.18);
     }
 
     body[data-theme='dark'] .perjanjian-upload-panel {
@@ -152,6 +192,35 @@
         border-color: var(--perjanjian-accent) !important;
         background-color: rgba(15, 23, 42, 0.9) !important;
         box-shadow: 0 0 0 4px rgba(var(--perjanjian-accent-rgb), 0.12);
+    }
+
+    body[data-theme='dark'] .perjanjian-shell.perjanjian-admin-theme {
+        background:
+            radial-gradient(circle at top left, rgba(96, 165, 250, 0.18), transparent 30%),
+            radial-gradient(circle at bottom right, rgba(51, 65, 85, 0.2), transparent 26%),
+            linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 1));
+    }
+
+    body[data-theme='dark'] .perjanjian-shell.perjanjian-admin-theme .perjanjian-role-hero {
+        background: linear-gradient(135deg, #334155, #0f172a) !important;
+        border-color: rgba(96, 165, 250, 0.18) !important;
+    }
+
+    body[data-theme='dark'] .perjanjian-shell.perjanjian-admin-theme .perjanjian-stat-card,
+    body[data-theme='dark'] .perjanjian-shell.perjanjian-admin-theme .perjanjian-document-card,
+    body[data-theme='dark'] .perjanjian-shell.perjanjian-admin-theme .perjanjian-progress-card,
+    body[data-theme='dark'] .perjanjian-shell.perjanjian-admin-theme .perjanjian-submit-card {
+        border-color: rgba(96, 165, 250, 0.16) !important;
+        background: linear-gradient(180deg, rgba(30, 41, 59, 0.98), rgba(17, 24, 39, 0.98)) !important;
+    }
+
+    body[data-theme='dark'] .perjanjian-shell.perjanjian-admin-theme .perjanjian-accent-label,
+    body[data-theme='dark'] .perjanjian-shell.perjanjian-admin-theme .perjanjian-section-label {
+        color: #93c5fd !important;
+    }
+
+    body[data-theme='dark'] .perjanjian-shell.perjanjian-admin-theme .perjanjian-accent-icon {
+        background-color: rgba(96, 165, 250, 0.12) !important;
     }
 </style>
 @endsection
@@ -171,15 +240,16 @@
     $rejectedCount = $documents->where('verification_status', 'tolak')->count();
 
     $progressPercent = $participantTotal > 0 ? round(($participantUploaded / $participantTotal) * 100) : 0;
+    $isAdminRole = auth()->user()?->role === 'admin';
 
     $rolePalette = match (auth()->user()?->role) {
         'admin' => [
             'start' => '#334155',
             'end' => '#0f172a',
-            'accent' => '#475569',
-            'soft' => '#e2e8f0',
-            'soft_border' => '#cbd5e1',
-            'accent_rgb' => '71, 85, 105',
+            'accent' => '#60a5fa',
+            'soft' => '#dbeafe',
+            'soft_border' => '#93c5fd',
+            'accent_rgb' => '96, 165, 250',
             'accent_strong_rgb' => '15, 23, 42',
         ],
         'sekretariat' => [
@@ -219,18 +289,18 @@
             'accent_strong_rgb' => '88, 28, 135',
         ],
         default => [
-            'start' => '#1d4ed8',
-            'end' => '#1e3a8a',
-            'accent' => '#2563eb',
+            'start' => '#1e3a8a',
+            'end' => '#172554',
+            'accent' => '#1d4ed8',
             'soft' => '#dbeafe',
-            'soft_border' => '#bfdbfe',
-            'accent_rgb' => '37, 99, 235',
-            'accent_strong_rgb' => '30, 58, 138',
+            'soft_border' => '#93c5fd',
+            'accent_rgb' => '29, 78, 216',
+            'accent_strong_rgb' => '23, 37, 84',
         ],
     };
 @endphp
 
-<div class="container mx-auto px-4 py-6 perjanjian-shell" style="--perjanjian-start: {{ $rolePalette['start'] }}; --perjanjian-end: {{ $rolePalette['end'] }}; --perjanjian-accent: {{ $rolePalette['accent'] }}; --perjanjian-soft: {{ $rolePalette['soft'] }}; --perjanjian-soft-border: {{ $rolePalette['soft_border'] }}; --perjanjian-accent-rgb: {{ $rolePalette['accent_rgb'] }}; --perjanjian-accent-strong-rgb: {{ $rolePalette['accent_strong_rgb'] }};">
+<div class="container mx-auto px-4 py-6 perjanjian-shell {{ $isAdminRole ? 'perjanjian-admin-theme' : '' }}" style="--perjanjian-start: {{ $rolePalette['start'] }}; --perjanjian-end: {{ $rolePalette['end'] }}; --perjanjian-accent: {{ $rolePalette['accent'] }}; --perjanjian-soft: {{ $rolePalette['soft'] }}; --perjanjian-soft-border: {{ $rolePalette['soft_border'] }}; --perjanjian-accent-rgb: {{ $rolePalette['accent_rgb'] }}; --perjanjian-accent-strong-rgb: {{ $rolePalette['accent_strong_rgb'] }};">
     <div class="space-y-6">
         <div class="perjanjian-role-hero rounded-[28px] border p-8 text-white shadow-md">
             <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">

@@ -1,7 +1,12 @@
 @extends('layouts.app')
 
+@section('extra_css')
+    @include('permohonan._supporting_documents_styles')
+    @include('permohonan._form_wizard_styles')
+@endsection
+
 @section('content')
-<div class="container mx-auto px-4 py-6">
+<div class="container mx-auto px-4 py-6 permohonan-form-page">
     <div class="mb-6">
         <h1 class="text-3xl font-bold text-gray-900">Borang Permohonan - POC PQC</h1>
     </div>
@@ -17,16 +22,16 @@
         </div>
     @endif
 
-    <form action="{{ route('permohonan.store') }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-lg shadow-lg overflow-hidden">
+    <form action="{{ route('permohonan.store') }}" method="POST" enctype="multipart/form-data" class="permohonan-form-wizard bg-white rounded-lg shadow-lg overflow-hidden">
         @csrf
 
         <!-- Progress Bar -->
-        <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
+        <div class="bg-gradient-to-r from-blue-700 to-indigo-900 px-6 py-4">
             <div class="flex items-center justify-between mb-3">
                 <h2 class="text-white font-semibold">Progres Borang</h2>
                 <span class="text-blue-100 text-sm font-medium">Langkah <span id="currentTab">1</span> dari 6</span>
             </div>
-            <div class="w-full bg-blue-800 rounded-full h-2">
+            <div class="w-full bg-slate-900/30 rounded-full h-2">
                 <div id="progressBar" class="bg-white h-2 rounded-full transition-all duration-300" style="width: 16.67%"></div>
             </div>
         </div>
@@ -36,7 +41,7 @@
             <div class="flex gap-2 min-w-min px-4 py-2" role="tablist">
                 <!-- Tab 1 -->
                 <button type="button" role="tab" data-tab="maklumat-permohonan" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap
-                    bg-blue-600 text-white active" aria-selected="true">
+                    bg-blue-700 text-white active" aria-selected="true">
                     Maklumat Asas
                 </button>
 
@@ -207,6 +212,11 @@
             <div id="latar-belakang" class="tab-content hidden">
                 <h2 class="text-2xl font-bold text-gray-900 mb-6">Latar Belakang & Kepakaran Syarikat</h2>
 
+                <div class="mb-6">
+                    <label for="pengalaman_teknologi_kuantum" class="block text-sm font-medium text-gray-700 mb-2">Pengalaman & Latar Belakang</label>
+                    <textarea id="pengalaman_teknologi_kuantum" name="pengalaman_teknologi_kuantum" rows="6" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">{{ old('pengalaman_teknologi_kuantum') }}</textarea>
+                </div>
+
                 <label class="block text-sm font-medium text-gray-700 mb-4">Tempoh penglibatan syarikat dalam Kriptografi / Keselamatan Siber</label>
                 <input type="hidden" id="tahun_bulan_penglibatan" name="tahun_bulan_penglibatan" value="{{ old('tahun_bulan_penglibatan') }}">
                 <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
@@ -276,13 +286,21 @@
                         </select>
                     </div>
                     <div>
-                        <label for="skop_projek" class="block text-sm font-medium text-gray-700 mb-2">Skop Projek *</label>
-                        <select id="skop_projek" name="skop_projek" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                            <option value="">-- Pilih Skop --</option>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Skop Projek *</label>
+                        <div class="space-y-3 rounded-lg border border-gray-300 p-4">
                             @foreach ($skopProjek as $skop)
-                                <option value="{{ $skop }}" {{ old('skop_projek') === $skop ? 'selected' : '' }}>{{ $skop }}</option>
+                                <label class="flex items-start gap-3 text-sm text-gray-800">
+                                    <input type="checkbox" name="skop_projek[]" value="{{ $skop }}" {{ in_array($skop, old('skop_projek', []), true) ? 'checked' : '' }} class="mt-1 h-4 w-4 rounded border-gray-300 text-blue-700 focus:ring-blue-500">
+                                    <span>{{ $skop }}</span>
+                                </label>
                             @endforeach
-                        </select>
+                        </div>
+                        @error('skop_projek')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                        @error('skop_projek.*')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
@@ -346,34 +364,29 @@
             <!-- Tab 5: Dokumen Sokongan -->
             <div id="dokumen" class="tab-content hidden">
                 <h2 class="text-2xl font-bold text-gray-900 mb-6">Dokumen Sokongan</h2>
-                <p class="text-gray-600 mb-6">Sila muatnaik dokumen-dokumen berikut dalam format PDF dan Excel</p>
+                <p class="text-gray-600 mb-6">Sila muat naik dokumen-dokumen berikut dalam format PDF. Kemajuan akan dikira secara langsung apabila anda memilih fail.</p>
 
-                <div class="space-y-6">
-                    <div>
-                        <label for="dokumen_profil_syarikat" class="block text-sm font-medium text-gray-700 mb-2">Profil Syarikat (PDF)</label>
-                        <input type="file" id="dokumen_profil_syarikat" name="dokumen_profil_syarikat" accept=".pdf" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    </div>
+                @php
+                    $supportingDocuments = [
+                        ['field' => 'dokumen_profil_syarikat', 'label' => 'Profil Syarikat', 'required' => false, 'current_path' => null],
+                        ['field' => 'dokumen_ssm', 'label' => 'Salinan Pendaftaran Syarikat SSM', 'required' => false, 'current_path' => null],
+                        ['field' => 'dokumen_cadangan_penuh', 'label' => 'Kertas Cadangan Penuh', 'required' => false, 'current_path' => null],
+                        ['field' => 'dokumen_garis_masa', 'label' => 'Garis Masa Pelaksanaan Projek - 6 Bulan', 'required' => false, 'current_path' => null],
+                        ['field' => 'dokumen_jadual_perancangan', 'label' => 'Jadual Perancangan Projek - 6 Bulan', 'required' => true, 'current_path' => null],
+                    ];
+                @endphp
 
-                    <div>
-                        <label for="dokumen_ssm" class="block text-sm font-medium text-gray-700 mb-2">Salinan Pendaftaran Syarikat SSM (PDF)</label>
-                        <input type="file" id="dokumen_ssm" name="dokumen_ssm" accept=".pdf" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    </div>
-
-                    <div>
-                        <label for="dokumen_cadangan_penuh" class="block text-sm font-medium text-gray-700 mb-2">Kertas Cadangan Penuh (PDF)</label>
-                        <input type="file" id="dokumen_cadangan_penuh" name="dokumen_cadangan_penuh" accept=".pdf" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    </div>
-
-                    <div>
-                        <label for="dokumen_garis_masa" class="block text-sm font-medium text-gray-700 mb-2">Garis Masa Pelaksanaan Projek - 6 Bulan (PDF)</label>
-                        <input type="file" id="dokumen_garis_masa" name="dokumen_garis_masa" accept=".pdf" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    </div>
-
-                    <div>
-                        <label for="dokumen_jadual_perancangan" class="block text-sm font-medium text-gray-700 mb-2">Jadual Perancangan Projek - 6 Bulan (PDF)</label>
-                        <input type="file" id="dokumen_jadual_perancangan" name="dokumen_jadual_perancangan" accept=".pdf" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    </div>
-                </div>
+                @include('permohonan._supporting_documents_cards', [
+                    'supportingDocuments' => $supportingDocuments,
+                    'permohonan' => null,
+                    'isEditable' => true,
+                    'themeStart' => '#1e3a8a',
+                    'themeEnd' => '#172554',
+                    'themeAccent' => '#1d4ed8',
+                    'themeSoft' => '#dbeafe',
+                    'themeSoftBorder' => '#93c5fd',
+                    'themeAccentRgb' => '29, 78, 216',
+                ])
             </div>
 
             <!-- Tab 6: Perakuan dan Pengesahan -->
@@ -447,10 +460,85 @@ document.addEventListener('DOMContentLoaded', function() {
     const currentTabSpan = document.getElementById('currentTab');
     const progressBar = document.getElementById('progressBar');
     const form = document.querySelector('form[action="{{ route('permohonan.store') }}"]');
+    const submitBtn = document.getElementById('submit-btn');
     const tempohTahunInput = document.getElementById('tempoh_tahun_penglibatan');
     const tempohBulanInput = document.getElementById('tempoh_bulan_penglibatan');
     const tahunBulanCombinedInput = document.getElementById('tahun_bulan_penglibatan');
     let currentTab = 0;
+
+    const supportingDocCards = document.querySelectorAll('[data-supporting-doc-card]');
+
+    function updateSupportingDocumentsProgress() {
+        const summary = document.getElementById('supporting-documents-summary');
+        const percent = document.getElementById('supporting-documents-percent');
+        const progress = document.getElementById('supporting-documents-progress-bar');
+
+        if (!summary || !percent || !progress || supportingDocCards.length === 0) {
+            return;
+        }
+
+        let completeCount = 0;
+        supportingDocCards.forEach(function(card) {
+            if (card.dataset.hasCurrent === '1') {
+                completeCount += 1;
+            }
+        });
+
+        const total = supportingDocCards.length;
+        const progressPercent = total > 0 ? Math.round((completeCount / total) * 100) : 0;
+
+        summary.textContent = completeCount + '/' + total + ' dokumen lengkap';
+        percent.textContent = progressPercent + '%';
+        progress.style.width = progressPercent + '%';
+    }
+
+    function bindSupportingDocumentCard(card) {
+        const input = card.querySelector('[data-role="file-input"]');
+        const fileName = card.querySelector('[data-role="file-name"]');
+        const previewLink = card.querySelector('[data-role="preview-link"]');
+        const statusBadge = card.querySelector('[data-role="status-badge"]');
+        const statusPill = card.querySelector('[data-role="file-status-pill"]');
+        const uploadPanel = card.querySelector('[data-role="upload-panel"]');
+
+        if (!input) {
+            return;
+        }
+
+        input.addEventListener('change', function () {
+            const file = input.files && input.files[0] ? input.files[0] : null;
+
+            if (!file) {
+                return;
+            }
+
+            card.dataset.hasCurrent = '1';
+
+            if (fileName) {
+                fileName.textContent = file.name;
+                fileName.className = 'mt-3 truncate text-sm font-medium text-slate-900';
+            }
+
+            if (uploadPanel) {
+                uploadPanel.classList.add('supporting-doc-upload-panel-active');
+            }
+
+            if (previewLink) {
+                previewLink.href = URL.createObjectURL(file);
+                previewLink.classList.remove('hidden');
+            }
+
+            if (statusBadge) {
+                statusBadge.innerHTML = '<span class="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Sedia Dilihat</span>';
+            }
+
+            if (statusPill) {
+                statusPill.textContent = 'Fail dipilih';
+                statusPill.className = 'supporting-doc-soft-pill inline-flex items-center rounded-full px-3 py-1';
+            }
+
+            updateSupportingDocumentsProgress();
+        });
+    }
 
     function syncTempohPenglibatan() {
         const tahun = (tempohTahunInput?.value || '').trim();
@@ -474,12 +562,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
         tabContents.forEach(content => content.classList.add('hidden'));
         tabs.forEach(tab => {
-            tab.classList.remove('bg-blue-600', 'text-white');
+            tab.classList.remove('bg-blue-700', 'text-white');
             tab.classList.add('bg-gray-200', 'text-gray-700');
         });
 
         tabContents[index].classList.remove('hidden');
-        tabs[index].classList.add('bg-blue-600', 'text-white');
+        tabs[index].classList.add('bg-blue-700', 'text-white');
         tabs[index].classList.remove('bg-gray-200', 'text-gray-700');
 
         currentTab = index;
@@ -504,6 +592,31 @@ document.addEventListener('DOMContentLoaded', function() {
 
     nextBtn.addEventListener('click', function() {
         showTab(currentTab + 1);
+    });
+
+    submitBtn?.addEventListener('click', function(event) {
+        syncTempohPenglibatan();
+
+        if (form.checkValidity()) {
+            return;
+        }
+
+        const firstInvalidField = form.querySelector(':invalid');
+        if (!firstInvalidField) {
+            return;
+        }
+
+        const invalidTab = firstInvalidField.closest('.tab-content');
+        const invalidTabIndex = invalidTab ? Array.from(tabContents).indexOf(invalidTab) : -1;
+        if (invalidTabIndex >= 0) {
+            showTab(invalidTabIndex);
+        }
+
+        event.preventDefault();
+        requestAnimationFrame(() => {
+            firstInvalidField.reportValidity();
+            firstInvalidField.focus({ preventScroll: true });
+        });
     });
 
     tambahAhliBtn.addEventListener('click', function() {
@@ -615,6 +728,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Initialize combined value on load (including old input after validation errors)
     syncTempohPenglibatan();
+
+    supportingDocCards.forEach(bindSupportingDocumentCard);
+    updateSupportingDocumentsProgress();
 
     showTab(0);
 });

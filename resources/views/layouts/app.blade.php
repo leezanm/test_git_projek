@@ -157,15 +157,15 @@
                 'footerLink' => 'hover:text-violet-600',
             ],
             default => [
-                'sidebar' => 'from-blue-700 to-blue-900',
-                'border' => 'border-blue-600',
+                'sidebar' => 'from-blue-800 to-slate-950',
+                'border' => 'border-blue-700',
                 'softText' => 'text-blue-200',
-                'activeBg' => 'bg-blue-600',
-                'hoverBg' => 'hover:bg-blue-600',
+                'activeBg' => 'bg-blue-700',
+                'hoverBg' => 'hover:bg-blue-700',
                 'subText' => 'text-blue-100',
                 'mutedSubText' => 'text-blue-200/70',
-                'avatar' => 'from-blue-600 to-blue-700',
-                'footerLink' => 'hover:text-blue-600',
+                'avatar' => 'from-blue-700 to-blue-900',
+                'footerLink' => 'hover:text-blue-700',
             ],
         };
     @endphp
@@ -261,6 +261,7 @@
                             <span>{{ __('ui.agreement_phase') }}</span>
                         </span>
                     @endif
+<<<<<<< HEAD
 
                     @if($canAccessSerahan)
                         <div class="ml-4" x-data="{
@@ -318,6 +319,8 @@
                             <span>{{ __('ui.new_application') }}</span>
                         </a>
                     @endif
+=======
+>>>>>>> 22402512cb13a71fc7bbb0e532e265c28a2ea94d
                 @endif
 
 

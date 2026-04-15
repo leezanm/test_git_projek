@@ -6,7 +6,7 @@
 @section('content')
 <!-- Welcome Section -->
 <div class="mb-8">
-    <div class="bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg shadow-lg p-8 text-white">
+    <div class="bg-gradient-to-r from-blue-700 to-indigo-900 rounded-lg shadow-lg p-8 text-white">
         <h1 class="text-3xl font-bold mb-2">Selamat Datang, {{ auth()->user()->company_name }}!</h1>
         <p class="text-blue-100">Sistem Pengurusan dan Pemantauan Program POC PQC</p>
         <p class="text-blue-100 text-sm mt-4">Tarikh hari ini: <strong>{{ now()->format('d/m/Y') }}</strong></p>
@@ -117,7 +117,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
                         <p class="text-gray-600 mb-4">Tiada permohonan ditemui</p>
-                        <a href="{{ route('permohonan.create') }}" class="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium">
+                        <a href="{{ route('permohonan.create') }}" class="inline-block px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 text-sm font-medium">
                             Buat Permohonan Baru
                         </a>
                     </div>
@@ -132,7 +132,7 @@
         <div class="bg-white rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Tindakan Pantas</h3>
             <div class="space-y-3">
-                <a href="{{ route('permohonan.create') }}" class="flex items-center p-3 rounded-lg bg-blue-50 hover:bg-blue-100 transition text-blue-600 hover:text-blue-700">
+                <a href="{{ route('permohonan.create') }}" class="flex items-center p-3 rounded-lg bg-blue-100 hover:bg-blue-200 transition text-blue-800 hover:text-blue-900">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>

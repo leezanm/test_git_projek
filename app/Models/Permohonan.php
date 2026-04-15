@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +12,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Permohonan extends Model
 {
     use HasFactory, SoftDeletes;
+
+    private const SKOP_PROJEK_OPTIONS = [
+        'Membangunkan persekitaran sandbox Migrasi PQC Kebangsaan ke dalam persekitaran digital sistem sedia di syarikat yang terpilih.',
+        'Menjalankan pengujian keupayaan dan kebolehgunaan PQC Kebangsaan terhadap infrastruktur digital sistem sedia ada oleh syarikat yang dipilih.',
+        'Menyediakan Laporan Penilaian Pelaksanaan PoC Sandbox PQC Kebangsaan.',
+    ];
 
     private const TAHAP_TRL_OPTIONS = [
         'TRL 4' => 'TRL 4 - Sistem / teknologi disahkan di makmal',
@@ -92,9 +99,48 @@ class Permohonan extends Model
         return self::TAHAP_TRL_OPTIONS;
     }
 
+    public static function skopProjekOptions(): array
+    {
+        return self::SKOP_PROJEK_OPTIONS;
+    }
+
     public function getTahapTrlLabelAttribute(): string
     {
         return self::TAHAP_TRL_OPTIONS[$this->tahap_trl] ?? $this->tahap_trl;
+    }
+
+    public function getSkopProjekDisplayAttribute(): string
+    {
+        return implode("\n", $this->skop_projek);
+    }
+
+    protected function skopProjek(): Attribute
+    {
+        return Attribute::make(
+            get: function ($value): array {
+                if (is_array($value)) {
+                    return array_values(array_filter($value));
+                }
+
+                if (!is_string($value) || trim($value) === '') {
+                    return [];
+                }
+
+                $decoded = json_decode($value, true);
+
+                if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                    return array_values(array_filter($decoded));
+                }
+
+                return [$value];
+            },
+            set: function ($value): string {
+                $items = is_array($value) ? $value : [$value];
+                $items = array_values(array_filter($items, fn ($item) => is_string($item) && trim($item) !== ''));
+
+                return json_encode($items, JSON_UNESCAPED_UNICODE);
+            },
+        );
     }
 
     public function ahliProjek(): HasMany
