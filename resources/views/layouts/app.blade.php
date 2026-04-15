@@ -261,7 +261,6 @@
                             <span>{{ __('ui.agreement_phase') }}</span>
                         </span>
                     @endif
-<<<<<<< HEAD
 
                     @if($canAccessSerahan)
                         <div class="ml-4" x-data="{
@@ -319,8 +318,6 @@
                             <span>{{ __('ui.new_application') }}</span>
                         </a>
                     @endif
-=======
->>>>>>> 22402512cb13a71fc7bbb0e532e265c28a2ea94d
                 @endif
 
 
