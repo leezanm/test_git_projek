@@ -19,11 +19,11 @@
             'primaryButton' => 'bg-teal-600 hover:bg-teal-700',
         ],
         'ketua_pmo' => [
-            'header' => 'from-amber-700 to-orange-800',
-            'subText' => 'text-amber-100',
-            'tabActive' => 'bg-amber-600',
-            'link' => 'text-amber-700 hover:text-amber-900',
-            'primaryButton' => 'bg-amber-600 hover:bg-amber-700',
+            'header' => 'from-rose-700 to-fuchsia-800',
+            'subText' => 'text-rose-100',
+            'tabActive' => 'bg-rose-600',
+            'link' => 'text-rose-700 hover:text-rose-900',
+            'primaryButton' => 'bg-rose-600 hover:bg-rose-700',
         ],
         'pengarah' => [
             'header' => 'from-emerald-700 to-green-900',

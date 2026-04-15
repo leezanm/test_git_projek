@@ -3,6 +3,159 @@
 @section('title', 'Fasa Perjanjian - SP3-POC PQC')
 @section('page_title', 'Fasa Perjanjian')
 
+@section('extra_css')
+<style>
+    .perjanjian-shell {
+        --perjanjian-start: #1d4ed8;
+        --perjanjian-end: #1e3a8a;
+        --perjanjian-accent: #2563eb;
+        --perjanjian-soft: #dbeafe;
+        --perjanjian-soft-border: #bfdbfe;
+        --perjanjian-accent-rgb: 37, 99, 235;
+        --perjanjian-accent-strong-rgb: 30, 58, 138;
+        background:
+            radial-gradient(circle at top left, rgba(var(--perjanjian-accent-rgb), 0.08), transparent 28%),
+            radial-gradient(circle at bottom right, rgba(var(--perjanjian-accent-strong-rgb), 0.08), transparent 24%);
+    }
+
+    .perjanjian-role-hero {
+        background: linear-gradient(135deg, var(--perjanjian-start), var(--perjanjian-end));
+        border-color: rgba(var(--perjanjian-accent-rgb), 0.28);
+    }
+
+    .perjanjian-role-chip {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .perjanjian-role-back {
+        color: var(--perjanjian-end);
+    }
+
+    .perjanjian-role-back:hover {
+        background-color: var(--perjanjian-soft);
+    }
+
+    .perjanjian-accent-card {
+        border-color: rgba(var(--perjanjian-accent-rgb), 0.14);
+    }
+
+    .perjanjian-accent-label,
+    .perjanjian-section-label {
+        color: var(--perjanjian-accent);
+    }
+
+    .perjanjian-accent-icon {
+        background-color: rgba(var(--perjanjian-accent-rgb), 0.1);
+        color: var(--perjanjian-accent);
+    }
+
+    .perjanjian-progress-pill,
+    .perjanjian-role-action {
+        background: linear-gradient(135deg, var(--perjanjian-start), var(--perjanjian-end));
+        color: #ffffff;
+    }
+
+    .perjanjian-role-action:hover {
+        filter: brightness(1.03);
+    }
+
+    .perjanjian-role-outline {
+        background-color: rgba(var(--perjanjian-accent-rgb), 0.08);
+        color: var(--perjanjian-accent);
+    }
+
+    .perjanjian-role-outline:hover {
+        background-color: rgba(var(--perjanjian-accent-rgb), 0.14);
+    }
+
+    .perjanjian-document-stripe {
+        background: linear-gradient(90deg, rgba(var(--perjanjian-accent-rgb), 0.9), var(--perjanjian-accent), var(--perjanjian-end));
+    }
+
+    .perjanjian-stat-card,
+    .perjanjian-document-card,
+    .perjanjian-progress-card,
+    .perjanjian-submit-card {
+        transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+
+    .perjanjian-stat-card:hover,
+    .perjanjian-document-card:hover,
+    .perjanjian-progress-card:hover,
+    .perjanjian-submit-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    .perjanjian-upload-panel {
+        transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .perjanjian-upload-panel-active {
+        border-color: var(--perjanjian-accent) !important;
+        background-color: rgba(var(--perjanjian-accent-rgb), 0.08) !important;
+    }
+
+    .perjanjian-upload-panel-success {
+        border-color: #34d399 !important;
+        background-color: #ecfdf5 !important;
+    }
+
+    .perjanjian-upload-panel-error {
+        border-color: #fca5a5 !important;
+        background-color: #fef2f2 !important;
+    }
+
+    .perjanjian-upload-panel:focus-within {
+        border-color: var(--perjanjian-accent);
+        background-color: rgba(var(--perjanjian-accent-rgb), 0.08);
+        box-shadow: 0 0 0 4px rgba(var(--perjanjian-accent-rgb), 0.08);
+    }
+
+    .perjanjian-upload-input::file-selector-button {
+        margin-right: 0.9rem;
+        border: 0;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, var(--perjanjian-start), var(--perjanjian-end));
+        color: #ffffff;
+        padding: 0.7rem 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s ease;
+    }
+
+    .perjanjian-upload-input::file-selector-button:hover {
+        opacity: 0.92;
+    }
+
+    body[data-theme='dark'] .perjanjian-shell {
+        background:
+            radial-gradient(circle at top left, rgba(var(--perjanjian-accent-rgb), 0.16), transparent 30%),
+            radial-gradient(circle at bottom right, rgba(var(--perjanjian-accent-strong-rgb), 0.15), transparent 26%);
+    }
+
+    body[data-theme='dark'] .perjanjian-stat-card,
+    body[data-theme='dark'] .perjanjian-document-card,
+    body[data-theme='dark'] .perjanjian-progress-card,
+    body[data-theme='dark'] .perjanjian-submit-card {
+        border-color: #334155 !important;
+        box-shadow: none;
+    }
+
+    body[data-theme='dark'] .perjanjian-upload-panel {
+        background-color: rgba(15, 23, 42, 0.65) !important;
+        border-color: #475569 !important;
+    }
+
+    body[data-theme='dark'] .perjanjian-upload-panel:focus-within {
+        border-color: var(--perjanjian-accent) !important;
+        background-color: rgba(15, 23, 42, 0.9) !important;
+        box-shadow: 0 0 0 4px rgba(var(--perjanjian-accent-rgb), 0.12);
+    }
+</style>
+@endsection
+
 @section('content')
 @php
     $participantDocs = $documents->where('required_uploader', 'participant');
@@ -18,135 +171,269 @@
     $rejectedCount = $documents->where('verification_status', 'tolak')->count();
 
     $progressPercent = $participantTotal > 0 ? round(($participantUploaded / $participantTotal) * 100) : 0;
+
+    $rolePalette = match (auth()->user()?->role) {
+        'admin' => [
+            'start' => '#334155',
+            'end' => '#0f172a',
+            'accent' => '#475569',
+            'soft' => '#e2e8f0',
+            'soft_border' => '#cbd5e1',
+            'accent_rgb' => '71, 85, 105',
+            'accent_strong_rgb' => '15, 23, 42',
+        ],
+        'sekretariat' => [
+            'start' => '#0f766e',
+            'end' => '#155e75',
+            'accent' => '#0f766e',
+            'soft' => '#ccfbf1',
+            'soft_border' => '#99f6e4',
+            'accent_rgb' => '15, 118, 110',
+            'accent_strong_rgb' => '21, 94, 117',
+        ],
+        'ketua_pmo' => [
+            'start' => '#be185d',
+            'end' => '#86198f',
+            'accent' => '#db2777',
+            'soft' => '#fce7f3',
+            'soft_border' => '#f9a8d4',
+            'accent_rgb' => '219, 39, 119',
+            'accent_strong_rgb' => '134, 25, 143',
+        ],
+        'pengarah' => [
+            'start' => '#047857',
+            'end' => '#14532d',
+            'accent' => '#059669',
+            'soft' => '#d1fae5',
+            'soft_border' => '#a7f3d0',
+            'accent_rgb' => '5, 150, 105',
+            'accent_strong_rgb' => '20, 83, 45',
+        ],
+        'panel_penilai' => [
+            'start' => '#6d28d9',
+            'end' => '#581c87',
+            'accent' => '#7c3aed',
+            'soft' => '#ede9fe',
+            'soft_border' => '#ddd6fe',
+            'accent_rgb' => '124, 58, 237',
+            'accent_strong_rgb' => '88, 28, 135',
+        ],
+        default => [
+            'start' => '#1d4ed8',
+            'end' => '#1e3a8a',
+            'accent' => '#2563eb',
+            'soft' => '#dbeafe',
+            'soft_border' => '#bfdbfe',
+            'accent_rgb' => '37, 99, 235',
+            'accent_strong_rgb' => '30, 58, 138',
+        ],
+    };
 @endphp
 
-<div class="container mx-auto px-4 py-6 space-y-6">
-    <div class="rounded-2xl bg-gradient-to-r from-slate-800 to-slate-700 text-white p-6 shadow-md border border-slate-600/40">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-                <h1 class="text-3xl font-bold">Fasa Perjanjian</h1>
-                <p class="text-slate-200 mt-1">{{ $permohonan->tajuk_cadangan }} • {{ $permohonan->nama_syarikat }}</p>
-                <div class="mt-3 inline-flex items-center px-3 py-1 rounded-full text-sm bg-white/15 border border-white/25">
-                    Status permohonan semasa: <span class="font-semibold ml-1">{{ $permohonan->status }}</span>
-                </div>
-            </div>
-            <a href="{{ route('permohonan.show', $permohonan->id) }}" class="inline-flex items-center justify-center px-4 py-2 bg-white text-slate-800 rounded-lg hover:bg-slate-100 font-medium">
-                Kembali ke Permohonan
-            </a>
-        </div>
-    </div>
-
-    <div id="perjanjian-alert" class="hidden rounded-xl border p-4 text-sm"></div>
-
-    @if (session('success'))
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-emerald-800">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div class="bg-red-50 border border-red-200 rounded-xl p-4 text-red-800">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-            <p class="text-sm text-gray-600">Jumlah Dokumen</p>
-            <p class="text-2xl font-bold text-gray-900">{{ $documents->count() }}</p>
-        </div>
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-            <p class="text-sm text-gray-600">Dokumen Dimuat Naik</p>
-            <p id="uploaded-count" class="text-2xl font-bold text-gray-900">{{ $uploadedCount }}/{{ $documents->count() }}</p>
-        </div>
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-            <p class="text-sm text-gray-600">Lulus Semakan</p>
-            <p id="verified-count" class="text-2xl font-bold text-gray-900">{{ $verifiedCount }}</p>
-        </div>
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-            <p class="text-sm text-gray-600">Ditolak</p>
-            <p id="rejected-count" class="text-2xl font-bold text-gray-900">{{ $rejectedCount }}</p>
-        </div>
-    </div>
-
-    @if (!$isStaff)
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div class="w-full">
-                    <p class="text-sm text-gray-600 mb-1">Progress Dokumen Peserta</p>
-                    <p id="participant-progress-summary" class="font-semibold text-gray-900">{{ $participantUploaded }}/{{ $participantTotal }} dokumen lengkap</p>
-                    <div class="mt-3 w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                        <div id="participant-progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-indigo-500 transition-all duration-300" style="width: {{ $progressPercent }}%"></div>
+<div class="container mx-auto px-4 py-6 perjanjian-shell" style="--perjanjian-start: {{ $rolePalette['start'] }}; --perjanjian-end: {{ $rolePalette['end'] }}; --perjanjian-accent: {{ $rolePalette['accent'] }}; --perjanjian-soft: {{ $rolePalette['soft'] }}; --perjanjian-soft-border: {{ $rolePalette['soft_border'] }}; --perjanjian-accent-rgb: {{ $rolePalette['accent_rgb'] }}; --perjanjian-accent-strong-rgb: {{ $rolePalette['accent_strong_rgb'] }};">
+    <div class="space-y-6">
+        <div class="perjanjian-role-hero rounded-[28px] border p-8 text-white shadow-md">
+            <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold lg:text-4xl">Fasa Perjanjian</h1>
+                    <p class="mt-2 text-xl text-white/85">{{ $permohonan->tajuk_cadangan }} • {{ $permohonan->nama_syarikat }}</p>
+                    <div class="perjanjian-role-chip mt-5 inline-flex items-center rounded-full border px-4 py-2 text-sm text-white/95">
+                        Status permohonan semasa: <span class="ml-2 font-semibold">{{ $permohonan->status }}</span>
                     </div>
                 </div>
 
-                <div id="participant-submission-panel" class="lg:w-96">
-                    <div id="participant-submitted-notice" class="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm {{ $participantSubmitted ? '' : 'hidden' }}">
+                <div class="lg:shrink-0">
+                    <a href="{{ route('permohonan.show', $permohonan->id) }}" class="perjanjian-role-back inline-flex items-center justify-center rounded-2xl bg-white px-6 py-3 text-sm font-semibold transition">
+                        Kembali ke Permohonan
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div id="perjanjian-alert" class="hidden rounded-2xl border p-4 text-sm shadow-sm"></div>
+
+        @if (session('success'))
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 shadow-sm">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 shadow-sm">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
+            <div class="perjanjian-stat-card perjanjian-accent-card rounded-[24px] border bg-white p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="perjanjian-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Jumlah Dokumen</p>
+                        <p class="mt-3 text-3xl font-bold text-slate-900">{{ $documents->count() }}</p>
+                        <p class="mt-2 text-sm text-slate-500">Semua dokumen yang perlu diurus dalam fasa ini.</p>
+                    </div>
+                    <div class="perjanjian-accent-icon rounded-2xl p-3">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 8h10M7 12h10m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="perjanjian-stat-card perjanjian-accent-card rounded-[24px] border bg-white p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="perjanjian-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Dokumen Dimuat Naik</p>
+                        <p id="uploaded-count" class="mt-3 text-3xl font-bold text-slate-900">{{ $uploadedCount }}/{{ $documents->count() }}</p>
+                        <p class="mt-2 text-sm text-slate-500">Dikemas kini automatik selepas fail dipilih.</p>
+                    </div>
+                    <div class="perjanjian-accent-icon rounded-2xl p-3">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 16V4m0 0l-4 4m4-4l4 4M5 16v2a2 2 0 002 2h10a2 2 0 002-2v-2"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="perjanjian-stat-card perjanjian-accent-card rounded-[24px] border bg-white p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="perjanjian-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Lulus Semakan</p>
+                        <p id="verified-count" class="mt-3 text-3xl font-bold text-slate-900">{{ $verifiedCount }}</p>
+                        <p class="mt-2 text-sm text-slate-500">Bilangan dokumen yang telah diluluskan.</p>
+                    </div>
+                    <div class="perjanjian-accent-icon rounded-2xl p-3">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="perjanjian-stat-card perjanjian-accent-card rounded-[24px] border bg-white p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="perjanjian-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Ditolak</p>
+                        <p id="rejected-count" class="mt-3 text-3xl font-bold text-slate-900">{{ $rejectedCount }}</p>
+                        <p class="mt-2 text-sm text-slate-500">Dokumen yang perlukan pembetulan atau muat naik semula.</p>
+                    </div>
+                    <div class="perjanjian-accent-icon rounded-2xl p-3">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (!$isStaff)
+            <div class="grid items-start gap-4 xl:grid-cols-[1.55fr,0.95fr]">
+                <div class="perjanjian-progress-card perjanjian-accent-card self-start rounded-[26px] border bg-white p-5 shadow-sm">
+                    <div class="flex flex-col gap-5">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <p class="perjanjian-section-label text-xs font-semibold uppercase tracking-[0.2em]">Progress Dokumen Peserta</p>
+                                <p id="participant-progress-summary" class="mt-2 text-2xl font-bold text-slate-900">{{ $participantUploaded }}/{{ $participantTotal }} dokumen lengkap</p>
+                            </div>
+                            <div class="perjanjian-progress-pill inline-flex items-center rounded-2xl px-4 py-2 text-lg font-semibold text-white">
+                                {{ $progressPercent }}%
+                            </div>
+                        </div>
+
+                        <div class="w-full rounded-full bg-slate-100 p-1">
+                            <div id="participant-progress-bar" class="perjanjian-document-stripe h-3 rounded-full transition-all duration-300" style="width: {{ $progressPercent }}%"></div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div id="participant-submission-panel" class="perjanjian-submit-card perjanjian-accent-card rounded-[26px] border bg-gradient-to-br from-white to-slate-50 p-5 shadow-sm">
+                    <div id="participant-submitted-notice" class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-sm text-emerald-800 {{ $participantSubmitted ? '' : 'hidden' }}">
                         @if ($participantSubmitted)
                             Dokumen peserta telah dihantar pada {{ $permohonan->perjanjian_submitted_at?->format('d/m/Y H:i') }}.
                         @endif
                     </div>
 
-                    <form id="participant-submit-form" action="{{ route('perjanjian.submit', $permohonan->id) }}" method="POST" class="space-y-2 {{ $participantSubmitted ? 'hidden' : '' }}">
-                            @csrf
-                            <button type="submit" id="participant-submit-button" class="w-full px-4 py-3 rounded-lg text-white font-semibold {{ $allParticipantUploaded ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-amber-600 hover:bg-amber-700' }}">
-                                Hantar Dokumen
-                            </button>
-                            <p id="participant-submit-help" class="text-xs {{ $allParticipantUploaded ? 'text-gray-500' : 'text-amber-700' }}">
-                                {{ $allParticipantUploaded ? 'Semua dokumen lengkap. Klik butang ini untuk penghantaran rasmi.' : 'Sebahagian dokumen masih belum dimuat naik. Sistem akan semak kekurangan jika anda cuba hantar.' }}
-                            </p>
-                        </form>
+                    <form id="participant-submit-form" action="{{ route('perjanjian.submit', $permohonan->id) }}" method="POST" class="space-y-3 {{ $participantSubmitted ? 'hidden' : '' }}">
+                        @csrf
+                        <button type="submit" id="participant-submit-button" class="w-full rounded-2xl px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition {{ $allParticipantUploaded ? 'perjanjian-role-action' : 'bg-amber-600 hover:bg-amber-700' }}">
+                            Hantar Dokumen
+                        </button>
+                        <p id="participant-submit-help" class="text-sm leading-6 {{ $allParticipantUploaded ? 'text-slate-500' : 'text-amber-700' }}">
+                            {{ $allParticipantUploaded ? 'Semua dokumen lengkap. Klik butang ini untuk penghantaran rasmi.' : 'Sebahagian dokumen masih belum dimuat naik. Sistem akan semak kekurangan jika anda cuba hantar.' }}
+                        </p>
+                    </form>
                 </div>
             </div>
-        </div>
-    @endif
+        @endif
 
-    <div class="space-y-6">
-        <div>
-            <h2 class="text-xl font-bold text-gray-900 mb-3">Dokumen Peserta</h2>
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div class="space-y-6">
+            <div>
+                <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="perjanjian-section-label text-xs font-semibold uppercase tracking-[0.2em]">Senarai Dokumen</p>
+                        <h2 class="mt-1 text-2xl font-bold text-slate-900">Dokumen Peserta</h2>
+                        <p class="mt-1 text-sm text-slate-500">Setiap dokumen memaparkan status semasa, akses template, dan zon muat naik semula yang lebih jelas.</p>
+                    </div>
+                    <div class="perjanjian-role-outline inline-flex items-center rounded-full px-4 py-2 text-sm font-medium">
+                        {{ $participantTotal }} dokumen diperlukan
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
                 @foreach ($participantDocs as $doc)
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5" data-document-card data-document-id="{{ $doc->id }}">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <h3 class="font-semibold text-gray-900">{{ $doc->document_name }}</h3>
-                                <p class="text-xs text-gray-500 mt-1">Uploader: Peserta</p>
+                    <div class="perjanjian-document-card perjanjian-accent-card relative overflow-hidden rounded-[26px] border bg-white p-6 shadow-sm" data-document-card data-document-id="{{ $doc->id }}">
+                        <div class="perjanjian-document-stripe absolute inset-x-0 top-0 h-1"></div>
+
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="space-y-3">
+                                <div class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600">
+                                    Dokumen {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-slate-900">{{ $doc->document_name }}</h3>
+                                    <div class="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
+                                        <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1">Uploader: Peserta</span>
+                                        <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1">PDF sahaja</span>
+                                        <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1">Auto upload aktif</span>
+                                    </div>
+                                </div>
                             </div>
-                            <div data-role="status-badge">
+                            <div data-role="status-badge" class="shrink-0">
                                 @if (!$doc->uploaded_file_path)
-                                    <span class="inline-flex px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">Belum Muat Naik</span>
+                                    <span class="inline-flex rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">Belum Muat Naik</span>
                                 @elseif ($doc->verification_status === 'lulus')
-                                    <span class="inline-flex px-2 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">Lulus</span>
+                                    <span class="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Lulus</span>
                                 @elseif ($doc->verification_status === 'tolak')
-                                    <span class="inline-flex px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">Ditolak</span>
+                                    <span class="inline-flex rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700">Ditolak</span>
                                 @else
-                                    <span class="inline-flex px-2 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-700">Dalam Semakan</span>
+                                    <span class="inline-flex rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-700">Dalam Semakan</span>
                                 @endif
                             </div>
                         </div>
 
-                        <p data-role="uploaded-at" class="text-xs text-gray-500 mt-2 {{ $doc->uploaded_at ? '' : 'hidden' }}">
+                        <p data-role="uploaded-at" class="mt-4 text-sm text-slate-500 {{ $doc->uploaded_at ? '' : 'hidden' }}">
                             @if ($doc->uploaded_at)
                                 Dimuat naik: {{ $doc->uploaded_at->format('d/m/Y H:i') }}
                             @endif
                         </p>
 
-                        <div data-role="verification-note" class="mt-2 p-2 rounded-lg bg-red-50 border border-red-100 text-xs text-red-700 {{ $doc->verification_note ? '' : 'hidden' }}">
+                        <div data-role="verification-note" class="mt-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700 {{ $doc->verification_note ? '' : 'hidden' }}">
                             @if ($doc->verification_note)
                                 Catatan semakan: {{ $doc->verification_note }}
                             @endif
                         </div>
 
-                        <div class="mt-4 flex flex-wrap gap-2">
+                        <div class="mt-5 flex flex-wrap gap-3">
                             @if ($doc->template_filename)
-                                <a href="{{ route('perjanjian.template.download', [$permohonan->id, $doc->id]) }}" class="px-3 py-2 text-xs font-medium rounded-lg bg-sky-600 text-white hover:bg-sky-700">
+                                <a href="{{ route('perjanjian.template.download', [$permohonan->id, $doc->id]) }}" class="perjanjian-role-action inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition">
                                     Muat Turun Template
                                 </a>
                             @endif
 
                             <div data-role="uploaded-actions" class="contents">
                                 @if ($doc->uploaded_file_path)
-                                    <a target="_blank" href="{{ route('perjanjian.document.preview', [$permohonan->id, $doc->id]) }}" class="px-3 py-2 text-xs font-medium rounded-lg bg-violet-600 text-white hover:bg-violet-700">
+                                    <a target="_blank" href="{{ route('perjanjian.document.preview', [$permohonan->id, $doc->id]) }}" class="perjanjian-role-outline inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">
                                         Preview
                                     </a>
                                 @endif
@@ -154,15 +441,26 @@
                         </div>
 
                         @if (!$isStaff)
-                            <form action="{{ route('perjanjian.upload', [$permohonan->id, $doc->id]) }}" method="POST" enctype="multipart/form-data" class="js-auto-upload-form mt-4 space-y-2 border-t pt-4" data-document-id="{{ $doc->id }}">
+                            <form action="{{ route('perjanjian.upload', [$permohonan->id, $doc->id]) }}" method="POST" enctype="multipart/form-data" class="js-auto-upload-form mt-6 border-t border-slate-200 pt-5" data-document-id="{{ $doc->id }}">
                                 @csrf
-                                <input type="file" name="file" accept="application/pdf" required class="block w-full text-xs border border-gray-300 rounded p-2" data-role="file-input">
-                                <p class="text-xs text-gray-500">
-                                    {{ $doc->uploaded_file_path ? 'Pilih fail PDF baharu untuk muat naik semula secara automatik.' : 'Pilih fail PDF dan sistem akan muat naik secara automatik.' }}
-                                </p>
-                                <p data-role="upload-feedback" class="hidden text-xs font-medium"></p>
+                                <div data-role="upload-panel" class="perjanjian-upload-panel rounded-[24px] border border-dashed border-slate-300 bg-slate-50 p-4">
+                                    <div class="flex items-start gap-4">
+                                        <div class="rounded-2xl bg-white p-3 text-slate-700 shadow-sm">
+                                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 16V4m0 0l-4 4m4-4l4 4M5 16v2a2 2 0 002 2h10a2 2 0 002-2v-2"></path>
+                                            </svg>
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <label for="perjanjian-file-{{ $doc->id }}" class="block text-sm font-semibold text-slate-900">{{ $doc->uploaded_file_path ? 'Muat naik semula dokumen' : 'Pilih fail untuk dimuat naik' }}</label>
+                                            <p class="mt-1 text-xs leading-5 text-slate-500">{{ $doc->uploaded_file_path ? 'Pilih fail PDF baharu untuk menggantikan dokumen sedia ada. Status akan dikemas kini secara automatik.' : 'Dokumen akan terus dimuat naik selepas anda memilih fail PDF yang sah.' }}</p>
+                                            <p data-role="file-name" class="mt-3 truncate text-sm font-medium text-slate-700">Belum pilih fail</p>
+                                        </div>
+                                    </div>
+                                    <input id="perjanjian-file-{{ $doc->id }}" type="file" name="file" accept="application/pdf" required class="perjanjian-upload-input mt-4 block w-full cursor-pointer rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600" data-role="file-input">
+                                </div>
+                                <p data-role="upload-feedback" class="mt-3 hidden text-sm font-medium"></p>
                                 <noscript>
-                                    <button type="submit" class="w-full px-3 py-2 rounded-lg bg-gray-900 text-white hover:bg-black text-sm font-medium">
+                                    <button type="submit" class="mt-3 w-full rounded-2xl bg-gray-900 px-3 py-2.5 text-sm font-medium text-white hover:bg-black">
                                         {{ $doc->uploaded_file_path ? 'Muat Naik Semula PDF' : 'Muat Naik PDF' }}
                                     </button>
                                 </noscript>
@@ -227,7 +525,7 @@
                 ? 'bg-red-50 border-red-200 text-red-800'
                 : 'bg-emerald-50 border-emerald-200 text-emerald-800';
 
-            alertBox.className = 'rounded-xl border p-4 text-sm ' + styles;
+            alertBox.className = 'rounded-2xl border p-4 text-sm shadow-sm ' + styles;
             alertBox.textContent = message;
             alertBox.classList.remove('hidden');
         }
@@ -235,7 +533,7 @@
         function renderStatusBadge(statusKey, statusLabel) {
             const style = statusStyles[statusKey] || statusStyles.belum_muat_naik;
 
-            return '<span class="inline-flex px-2 py-1 rounded-full text-xs font-medium ' + style + '">' + escapeHtml(statusLabel) + '</span>';
+            return '<span class="inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ' + style + '">' + escapeHtml(statusLabel) + '</span>';
         }
 
         function renderUploadedActions(documentData) {
@@ -243,7 +541,7 @@
                 return '';
             }
 
-            return '<a target="_blank" href="' + escapeHtml(documentData.preview_url) + '" class="px-3 py-2 text-xs font-medium rounded-lg bg-violet-600 text-white hover:bg-violet-700">Preview</a>';
+            return '<a target="_blank" href="' + escapeHtml(documentData.preview_url) + '" class="perjanjian-role-outline inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">Preview</a>';
         }
 
         function updateStats(stats) {
@@ -268,10 +566,10 @@
             }
 
             if (submitButton) {
-                submitButton.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'bg-amber-600', 'hover:bg-amber-700');
+                submitButton.classList.remove('perjanjian-role-action', 'bg-amber-600', 'hover:bg-amber-700');
 
                 if (stats.all_participant_uploaded) {
-                    submitButton.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                    submitButton.classList.add('perjanjian-role-action');
                 } else {
                     submitButton.classList.add('bg-amber-600', 'hover:bg-amber-700');
                 }
@@ -308,6 +606,8 @@
             const verificationNote = card.querySelector('[data-role="verification-note"]');
             const uploadedActions = card.querySelector('[data-role="uploaded-actions"]');
             const feedback = card.querySelector('[data-role="upload-feedback"]');
+            const uploadPanel = card.querySelector('[data-role="upload-panel"]');
+            const fileName = card.querySelector('[data-role="file-name"]');
 
             if (badge) {
                 badge.innerHTML = renderStatusBadge(documentData.status_key, documentData.status_label);
@@ -337,15 +637,27 @@
                 uploadedActions.innerHTML = renderUploadedActions(documentData);
             }
 
+            if (uploadPanel) {
+                uploadPanel.classList.remove('perjanjian-upload-panel-active', 'perjanjian-upload-panel-success', 'perjanjian-upload-panel-error');
+                uploadPanel.classList.add('border-slate-300', 'bg-slate-50');
+            }
+
+            if (fileName) {
+                fileName.textContent = 'Belum pilih fail';
+                fileName.className = 'mt-3 truncate text-sm font-medium text-slate-700';
+            }
+
             if (feedback) {
                 feedback.textContent = 'Muat naik selesai.';
-                feedback.className = 'text-xs font-medium text-emerald-700';
+                feedback.className = 'mt-3 text-sm font-medium text-emerald-700';
             }
         }
 
         async function uploadDocument(form, fileInput) {
             const card = form.closest('[data-document-card]');
             const feedback = form.querySelector('[data-role="upload-feedback"]');
+            const uploadPanel = form.querySelector('[data-role="upload-panel"]');
+            const fileName = form.querySelector('[data-role="file-name"]');
             const formData = new FormData(form);
 
             if (!card || !fileInput.files || fileInput.files.length === 0) {
@@ -354,9 +666,19 @@
 
             fileInput.disabled = true;
 
+            if (uploadPanel) {
+                uploadPanel.classList.remove('border-slate-300', 'bg-slate-50', 'perjanjian-upload-panel-success', 'perjanjian-upload-panel-error');
+                uploadPanel.classList.add('perjanjian-upload-panel-active');
+            }
+
+            if (fileName) {
+                fileName.textContent = fileInput.files[0].name;
+                fileName.className = 'mt-3 truncate text-sm font-medium text-sky-700';
+            }
+
             if (feedback) {
                 feedback.textContent = 'Sedang memuat naik...';
-                feedback.className = 'text-xs font-medium text-sky-700';
+                feedback.className = 'mt-3 text-sm font-medium text-sky-700';
             }
 
             try {
@@ -384,9 +706,18 @@
                 updateStats(payload.stats);
                 showAlert('success', payload.message || 'Dokumen berjaya dimuat naik.');
             } catch (error) {
+                if (uploadPanel) {
+                    uploadPanel.classList.remove('perjanjian-upload-panel-active', 'perjanjian-upload-panel-success');
+                    uploadPanel.classList.add('perjanjian-upload-panel-error');
+                }
+
+                if (fileName) {
+                    fileName.className = 'mt-3 truncate text-sm font-medium text-red-700';
+                }
+
                 if (feedback) {
                     feedback.textContent = error.message;
-                    feedback.className = 'text-xs font-medium text-red-700';
+                    feedback.className = 'mt-3 text-sm font-medium text-red-700';
                 }
 
                 showAlert('error', error.message || 'Muat naik dokumen gagal.');
@@ -398,12 +729,24 @@
 
         document.querySelectorAll('.js-auto-upload-form').forEach(function (form) {
             const fileInput = form.querySelector('[data-role="file-input"]');
+            const fileName = form.querySelector('[data-role="file-name"]');
+            const uploadPanel = form.querySelector('[data-role="upload-panel"]');
 
             if (!fileInput) {
                 return;
             }
 
             fileInput.addEventListener('change', function () {
+                if (fileName && fileInput.files && fileInput.files[0]) {
+                    fileName.textContent = fileInput.files[0].name;
+                    fileName.className = 'mt-3 truncate text-sm font-medium text-slate-900';
+                }
+
+                if (uploadPanel) {
+                    uploadPanel.classList.remove('perjanjian-upload-panel-error', 'perjanjian-upload-panel-success');
+                    uploadPanel.classList.add('perjanjian-upload-panel-active');
+                }
+
                 uploadDocument(form, fileInput);
             });
         });

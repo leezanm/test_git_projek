@@ -63,10 +63,10 @@
             'button' => 'bg-teal-700 hover:bg-teal-800',
         ],
         'ketua_pmo' => [
-            'header' => 'from-amber-500 via-orange-600 to-orange-700',
-            'accent' => 'text-orange-700',
-            'soft' => 'bg-orange-100 text-orange-700',
-            'button' => 'bg-orange-700 hover:bg-orange-800',
+            'header' => 'from-rose-600 via-pink-700 to-fuchsia-800',
+            'accent' => 'text-rose-700',
+            'soft' => 'bg-rose-100 text-rose-700',
+            'button' => 'bg-rose-700 hover:bg-rose-800',
         ],
         'pengarah' => [
             'header' => 'from-emerald-600 via-green-700 to-emerald-800',

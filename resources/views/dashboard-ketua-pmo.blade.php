@@ -3,55 +3,76 @@
 @section('title', 'Dashboard Ketua PMO - SP3-POC PQC')
 @section('page_title', 'Dashboard Ketua PMO')
 
+@section('extra_css')
+    @include('dashboard.partials.styles')
+@endsection
+
 @section('content')
-<div class="mb-8">
-    <div class="bg-gradient-to-r from-amber-700 to-orange-700 rounded-lg shadow-lg p-8 text-white">
-        <h1 class="text-3xl font-bold mb-2">Dashboard Ketua PMO</h1>
-        <p class="text-amber-100">Pengesahan keputusan semakan dan pemantauan peringkat kelulusan.</p>
-    </div>
-</div>
+@php
+    $statusClasses = [
+        'Sedang Diproses' => 'bg-rose-100 text-rose-800',
+        'Semakan Perjanjian' => 'bg-pink-100 text-pink-800',
+        'Menunggu Surat Tawaran MKN' => 'bg-fuchsia-100 text-fuchsia-800',
+        'Menunggu Pengesahan' => 'bg-rose-100 text-rose-800',
+    ];
+@endphp
 
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-    <div class="bg-white rounded-lg shadow p-6">
-        <p class="text-sm text-gray-500">Menunggu Pengesahan Saya</p>
-        <p class="text-3xl font-bold text-orange-700 mt-2">{{ $stats['untuk_disahkan'] }}</p>
-    </div>
-    <div class="bg-white rounded-lg shadow p-6">
-        <p class="text-sm text-gray-500">Menunggu Surat Tawaran MKN</p>
-        <p class="text-3xl font-bold text-fuchsia-700 mt-2">{{ $stats['menunggu_surat'] }}</p>
-    </div>
-    <div class="bg-white rounded-lg shadow p-6">
-        <p class="text-sm text-gray-500">Selesai Perjanjian</p>
-        <p class="text-3xl font-bold text-green-700 mt-2">{{ $stats['selesai'] }}</p>
-    </div>
-</div>
-
-<div class="bg-white rounded-lg shadow">
-    <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-        <h3 class="font-semibold text-gray-900">Permohonan Terkini</h3>
-        <a href="{{ route('permohonan.index') }}" class="text-sm text-amber-700 hover:text-amber-800 font-medium">Lihat semua</a>
-    </div>
-    <div class="divide-y divide-gray-100">
-        @forelse($latestPermohonan as $item)
-            <div class="px-6 py-4 flex items-center justify-between">
-                <div>
-                    <p class="font-medium text-gray-900">{{ $item->tajuk_cadangan }}</p>
-                    <p class="text-sm text-gray-500">{{ $item->nama_syarikat }}</p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <span class="text-xs font-medium px-2 py-1 rounded-full
-                        @if($item->status === 'Sedang Diproses') bg-yellow-100 text-yellow-800
-                        @elseif($item->status === 'Semakan Perjanjian') bg-amber-100 text-amber-800
-                        @elseif($item->status === 'Menunggu Surat Tawaran MKN') bg-purple-100 text-purple-800
-                        @else bg-gray-100 text-gray-800 @endif">
-                        {{ $item->status }}
-                    </span>
-                    <a href="{{ route('permohonan.show', $item->id) }}" class="text-xs text-amber-700 hover:text-amber-900 font-medium">Lihat Butiran →</a>
-                </div>
+<div class="dashboard-shell space-y-8">
+    <div class="dashboard-hero rounded-[28px] border border-rose-500/20 bg-gradient-to-r from-rose-700 to-fuchsia-800 p-8 text-white shadow-lg">
+        <div class="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.28em] text-rose-100/80">Kelulusan Peringkat PMO</p>
+                <h1 class="mt-3 text-3xl font-bold lg:text-4xl">Dashboard Ketua PMO</h1>
+                <p class="mt-3 max-w-3xl text-sm leading-7 text-rose-100">Pengesahan keputusan semakan, pemantauan kes menunggu surat tawaran, dan gambaran ringkas outcome perjanjian.</p>
             </div>
-        @empty
-            <div class="px-6 py-8 text-gray-500 text-sm">Tiada permohonan memerlukan tindakan buat masa ini.</div>
-        @endforelse
+            <a href="{{ route('permohonan.index') }}" class="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-rose-900 transition hover:bg-rose-50">
+                Buka Senarai Permohonan
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="dashboard-stat-card rounded-[24px] border border-rose-100 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-700">Menunggu Pengesahan</p>
+            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['untuk_disahkan'] }}</p>
+            <p class="mt-2 text-sm text-slate-500">Permohonan yang sedang menunggu keputusan peringkat anda.</p>
+        </div>
+        <div class="dashboard-stat-card rounded-[24px] border border-fuchsia-100 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-fuchsia-700">Surat Tawaran MKN</p>
+            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['menunggu_surat'] }}</p>
+            <p class="mt-2 text-sm text-slate-500">Kes yang telah sampai ke peringkat menunggu surat tawaran.</p>
+        </div>
+        <div class="dashboard-stat-card rounded-[24px] border border-emerald-100 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Selesai Perjanjian</p>
+            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['selesai'] }}</p>
+            <p class="mt-2 text-sm text-slate-500">Kes yang telah lengkap sehingga fasa perjanjian selesai.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-surface-card overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-col gap-3 border-b border-slate-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Keutamaan Semasa</p>
+                <h3 class="mt-1 text-xl font-bold text-slate-900">Permohonan Terkini</h3>
+            </div>
+            <a href="{{ route('permohonan.index') }}" class="text-sm font-semibold text-rose-700 hover:text-rose-800">Lihat semua</a>
+        </div>
+        <div class="divide-y divide-slate-100">
+            @forelse($latestPermohonan as $item)
+                <div class="flex flex-col gap-4 px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+                    <div>
+                        <p class="text-base font-semibold text-slate-900">{{ $item->tajuk_cadangan }}</p>
+                        <p class="mt-1 text-sm text-slate-500">{{ $item->nama_syarikat }}</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="inline-flex rounded-full px-3 py-1.5 text-xs font-semibold {{ $statusClasses[$item->status] ?? 'bg-slate-100 text-slate-700' }}">{{ $item->status }}</span>
+                        <a href="{{ route('permohonan.show', $item->id) }}" class="inline-flex items-center rounded-full bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100">Lihat Butiran</a>
+                    </div>
+                </div>
+            @empty
+                <div class="px-6 py-10 text-sm text-slate-500">Tiada permohonan memerlukan tindakan buat masa ini.</div>
+            @endforelse
+        </div>
     </div>
 </div>
 @endsection
