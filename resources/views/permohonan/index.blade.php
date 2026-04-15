@@ -75,10 +75,10 @@
             'button' => 'bg-emerald-700 hover:bg-emerald-800',
         ],
         default => [
-            'header' => 'from-blue-600 via-blue-700 to-indigo-800',
-            'accent' => 'text-blue-700',
-            'soft' => 'bg-blue-100 text-blue-700',
-            'button' => 'bg-blue-700 hover:bg-blue-800',
+            'header' => 'from-blue-700 via-blue-800 to-slate-900',
+            'accent' => 'text-blue-800',
+            'soft' => 'bg-blue-100 text-blue-800',
+            'button' => 'bg-blue-800 hover:bg-blue-900',
         ],
     };
     $statusClasses = [
@@ -275,12 +275,5 @@
         </div>
     @endif
 
- @if ($user->role == 'participant' && $permohonan->count() === 0)
-    <div class="mt-6">
-        <a href="{{ route('permohonan.create') }}" class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium inline-block">
-            + Permohonan Baru
-        </a>
-    </div>
-@endif
 </div>
 @endsection

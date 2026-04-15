@@ -1,7 +1,12 @@
 @extends('layouts.app')
 
+@section('extra_css')
+    @include('permohonan._supporting_documents_styles')
+    @include('permohonan._form_wizard_styles')
+@endsection
+
 @section('content')
-<div class="container mx-auto px-4 py-6">
+<div class="container mx-auto px-4 py-6 permohonan-form-page">
     <div class="mb-6">
         <h1 class="text-3xl font-bold text-gray-900">Edit Permohonan - POC PQC</h1>
     </div>
@@ -24,29 +29,26 @@
         </div>
     @endif
 
-    <form action="{{ route('permohonan.update', $permohonan->id) }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-lg shadow-lg overflow-hidden">
+    <form action="{{ route('permohonan.update', $permohonan->id) }}" method="POST" enctype="multipart/form-data" class="permohonan-form-wizard bg-white rounded-lg shadow-lg overflow-hidden">
         @csrf
         @method('PATCH')
 
         <!-- Progress Bar -->
-        <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
+        <div class="bg-gradient-to-r from-blue-700 to-indigo-900 px-6 py-4">
             <div class="flex items-center justify-between mb-3">
                 <h2 class="text-white font-semibold">Progres Borang</h2>
-                <span class="text-blue-100 text-sm font-medium">Langkah <span id="currentTab">1</span> dari 7</span>
+                <span class="text-blue-100 text-sm font-medium">Langkah <span id="currentTab">1</span> dari 6</span>
             </div>
-            <div class="w-full bg-blue-800 rounded-full h-2">
-                <div id="progressBar" class="bg-white h-2 rounded-full transition-all duration-300" style="width: 14.28%"></div>
+            <div class="w-full bg-slate-900/30 rounded-full h-2">
+                <div id="progressBar" class="bg-white h-2 rounded-full transition-all duration-300" style="width: 16.67%"></div>
             </div>
         </div>
 
         <!-- Tab Navigation -->
         <div class="border-b border-gray-200 bg-gray-50 overflow-x-auto">
             <div class="flex gap-2 min-w-min px-4 py-2" role="tablist">
-                <button type="button" role="tab" data-tab="maklumat-asas" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-blue-600 text-white active" aria-selected="true">
+                <button type="button" role="tab" data-tab="maklumat-permohonan" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-blue-700 text-white active" aria-selected="true">
                     Maklumat Asas
-                </button>
-                <button type="button" role="tab" data-tab="maklumat-ahli" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
-                    Senarai Ahli
                 </button>
                 <button type="button" role="tab" data-tab="latar-belakang" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
                     Latar Belakang
@@ -57,8 +59,8 @@
                 <button type="button" role="tab" data-tab="sumber-keperluan" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
                     Sumber & Keperluan
                 </button>
-                <button type="button" role="tab" data-tab="projek-portfolio" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
-                    Portfolio Projek
+                <button type="button" role="tab" data-tab="dokumen" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
+                    Dokumen Sokongan
                 </button>
                 <button type="button" role="tab" data-tab="pengesahan" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
                     Pengesahan
@@ -69,8 +71,8 @@
         <!-- Tab Contents -->
         <div class="p-6">
             <!-- Tab 1: Maklumat Asas -->
-            <div id="maklumat-asas" class="tab-content">
-                <h3 class="text-xl font-bold text-gray-900 mb-6">Maklumat Asas Syarikat</h3>
+            <div id="maklumat-permohonan" class="tab-content">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Maklumat Permohonan</h2>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
@@ -107,16 +109,16 @@
                 </div>
 
                 <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Alamat Syarikat *</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Alamat Syarikat (Berdaftar) *</label>
                     <textarea name="alamat_syarikat" rows="3" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('alamat_syarikat', $permohonan->alamat_syarikat) }}</textarea>
                 </div>
 
-                <hr class="my-6">
-                <h3 class="text-lg font-bold text-gray-900 mb-6">Maklumat Ketua Projek</h3>
+                <div class="border-t-2 pt-6 mt-6">
+                <h3 class="text-lg font-bold text-gray-900 mb-4">Maklumat Ketua Projek</h3>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Ketua Projek *</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama *</label>
                         <input type="text" name="ketua_nama" value="{{ old('ketua_nama', $permohonan->ketua_nama) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                     <div>
@@ -125,7 +127,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Jawatan *</label>
                         <input type="text" name="ketua_jawatan" value="{{ old('ketua_jawatan', $permohonan->ketua_jawatan) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
@@ -134,21 +136,22 @@
                         <label class="block text-sm font-medium text-gray-700 mb-2">E-mel *</label>
                         <input type="email" name="ketua_emel" value="{{ old('ketua_emel', $permohonan->ketua_emel) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">No. H/P *</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">No. Telefon (Pejabat)*</label>
+                        <input type="text" name="ketua_telefon" value="{{ old('ketua_telefon', $permohonan->ketua_telefon) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">No. Telefon (Bimbit)*</label>
                         <input type="text" name="ketua_hp" value="{{ old('ketua_hp', $permohonan->ketua_hp) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">No. Telefon</label>
-                    <input type="text" name="ketua_telefon" value="{{ old('ketua_telefon', $permohonan->ketua_telefon) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
-                </div>
-            </div>
-
-            <!-- Tab 2: Senarai Ahli -->
-            <div id="maklumat-ahli" class="tab-content hidden">
-                <h3 class="text-lg font-bold text-gray-900 mb-6">Ahli Projek</h3>
+                <div class="border-t-2 pt-6 mt-6">
+                <h3 class="text-lg font-bold text-gray-900 mb-4">Maklumat Ahli Projek</h3>
+                <p class="text-gray-600 mb-6">Sila masukkan maklumat ahli projek. Anda boleh menambah lebih dari satu ahli.</p>
 
                 <div id="ahliContainer" class="space-y-6 mb-6">
                     @php
@@ -216,35 +219,96 @@
                     @endforelse
                 </div>
 
-                <button type="button" id="tambahAhliBtn" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 {{ $permohonan->status !== 'Draf' ? 'opacity-50 cursor-not-allowed' : '' }}">
+                <button type="button" id="tambahAhliBtn" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 {{ $permohonan->status !== 'Draf' ? 'opacity-50 cursor-not-allowed' : '' }}">
                     + Tambah Ahli Projek
                 </button>
+                </div>
+            </div>
             </div>
 
-            <!-- Tab 3: Latar Belakang -->
+            <!-- Tab 2: Latar Belakang -->
             <div id="latar-belakang" class="tab-content hidden">
-                <h3 class="text-lg font-bold text-gray-900 mb-6">Pengalaman Teknologi Kuantum</h3>
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Latar Belakang & Kepakaran Syarikat</h2>
 
                 <div class="mb-6">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Pengalaman & Latar Belakang</label>
                     <textarea name="pengalaman_teknologi_kuantum" rows="6" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('pengalaman_teknologi_kuantum', $permohonan->pengalaman_teknologi_kuantum) }}</textarea>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-4">Tempoh penglibatan syarikat dalam Kriptografi / Keselamatan Siber</label>
+                <input type="hidden" id="tahun_bulan_penglibatan" name="tahun_bulan_penglibatan" value="{{ old('tahun_bulan_penglibatan', floor($permohonan->tahun_penglibatan) . '/' . floor($permohonan->bulan_penglibatan)) }}">
+                <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Tahun & Bulan Penglibatan *</label>
-                        <input type="text" name="tahun_bulan_penglibatan" placeholder="Cth: 5/3" value="{{ old('tahun_bulan_penglibatan', floor($permohonan->tahun_penglibatan) . '/' . floor($permohonan->bulan_penglibatan)) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
-                        <p class="text-xs text-gray-500 mt-1">Format: Tahun/Bulan (contoh: 5/3 bermaksud 5 tahun 3 bulan)</p>
+                        <label for="tempoh_tahun_penglibatan" class="text-sm font-medium text-gray-700 mb-2">Tahun</label>
+                        <input type="text" id="tempoh_tahun_penglibatan" name="tempoh_tahun_penglibatan" value="{{ old('tempoh_tahun_penglibatan', floor($permohonan->tahun_penglibatan)) }}" placeholder="Tahun" pattern="\d+" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-300 {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
+                    <div>
+                        <label for="tempoh_bulan_penglibatan" class="text-sm font-medium text-gray-700 mb-2">Bulan</label>
+                        <input type="text" id="tempoh_bulan_penglibatan" name="tempoh_bulan_penglibatan" value="{{ old('tempoh_bulan_penglibatan', floor($permohonan->bulan_penglibatan)) }}" placeholder="Bulan" pattern="\d+" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-300 {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Pengalaman dalam Bidang Teknologi Kuantum</label>
+                    <p class="text-xs text-gray-600 mb-4">Penglibatan Projek berkaitan Kriptografi / Keselamatan Siber</p>
+
+                    <div class="overflow-x-auto border border-gray-300 rounded-lg">
+                        <table class="w-full">
+                            <thead class="bg-gray-100 border-b border-gray-300">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700 w-28">Tahun</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700 flex-1">Nama Projek</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700 w-40">Status</th>
+                                    <th class="px-4 py-3 text-center text-sm font-medium text-gray-700 w-16"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="projekContainer">
+                                @php
+                                    $projects = is_array($permohonan->projects_data)
+                                        ? $permohonan->projects_data
+                                        : (json_decode($permohonan->projects_data ?? '[]', true) ?? []);
+                                @endphp
+                                @forelse($projects as $project)
+                                    <tr class="projek-item border-b border-gray-200 hover:bg-gray-50">
+                                        <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" value="{{ $project['tahun'] ?? '' }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
+                                        <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" value="{{ $project['nama'] ?? '' }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
+                                        <td class="px-4 py-3"><select name="status_projek[]" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                                            <option value="">Pilih Status</option>
+                                            <option value="Aktif" {{ ($project['status'] ?? '') === 'Aktif' ? 'selected' : '' }}>Aktif</option>
+                                            <option value="Tidak Aktif" {{ ($project['status'] ?? '') === 'Tidak Aktif' ? 'selected' : '' }}>Tidak Aktif</option>
+                                            <option value="Selesai" {{ ($project['status'] ?? '') === 'Selesai' ? 'selected' : '' }}>Selesai</option>
+                                        </select></td>
+                                        <td class="px-4 py-3 text-center"><button type="button" class="remove-projek px-3 py-1 text-red-600 hover:text-red-800 font-medium text-sm" {{ count($projects) <= 1 ? 'style=display:none' : '' }}>Buang</button></td>
+                                    </tr>
+                                @empty
+                                    <tr class="projek-item border-b border-gray-200 hover:bg-gray-50">
+                                        <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
+                                        <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
+                                        <td class="px-4 py-3"><select name="status_projek[]" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                                            <option value="">Pilih Status</option>
+                                            <option value="Aktif">Aktif</option>
+                                            <option value="Tidak Aktif">Tidak Aktif</option>
+                                            <option value="Selesai">Selesai</option>
+                                        </select></td>
+                                        <td class="px-4 py-3 text-center"><button type="button" class="remove-projek px-3 py-1 text-red-600 hover:text-red-800 font-medium text-sm" style="display: none;">Buang</button></td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <button type="button" id="tambahProjekBtn" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="mt-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm {{ $permohonan->status !== 'Draf' ? 'opacity-50 cursor-not-allowed' : '' }}">
+                        + Tambah Baris Projek
+                    </button>
                 </div>
             </div>
 
-            <!-- Tab 4: Cadangan Teknologi -->
+            <!-- Tab 3: Cadangan Teknologi -->
             <div id="cadangan-teknologi" class="tab-content hidden">
-                <h3 class="text-lg font-bold text-gray-900 mb-6">Cadangan Teknologi POC PQC</h3>
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Maklumat Umum Cadangan Teknologi POC PQC</h2>
 
                 <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Tajuk Cadangan Teknologi *</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tajuk Cadangan POC PQC *</label>
                     <input type="text" name="tajuk_cadangan" value="{{ old('tajuk_cadangan', $permohonan->tajuk_cadangan) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                 </div>
 
@@ -252,7 +316,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Tahap TRL *</label>
                         <select name="tahap_trl" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
-                            <option value="">-- Pilih TRL --</option>
+                            <option value="">-- Pilih Tahap TRL --</option>
                             @foreach ($tahapTRL as $trlValue => $trlLabel)
                                 <option value="{{ $trlValue }}" {{ old('tahap_trl', $permohonan->tahap_trl) === $trlValue ? 'selected' : '' }}>{{ $trlLabel }}</option>
                             @endforeach
@@ -260,12 +324,29 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Skop Projek *</label>
-                        <select name="skop_projek" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
-                            <option value="">-- Pilih Skop --</option>
-                            @foreach (['Keselamatan Data', 'Komunikasi Selamat', 'Kriptografi', 'Lain-lain'] as $skop)
-                                <option value="{{ $skop }}" {{ old('skop_projek', $permohonan->skop_projek) === $skop ? 'selected' : '' }}>{{ $skop }}</option>
+                        @php
+                            $selectedSkop = old('skop_projek', $permohonan->skop_projek ?? []);
+                            $legacySkop = array_values(array_diff($selectedSkop, $skopProjek));
+                        @endphp
+                        @if (!empty($legacySkop))
+                            <div class="mb-3 rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800">
+                                Rekod ini menggunakan skop projek lama. Sila pilih semula skop projek berdasarkan templat borang terkini.
+                            </div>
+                        @endif
+                        <div class="space-y-3 rounded-lg border border-gray-300 p-4 {{ $permohonan->status !== 'Draf' ? 'bg-gray-50' : '' }}">
+                            @foreach ($skopProjek as $skop)
+                                <label class="flex items-start gap-3 text-sm text-gray-800 {{ $permohonan->status !== 'Draf' ? 'cursor-not-allowed opacity-80' : '' }}">
+                                    <input type="checkbox" name="skop_projek[]" value="{{ $skop }}" {{ in_array($skop, $selectedSkop, true) ? 'checked' : '' }} {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="mt-1 h-4 w-4 rounded border-gray-300 text-blue-700 focus:ring-blue-500 {{ $permohonan->status !== 'Draf' ? 'cursor-not-allowed' : '' }}">
+                                    <span>{{ $skop }}</span>
+                                </label>
                             @endforeach
-                        </select>
+                        </div>
+                        @error('skop_projek')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                        @error('skop_projek.*')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
@@ -290,12 +371,12 @@
                 </div>
             </div>
 
-            <!-- Tab 5: Sumber & Keperluan -->
+            <!-- Tab 4: Sumber & Keperluan -->
             <div id="sumber-keperluan" class="tab-content hidden">
-                <h3 class="text-lg font-bold text-gray-900 mb-6">Sumber dan Keperluan Projek</h3>
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Sumber dan Keperluan Projek</h2>
 
                 <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Perlukan Geran *</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Perlukan Geran? *</label>
                     <div class="flex gap-6">
                         <label class="flex items-center">
                             <input type="radio" name="perlukan_geran" value="1" {{ old('perlukan_geran', $permohonan->perlukan_geran) == 1 ? 'checked' : '' }} {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-4 h-4">
@@ -309,78 +390,54 @@
                 </div>
 
                 <div id="jumlah_geran_div" class="mb-6" style="display: {{ $permohonan->perlukan_geran ? 'block' : 'none' }};">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Geran (RM) *</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Geran Yang Dipohon (RM)</label>
                     <input type="number" name="jumlah_geran" step="0.01" min="0" value="{{ old('jumlah_geran', $permohonan->jumlah_geran) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                 </div>
 
                 <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Sumber Sokongan</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Sumber Tambahan / Sokongan</label>
+                    <p class="text-xs text-gray-600 mb-2">Sumber kewangan atau teknikal lain seperti rakan kongsi, geran lain, dsb</p>
                     <textarea name="sumber_sokongan" rows="3" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('sumber_sokongan', $permohonan->sumber_sokongan) }}</textarea>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Keperluan Khas</label>
+                    <p class="text-xs text-gray-600 mb-2">Peralatan / Kemudahan Makmal / Akses Khusus / dll</p>
                     <textarea name="keperluan_khas" rows="3" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('keperluan_khas', $permohonan->keperluan_khas) }}</textarea>
                 </div>
             </div>
 
-            <!-- Tab 6: Portfolio Projek -->
-            <div id="projek-portfolio" class="tab-content hidden">
-                <h3 class="text-lg font-bold text-gray-900 mb-6">Portfolio Projek Terdahulu</h3>
+            <!-- Tab 5: Dokumen Sokongan -->
+            <div id="dokumen" class="tab-content hidden">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Dokumen Sokongan</h2>
+                <p class="text-gray-600 mb-6">Lihat dokumen semasa atau muat naik semula fail PDF jika permohonan masih berstatus Draf.</p>
 
-                <div class="overflow-x-auto mb-6">
-                    <table class="w-full text-sm">
-                        <thead>
-                            <tr class="border-b-2 border-gray-300 bg-gray-100">
-                                <th class="px-4 py-2 text-left font-semibold text-gray-900 w-28">Tahun</th>
-                                <th class="px-4 py-2 text-left font-semibold text-gray-900">Nama Projek</th>
-                                <th class="px-4 py-2 text-left font-semibold text-gray-900">Status</th>
-                                <th class="px-4 py-2 text-center font-semibold text-gray-900"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="projekContainer">
-                            @php
-                                $projects = is_array($permohonan->projects_data)
-                                    ? $permohonan->projects_data
-                                    : (json_decode($permohonan->projects_data ?? '[]', true) ?? []);
-                            @endphp
-                            @forelse($projects as $project)
-                                <tr class="projek-item border-b border-gray-200 hover:bg-gray-50">
-                                    <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" value="{{ $project['tahun'] ?? '' }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
-                                    <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" value="{{ $project['nama'] ?? '' }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
-                                    <td class="px-4 py-3"><select name="status_projek[]" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
-                                        <option value="">Pilih Status</option>
-                                        <option value="Aktif" {{ ($project['status'] ?? '') === 'Aktif' ? 'selected' : '' }}>Aktif</option>
-                                        <option value="Tidak Aktif" {{ ($project['status'] ?? '') === 'Tidak Aktif' ? 'selected' : '' }}>Tidak Aktif</option>
-                                        <option value="Selesai" {{ ($project['status'] ?? '') === 'Selesai' ? 'selected' : '' }}>Selesai</option>
-                                    </select></td>
-                                    <td class="px-4 py-3 text-center"><button type="button" class="remove-projek px-3 py-1 text-red-600 hover:text-red-800 font-medium text-sm" {{ count($projects) <= 1 && $permohonan->status !== 'Draf' ? 'style=display:none' : '' }}>Buang</button></td>
-                                </tr>
-                            @empty
-                                <tr class="projek-item border-b border-gray-200 hover:bg-gray-50">
-                                    <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
-                                    <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
-                                    <td class="px-4 py-3"><select name="status_projek[]" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                                        <option value="">Pilih Status</option>
-                                        <option value="Aktif">Aktif</option>
-                                        <option value="Tidak Aktif">Tidak Aktif</option>
-                                        <option value="Selesai">Selesai</option>
-                                    </select></td>
-                                    <td class="px-4 py-3 text-center"><button type="button" class="remove-projek px-3 py-1 text-red-600 hover:text-red-800 font-medium text-sm" style="display: none;">Buang</button></td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                @php
+                    $supportingDocuments = [
+                        ['field' => 'dokumen_profil_syarikat', 'label' => 'Profil Syarikat', 'required' => false, 'current_path' => $permohonan->dokumen_profil_syarikat],
+                        ['field' => 'dokumen_ssm', 'label' => 'Salinan Pendaftaran Syarikat SSM', 'required' => false, 'current_path' => $permohonan->dokumen_ssm],
+                        ['field' => 'dokumen_cadangan_penuh', 'label' => 'Kertas Cadangan Penuh', 'required' => false, 'current_path' => $permohonan->dokumen_cadangan_penuh],
+                        ['field' => 'dokumen_garis_masa', 'label' => 'Garis Masa Pelaksanaan Projek - 6 Bulan', 'required' => false, 'current_path' => $permohonan->dokumen_garis_masa],
+                        ['field' => 'dokumen_jadual_perancangan', 'label' => 'Jadual Perancangan Projek - 6 Bulan', 'required' => true, 'current_path' => $permohonan->dokumen_jadual_perancangan],
+                    ];
+                @endphp
 
-                <button type="button" id="tambahProjekBtn" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 {{ $permohonan->status !== 'Draf' ? 'opacity-50 cursor-not-allowed' : '' }}">
-                    + Tambah Projek
-                </button>
+                @include('permohonan._supporting_documents_cards', [
+                    'supportingDocuments' => $supportingDocuments,
+                    'permohonan' => $permohonan,
+                    'isEditable' => $permohonan->status === 'Draf',
+                    'themeStart' => '#1e3a8a',
+                    'themeEnd' => '#172554',
+                    'themeAccent' => '#1d4ed8',
+                    'themeSoft' => '#dbeafe',
+                    'themeSoftBorder' => '#93c5fd',
+                    'themeAccentRgb' => '29, 78, 216',
+                ])
             </div>
 
-            <!-- Tab 7: Pengesahan -->
+            <!-- Tab 6: Pengesahan -->
             <div id="pengesahan" class="tab-content hidden">
-                <h3 class="text-lg font-bold text-gray-900 mb-6">Pengesahan Permohonan</h3>
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Perakuan dan Pengesahan</h2>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
@@ -394,7 +451,16 @@
                 </div>
 
                 <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                    <p class="text-sm text-blue-800">Dengan mengklik butang "Simpan Permohonan", saya mengakui dan menerima semua terma dan syarat yang ditetapkan untuk program SP3-POC PQC.</p>
+                    <p class="text-sm text-blue-900">
+                        <strong>Pernyataan Kebenaran:</strong> Saya mengaku bahwa semua maklumat yang diberikan dalam borang ini adalah benar dan sah. Sekiranya terdapat sebarang maklumat yang palsu atau tidak sah, saya bersedia menanggung akibat undang-undang yang berkaitan.
+                    </p>
+                </div>
+
+                <div class="mb-6">
+                    <label class="flex items-start">
+                        <input type="checkbox" name="pernyataan_kebenaran" value="1" required {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-4 h-4 text-blue-600 mt-1">
+                        <span class="ml-3 text-sm text-gray-700">Saya mengaku bahwa semua maklumat adalah benar dan sah *</span>
+                    </label>
                 </div>
 
                 <p class="text-xs text-gray-600">Kami akan memastikan semua data yang dikemukakan disimpan dengan selamat dan dilindungi.</p>
@@ -439,7 +505,96 @@ document.addEventListener('DOMContentLoaded', function() {
     const deleteBtn = document.getElementById('deleteBtn');
     const progressBar = document.getElementById('progressBar');
     const currentTabSpan = document.getElementById('currentTab');
+    const supportingDocCards = document.querySelectorAll('[data-supporting-doc-card]');
+    const form = document.querySelector('form[action="{{ route('permohonan.update', $permohonan->id) }}"]');
+    const submitBtn = document.getElementById('submitBtn');
+    const tempohTahunInput = document.getElementById('tempoh_tahun_penglibatan');
+    const tempohBulanInput = document.getElementById('tempoh_bulan_penglibatan');
+    const tahunBulanCombinedInput = document.getElementById('tahun_bulan_penglibatan');
     let currentTab = 0;
+
+    function syncTempohPenglibatan() {
+        const tahun = (tempohTahunInput?.value || '').trim();
+        const bulan = (tempohBulanInput?.value || '').trim();
+
+        if (tahun && bulan) {
+            tahunBulanCombinedInput.value = `${tahun}/${bulan}`;
+        } else {
+            tahunBulanCombinedInput.value = '';
+        }
+    }
+
+    function updateSupportingDocumentsProgress() {
+        const summary = document.getElementById('supporting-documents-summary');
+        const percent = document.getElementById('supporting-documents-percent');
+        const progress = document.getElementById('supporting-documents-progress-bar');
+
+        if (!summary || !percent || !progress || supportingDocCards.length === 0) {
+            return;
+        }
+
+        let completeCount = 0;
+        supportingDocCards.forEach(function(card) {
+            if (card.dataset.hasCurrent === '1') {
+                completeCount += 1;
+            }
+        });
+
+        const total = supportingDocCards.length;
+        const progressPercent = total > 0 ? Math.round((completeCount / total) * 100) : 0;
+
+        summary.textContent = completeCount + '/' + total + ' dokumen lengkap';
+        percent.textContent = progressPercent + '%';
+        progress.style.width = progressPercent + '%';
+    }
+
+    function bindSupportingDocumentCard(card) {
+        const input = card.querySelector('[data-role="file-input"]');
+        const fileName = card.querySelector('[data-role="file-name"]');
+        const previewLink = card.querySelector('[data-role="preview-link"]');
+        const statusBadge = card.querySelector('[data-role="status-badge"]');
+        const statusPill = card.querySelector('[data-role="file-status-pill"]');
+        const uploadPanel = card.querySelector('[data-role="upload-panel"]');
+
+        if (!input) {
+            return;
+        }
+
+        input.addEventListener('change', function () {
+            const file = input.files && input.files[0] ? input.files[0] : null;
+
+            if (!file) {
+                return;
+            }
+
+            card.dataset.hasCurrent = '1';
+
+            if (fileName) {
+                fileName.textContent = file.name;
+                fileName.className = 'mt-3 truncate text-sm font-medium text-slate-900';
+            }
+
+            if (uploadPanel) {
+                uploadPanel.classList.add('supporting-doc-upload-panel-active');
+            }
+
+            if (previewLink) {
+                previewLink.href = URL.createObjectURL(file);
+                previewLink.classList.remove('hidden');
+            }
+
+            if (statusBadge) {
+                statusBadge.innerHTML = '<span class="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Sedia Dilihat</span>';
+            }
+
+            if (statusPill) {
+                statusPill.textContent = 'Fail dipilih';
+                statusPill.className = 'supporting-doc-soft-pill inline-flex items-center rounded-full px-3 py-1';
+            }
+
+            updateSupportingDocumentsProgress();
+        });
+    }
 
     function updateProgress() {
         const progress = ((currentTab + 1) / tabContents.length) * 100;
@@ -452,12 +607,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
         tabContents.forEach(content => content.classList.add('hidden'));
         tabs.forEach(tab => {
-            tab.classList.remove('bg-blue-600', 'text-white');
+            tab.classList.remove('bg-blue-700', 'text-white');
             tab.classList.add('bg-gray-200', 'text-gray-700');
         });
 
         tabContents[index].classList.remove('hidden');
-        tabs[index].classList.add('bg-blue-600', 'text-white');
+        tabs[index].classList.add('bg-blue-700', 'text-white');
         tabs[index].classList.remove('bg-gray-200', 'text-gray-700');
 
         currentTab = index;
@@ -482,6 +637,31 @@ document.addEventListener('DOMContentLoaded', function() {
 
     nextBtn.addEventListener('click', function() {
         showTab(currentTab + 1);
+    });
+
+    submitBtn?.addEventListener('click', function(event) {
+        syncTempohPenglibatan();
+
+        if (form.checkValidity()) {
+            return;
+        }
+
+        const firstInvalidField = form.querySelector(':invalid');
+        if (!firstInvalidField) {
+            return;
+        }
+
+        const invalidTab = firstInvalidField.closest('.tab-content');
+        const invalidTabIndex = invalidTab ? Array.from(tabContents).indexOf(invalidTab) : -1;
+        if (invalidTabIndex >= 0) {
+            showTab(invalidTabIndex);
+        }
+
+        event.preventDefault();
+        requestAnimationFrame(() => {
+            firstInvalidField.reportValidity();
+            firstInvalidField.focus({ preventScroll: true });
+        });
     });
 
     deleteBtn?.addEventListener('click', function() {
@@ -625,6 +805,15 @@ document.addEventListener('DOMContentLoaded', function() {
             jumlahGeranDiv.style.display = this.value === '1' ? 'block' : 'none';
         });
     });
+
+    tempohTahunInput?.addEventListener('input', syncTempohPenglibatan);
+    tempohBulanInput?.addEventListener('input', syncTempohPenglibatan);
+    form?.addEventListener('submit', syncTempohPenglibatan);
+
+    syncTempohPenglibatan();
+
+    supportingDocCards.forEach(bindSupportingDocumentCard);
+    updateSupportingDocumentsProgress();
 
     showTab(0);
 });

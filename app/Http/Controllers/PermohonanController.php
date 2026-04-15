@@ -76,7 +76,7 @@ class PermohonanController extends Controller
             ->orderBy('susunan')
             ->pluck('nama')
             ->all();
-        $skopProjek = ['Keselamatan Data', 'Komunikasi Selamat', 'Kriptografi', 'Lain-lain'];
+        $skopProjek = Permohonan::skopProjekOptions();
 
         return view('permohonan.create', compact('kategoriSyarikat', 'tahapTRL', 'kategoriCadangan', 'skopProjek'));
     }
@@ -122,7 +122,8 @@ class PermohonanController extends Controller
             'status_projek.*' => 'nullable|in:Aktif,Tidak Aktif,Selesai',
             'tajuk_cadangan' => 'required|string|max:255',
             'tahap_trl' => 'required|in:' . implode(',', array_keys(Permohonan::tahapTrlOptions())),
-            'skop_projek' => 'required|in:Keselamatan Data,Komunikasi Selamat,Kriptografi,Lain-lain',
+            'skop_projek' => 'required|array|min:1',
+            'skop_projek.*' => ['required', 'string', Rule::in(Permohonan::skopProjekOptions())],
             'objektif_projek' => 'required|string',
             'hasil_dijangka' => 'required|string',
             'kategori_cadangan' => ['required', 'string', Rule::in($kategoriCadangan)],
@@ -164,6 +165,7 @@ class PermohonanController extends Controller
         $validated['status'] = $submitAction === 'hantar' ? 'Baru' : 'Draf';
         $validated['tahun_penglibatan'] = (int)$tahun;
         $validated['bulan_penglibatan'] = (int)$bulan;
+        $validated['skop_projek'] = array_values($validated['skop_projek']);
 
         // Remove the combined field before inserting
         unset($validated['tahun_bulan_penglibatan']);
@@ -273,7 +275,7 @@ class PermohonanController extends Controller
             ->orderBy('susunan')
             ->pluck('nama')
             ->all();
-        $skopProjek = ['Keselamatan Data', 'Komunikasi Selamat', 'Kriptografi', 'Lain-lain'];
+        $skopProjek = Permohonan::skopProjekOptions();
 
         return view('permohonan.edit', compact('permohonan', 'kategoriSyarikat', 'tahapTRL', 'kategoriCadangan', 'skopProjek'));
     }
@@ -312,7 +314,8 @@ class PermohonanController extends Controller
             'status_projek.*' => 'nullable|in:Aktif,Tidak Aktif,Selesai',
             'tajuk_cadangan' => 'required|string|max:255',
             'tahap_trl' => 'required|in:' . implode(',', array_keys(Permohonan::tahapTrlOptions())),
-            'skop_projek' => 'required|in:Keselamatan Data,Komunikasi Selamat,Kriptografi,Lain-lain',
+            'skop_projek' => 'required|array|min:1',
+            'skop_projek.*' => ['required', 'string', Rule::in(Permohonan::skopProjekOptions())],
             'objektif_projek' => 'required|string',
             'hasil_dijangka' => 'required|string',
             'kategori_cadangan' => ['required', 'string', Rule::in($kategoriCadangan)],
@@ -352,6 +355,7 @@ class PermohonanController extends Controller
         $validated['no_pendaftaran_syarikat'] = Auth::user()?->no_ssm;
         $validated['tahun_penglibatan'] = (int)$tahun;
         $validated['bulan_penglibatan'] = (int)$bulan;
+        $validated['skop_projek'] = array_values($validated['skop_projek']);
 
         // Remove the combined field before updating
         unset($validated['tahun_bulan_penglibatan']);
@@ -461,6 +465,37 @@ class PermohonanController extends Controller
         $filename = $label . '-' . $permohonan->id . '.' . $extension;
 
         return Storage::download($path, $filename);
+    }
+
+    /**
+     * Preview dokumen sokongan permohonan dalam pelayar.
+     */
+    public function previewDokumen(Permohonan $permohonan, string $field)
+    {
+        $this->authorize('view', $permohonan);
+
+        abort_unless(in_array($field, self::DOKUMEN_UPLOAD_FIELDS, true), 404);
+
+        $path = $permohonan->{$field};
+        if (!$path || !Storage::exists($path)) {
+            return back()->with('error', 'Dokumen tidak dijumpai atau tidak lagi sah. Sila muat naik semula dokumen tersebut.');
+        }
+
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $mime = match ($extension) {
+            'pdf' => 'application/pdf',
+            'png' => 'image/png',
+            'jpg', 'jpeg' => 'image/jpeg',
+            default => Storage::mimeType($path) ?: 'application/octet-stream',
+        };
+
+        $label = self::DOKUMEN_LABELS[$field] ?? 'Dokumen';
+        $filename = $label . '-' . $permohonan->id . '.' . ($extension ?: 'dat');
+
+        return response()->file(Storage::path($path), [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+        ]);
     }
 
     /**

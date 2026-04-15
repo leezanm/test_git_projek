@@ -6,7 +6,7 @@
 @section('content')
 <!-- Welcome Section -->
 <div class="mb-8">
-    <div class="bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg shadow-lg p-8 text-white">
+    <div class="bg-gradient-to-r from-blue-700 to-indigo-900 rounded-lg shadow-lg p-8 text-white">
         <h1 class="text-3xl font-bold mb-2">Selamat Datang, {{ auth()->user()->company_name }}!</h1>
         <p class="text-blue-100">Pantau Status Permohonan POC PQC Anda</p>
         <p class="text-blue-100 text-sm mt-4">Tarikh hari ini: <strong>{{ now()->format('d/m/Y') }}</strong></p>
@@ -231,7 +231,11 @@
                     </div>
                     <div>
                         <p class="text-gray-600 font-medium">Skop Projek:</p>
-                        <p class="text-gray-900 font-semibold">{{ $application->skop_projek }}</p>
+                        <div class="mt-2 space-y-2">
+                            @foreach ($application->skop_projek as $skop)
+                                <p class="text-gray-900 font-semibold">• {{ $skop }}</p>
+                            @endforeach
+                        </div>
                     </div>
                     <div>
                         <p class="text-gray-600 font-medium">Perlukan Geran:</p>
@@ -300,7 +304,7 @@
         </svg>
         <h2 class="text-2xl font-bold text-gray-900 mb-2">Tiada Permohonan</h2>
         <p class="text-gray-600 mb-6 max-w-md mx-auto">Anda belum membuat sebarang permohonan. Mulakan dengan membuat permohonan baru untuk program POC PQC.</p>
-        <a href="{{ route('permohonan.create') }}" class="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold">
+        <a href="{{ route('permohonan.create') }}" class="inline-block px-6 py-3 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition font-semibold">
             Buat Permohonan Baru
         </a>
     </div>

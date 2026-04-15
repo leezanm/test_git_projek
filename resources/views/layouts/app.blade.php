@@ -153,15 +153,15 @@
                 'footerLink' => 'hover:text-violet-600',
             ],
             default => [
-                'sidebar' => 'from-blue-700 to-blue-900',
-                'border' => 'border-blue-600',
+                'sidebar' => 'from-blue-800 to-slate-950',
+                'border' => 'border-blue-700',
                 'softText' => 'text-blue-200',
-                'activeBg' => 'bg-blue-600',
-                'hoverBg' => 'hover:bg-blue-600',
+                'activeBg' => 'bg-blue-700',
+                'hoverBg' => 'hover:bg-blue-700',
                 'subText' => 'text-blue-100',
                 'mutedSubText' => 'text-blue-200/70',
-                'avatar' => 'from-blue-600 to-blue-700',
-                'footerLink' => 'hover:text-blue-600',
+                'avatar' => 'from-blue-700 to-blue-900',
+                'footerLink' => 'hover:text-blue-700',
             ],
         };
     @endphp
@@ -238,16 +238,6 @@
                             </svg>
                             <span>{{ __('ui.agreement_phase') }}</span>
                         </span>
-                    @endif
-
-                    <!-- Buat Permohonan - Only if no existing application -->
-                    @if(!$myApp)
-                        <a href="{{ route('permohonan.create') }}" class="flex items-center px-4 py-3 rounded-lg ml-4 {{ request()->routeIs('permohonan.create') ? $theme['activeBg'].' text-white' : $theme['subText'].' hover:text-white '.$theme['hoverBg'] }} transition text-sm">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                            </svg>
-                            <span>{{ __('ui.new_application') }}</span>
-                        </a>
                     @endif
                 @endif
 

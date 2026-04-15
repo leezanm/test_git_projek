@@ -40,11 +40,11 @@
             'primaryButton' => 'bg-violet-600 hover:bg-violet-700',
         ],
         default => [
-            'header' => 'from-blue-600 to-blue-700',
+            'header' => 'from-blue-700 to-indigo-900',
             'subText' => 'text-blue-100',
-            'tabActive' => 'bg-blue-600',
-            'link' => 'text-blue-700 hover:text-blue-900',
-            'primaryButton' => 'bg-blue-600 hover:bg-blue-700',
+            'tabActive' => 'bg-blue-700',
+            'link' => 'text-blue-800 hover:text-blue-950',
+            'primaryButton' => 'bg-blue-700 hover:bg-blue-800',
         ],
     };
 @endphp
@@ -99,9 +99,6 @@
             <div class="flex gap-2 min-w-min px-4 py-2" role="tablist">
                 <button type="button" role="tab" data-tab="maklumat-asas" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap {{ $detailTheme['tabActive'] }} text-white active" aria-selected="true">
                     Maklumat Asas
-                </button>
-                <button type="button" role="tab" data-tab="maklumat-ahli" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
-                    Senarai Ahli
                 </button>
                 <button type="button" role="tab" data-tab="latar-belakang" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
                     Latar Belakang
@@ -184,10 +181,8 @@
                         <p class="font-semibold text-gray-900">{{ $permohonan->ketua_hp }}</p>
                     </div>
                 </div>
-            </div>
 
-            <!-- Tab 2: Senarai Ahli -->
-            <div id="maklumat-ahli" class="tab-content hidden">
+                <hr class="my-6">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Maklumat Ahli Projek</h3>
                 @if ($permohonan->ahliProjek->count() > 0)
                     <div class="space-y-4">
@@ -217,7 +212,7 @@
                                     <div class="md:col-span-2">
                                         <p class="text-sm text-gray-600">CV</p>
                                         @if ($ahli->cv_path)
-                                            <a href="{{ route('permohonan.ahli-cv', [$permohonan, $ahli]) }}" class="font-semibold {{ $detailTheme['link'] }} hover:underline">
+                                            <a href="{{ route('permohonan.ahli-cv', [$permohonan, $ahli]) }}" class="inline-flex items-center rounded-xl px-4 py-2 text-sm font-semibold text-white transition {{ $detailTheme['primaryButton'] }}">
                                                 Muat Turun CV
                                             </a>
                                         @else
@@ -233,7 +228,7 @@
                 @endif
             </div>
 
-            <!-- Tab 3: Latar Belakang -->
+            <!-- Tab 2: Latar Belakang -->
             <div id="latar-belakang" class="tab-content hidden">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Pengalaman Teknologi Kuantum</h3>
                 @if ($permohonan->pengalaman_teknologi_kuantum)
@@ -245,7 +240,7 @@
                 @endif
             </div>
 
-            <!-- Tab 4: Cadangan Teknologi -->
+            <!-- Tab 3: Cadangan Teknologi -->
             <div id="cadangan-teknologi" class="tab-content hidden">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Cadangan Teknologi POC PQC</h3>
                 <div class="space-y-4">
@@ -260,7 +255,14 @@
                         </div>
                         <div>
                             <p class="text-sm text-gray-600">Skop Projek</p>
-                            <p class="font-semibold text-gray-900">{{ $permohonan->skop_projek }}</p>
+                            <div class="mt-2 space-y-2">
+                                @foreach ($permohonan->skop_projek as $skop)
+                                    <div class="flex items-start gap-2">
+                                        <span class="mt-1 inline-block h-2.5 w-2.5 rounded-full bg-blue-600"></span>
+                                        <p class="font-semibold text-gray-900">{{ $skop }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
                     <div>
@@ -278,7 +280,7 @@
                 </div>
             </div>
 
-            <!-- Tab 5: Sumber & Keperluan -->
+            <!-- Tab 4: Sumber & Keperluan -->
             <div id="sumber-keperluan" class="tab-content hidden">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Sumber dan Keperluan Projek</h3>
                 <div class="space-y-4">
@@ -307,7 +309,7 @@
                 </div>
             </div>
 
-            <!-- Tab 6: Dokumen Sokongan -->
+            <!-- Tab 5: Dokumen Sokongan -->
             <div id="dokumen-sokongan" class="tab-content hidden">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Dokumen Sokongan</h3>
                 <div class="space-y-3">
@@ -326,7 +328,7 @@
                         <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
                             <p class="text-sm font-medium text-gray-800">{{ $label }}</p>
                             @if ($permohonan->{$field})
-                                <a href="{{ route('permohonan.dokumen.download', [$permohonan, $field]) }}" class="text-sm font-semibold {{ $detailTheme['link'] }} hover:underline">
+                                <a href="{{ route('permohonan.dokumen.download', [$permohonan, $field]) }}" class="inline-flex items-center rounded-xl px-4 py-2 text-sm font-semibold text-white transition {{ $detailTheme['primaryButton'] }}">
                                     Muat Turun
                                 </a>
                             @else
@@ -337,7 +339,7 @@
                 </div>
             </div>
 
-            <!-- Tab 7: Portfolio Projek -->
+            <!-- Tab 6: Portfolio Projek -->
             <div id="projek-portfolio" class="tab-content hidden">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Portfolio Projek Terdahulu</h3>
                 @php
@@ -371,7 +373,7 @@
                 @endif
             </div>
 
-            <!-- Tab 8: Pengesahan -->
+            <!-- Tab 7: Pengesahan -->
             <div id="pengesahan" class="tab-content hidden">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Pengesahan</h3>
                 <div class="space-y-4 mb-6">

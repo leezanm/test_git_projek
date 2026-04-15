@@ -56,9 +56,26 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     // Email Verification Routes (accessible before verified)
-    Route::get('/email/verify', function () {
-        return view('auth.verify-email');
+    Route::get('/email/verify', function (\Illuminate\Http\Request $request) {
+        if ($request->boolean('verified_via_link') && $request->user()?->hasVerifiedEmail()) {
+            return view('auth.verify-email', ['verifiedViaLink' => true]);
+        }
+
+        if ($request->user()?->hasVerifiedEmail()) {
+            return redirect()->route('dashboard', ['verified' => 1]);
+        }
+
+        return view('auth.verify-email', ['verifiedViaLink' => false]);
     })->name('verification.notice');
+
+    Route::get('/email/verify/status', function (\Illuminate\Http\Request $request) {
+        $verified = (bool) $request->user()?->hasVerifiedEmail();
+
+        return response()->json([
+            'verified' => $verified,
+            'redirect_url' => $verified ? route('dashboard', ['verified' => 1]) : null,
+        ]);
+    })->name('verification.status');
 
     Route::get('/email/verify/{id}/{hash}', VerifyEmailController::class)
         ->middleware(['signed', 'throttle:6,1'])
@@ -88,6 +105,7 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         Route::patch('permohonan/{permohonan}/submit', [PermohonanController::class, 'submit'])->name('permohonan.submit');
         Route::get('permohonan/{permohonan}/ahli/{ahli}/cv', [PermohonanController::class, 'downloadAhliCv'])->name('permohonan.ahli-cv');
         Route::get('permohonan/{permohonan}/dokumen/{field}', [PermohonanController::class, 'downloadDokumen'])->name('permohonan.dokumen.download');
+        Route::get('permohonan/{permohonan}/dokumen/{field}/preview', [PermohonanController::class, 'previewDokumen'])->name('permohonan.dokumen.preview');
 
         // Workflow actions
         Route::patch('permohonan/{permohonan}/semak', [PermohonanController::class, 'semak'])->name('permohonan.semak');

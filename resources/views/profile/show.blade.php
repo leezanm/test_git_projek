@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="container mx-auto px-4 py-6 space-y-6">
-    <div class="bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg shadow-lg p-6 text-white">
+    <div class="bg-gradient-to-r from-blue-700 to-indigo-900 rounded-lg shadow-lg p-6 text-white">
         <h1 class="text-2xl font-bold">{{ __('ui.profile_title') }}, {{ $user->company_name ?: $user->name }}</h1>
     </div>
 
