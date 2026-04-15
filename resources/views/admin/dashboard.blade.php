@@ -8,6 +8,23 @@
 @endsection
 
 @section('content')
+@php
+    $serahanViewableStatuses = [
+        'Diluluskan',
+        'Menunggu Dokumen Perjanjian',
+        'Semakan Perjanjian',
+        'Ditolak (Pembetulan)',
+        'Selesai Perjanjian',
+        'Menunggu Dokumen Serahan 50%',
+        'Semakan Serahan 50%',
+        'Ditolak (Pembetulan Serahan 50%)',
+        'Menunggu Dokumen Serahan 100%',
+        'Semakan Serahan 100%',
+        'Ditolak (Pembetulan Serahan 100%)',
+        'Selesai Serahan Dokumen',
+    ];
+@endphp
+
 <div class="dashboard-shell space-y-8">
     <div class="dashboard-hero rounded-[28px] border border-slate-500/20 bg-gradient-to-r from-slate-700 to-slate-900 p-8 text-white shadow-lg">
         <div class="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
@@ -122,6 +139,7 @@
                             <th class="px-6 py-3 text-left font-semibold">Syarikat</th>
                             <th class="px-6 py-3 text-left font-semibold">Status</th>
                             <th class="px-6 py-3 text-left font-semibold">Tarikh</th>
+                            <th class="px-6 py-3 text-left font-semibold">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -130,6 +148,14 @@
                                 <td class="px-6 py-4 text-slate-900">{{ $item->nama_syarikat }}</td>
                                 <td class="px-6 py-4 text-slate-600">{{ $item->status }}</td>
                                 <td class="px-6 py-4 text-slate-600">{{ $item->created_at?->format('d/m/Y') }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <a href="{{ route('permohonan.show', $item->id) }}" class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200">Butiran</a>
+                                        @if(in_array($item->status, $serahanViewableStatuses, true))
+                                            <a href="{{ route('serahan.index', $item->id) }}" class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">Serahan</a>
+                                        @endif
+                                    </div>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

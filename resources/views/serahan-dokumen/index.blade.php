@@ -1,0 +1,731 @@
+@extends('layouts.app')
+
+@section('title', 'Fasa Serahan Dokumen - SP3-POC PQC')
+@section('page_title', 'Fasa Serahan Dokumen')
+
+@section('extra_css')
+<style>
+    .serahan-shell {
+        --serahan-start: #1d4ed8;
+        --serahan-end: #1e3a8a;
+        --serahan-accent: #2563eb;
+        --serahan-soft: #dbeafe;
+        --serahan-soft-border: #bfdbfe;
+        --serahan-accent-rgb: 37, 99, 235;
+        --serahan-accent-strong-rgb: 30, 58, 138;
+        background:
+            radial-gradient(circle at top left, rgba(var(--serahan-accent-rgb), 0.08), transparent 28%),
+            radial-gradient(circle at bottom right, rgba(var(--serahan-accent-strong-rgb), 0.08), transparent 24%);
+    }
+
+    .serahan-role-hero {
+        background: linear-gradient(135deg, var(--serahan-start), var(--serahan-end));
+        border-color: rgba(var(--serahan-accent-rgb), 0.28);
+    }
+
+    .serahan-role-chip {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .serahan-role-back {
+        color: var(--serahan-end);
+    }
+
+    .serahan-role-back:hover {
+        background-color: var(--serahan-soft);
+    }
+
+    .serahan-accent-card {
+        border-color: rgba(var(--serahan-accent-rgb), 0.14);
+    }
+
+    .serahan-accent-label,
+    .serahan-section-label {
+        color: var(--serahan-accent);
+    }
+
+    .serahan-accent-icon {
+        background-color: rgba(var(--serahan-accent-rgb), 0.1);
+        color: var(--serahan-accent);
+    }
+
+    .serahan-progress-pill,
+    .serahan-role-action {
+        background: linear-gradient(135deg, var(--serahan-start), var(--serahan-end));
+        color: #ffffff;
+    }
+
+    .serahan-role-action:hover {
+        filter: brightness(1.03);
+    }
+
+    .serahan-role-outline {
+        background-color: rgba(var(--serahan-accent-rgb), 0.08);
+        color: var(--serahan-accent);
+    }
+
+    .serahan-role-outline:hover {
+        background-color: rgba(var(--serahan-accent-rgb), 0.14);
+    }
+
+    .serahan-document-stripe {
+        background: linear-gradient(90deg, rgba(var(--serahan-accent-rgb), 0.9), var(--serahan-accent), var(--serahan-end));
+    }
+
+    .serahan-stat-card,
+    .serahan-document-card,
+    .serahan-progress-card,
+    .serahan-submit-card {
+        transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+
+    .serahan-stat-card:hover,
+    .serahan-document-card:hover,
+    .serahan-progress-card:hover,
+    .serahan-submit-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    .serahan-upload-panel {
+        transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .serahan-upload-panel-active {
+        border-color: var(--serahan-accent) !important;
+        background-color: rgba(var(--serahan-accent-rgb), 0.08) !important;
+    }
+
+    .serahan-upload-panel-success {
+        border-color: #34d399 !important;
+        background-color: #ecfdf5 !important;
+    }
+
+    .serahan-upload-panel-error {
+        border-color: #fca5a5 !important;
+        background-color: #fef2f2 !important;
+    }
+
+    .serahan-upload-panel:focus-within {
+        border-color: var(--serahan-accent);
+        background-color: rgba(var(--serahan-accent-rgb), 0.08);
+        box-shadow: 0 0 0 4px rgba(var(--serahan-accent-rgb), 0.08);
+    }
+
+    .serahan-upload-input::file-selector-button {
+        margin-right: 0.9rem;
+        border: 0;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, var(--serahan-start), var(--serahan-end));
+        color: #ffffff;
+        padding: 0.7rem 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s ease;
+    }
+
+    .serahan-upload-input::file-selector-button:hover {
+        opacity: 0.92;
+    }
+
+    body[data-theme='dark'] .serahan-shell {
+        background:
+            radial-gradient(circle at top left, rgba(var(--serahan-accent-rgb), 0.16), transparent 30%),
+            radial-gradient(circle at bottom right, rgba(var(--serahan-accent-strong-rgb), 0.15), transparent 26%);
+    }
+
+    body[data-theme='dark'] .serahan-stat-card,
+    body[data-theme='dark'] .serahan-document-card,
+    body[data-theme='dark'] .serahan-progress-card,
+    body[data-theme='dark'] .serahan-submit-card {
+        border-color: #334155 !important;
+        box-shadow: none;
+    }
+
+    body[data-theme='dark'] .serahan-upload-panel {
+        background-color: rgba(15, 23, 42, 0.65) !important;
+        border-color: #475569 !important;
+    }
+
+    body[data-theme='dark'] .serahan-upload-panel:focus-within {
+        border-color: var(--serahan-accent) !important;
+        background-color: rgba(15, 23, 42, 0.9) !important;
+        box-shadow: 0 0 0 4px rgba(var(--serahan-accent-rgb), 0.12);
+    }
+</style>
+@endsection
+
+@section('content')
+@php
+    $activeMilestone = $activeMilestone ?? $currentMilestone;
+    $isInteractiveMilestone = $isInteractiveMilestone ?? true;
+
+    $participantDocs = $documents->where('required_uploader', 'participant');
+
+    $participantUploaded = $participantDocs->filter(fn ($doc) => $doc->hasUpload())->count();
+    $participantTotal = $participantDocs->count();
+
+    $allParticipantUploaded = $participantTotal > 0 && $participantUploaded === $participantTotal;
+
+    $participantSubmittedAt = $currentMilestone === 100
+        ? $permohonan->serahan_100_submitted_at
+        : $permohonan->serahan_50_submitted_at;
+
+    $participantSubmitted = !is_null($participantSubmittedAt);
+
+    $uploadedCount = $documents->filter(fn ($doc) => $doc->hasUpload())->count();
+    $verifiedCount = $documents->where('verification_status', 'lulus')->count();
+    $rejectedCount = $documents->where('verification_status', 'tolak')->count();
+
+    $progressPercent = $participantTotal > 0 ? round(($participantUploaded / $participantTotal) * 100) : 0;
+
+    $rolePalette = match (auth()->user()?->role) {
+        'admin' => [
+            'start' => '#334155',
+            'end' => '#0f172a',
+            'accent' => '#475569',
+            'soft' => '#e2e8f0',
+            'soft_border' => '#cbd5e1',
+            'accent_rgb' => '71, 85, 105',
+            'accent_strong_rgb' => '15, 23, 42',
+        ],
+        'sekretariat' => [
+            'start' => '#0f766e',
+            'end' => '#155e75',
+            'accent' => '#0f766e',
+            'soft' => '#ccfbf1',
+            'soft_border' => '#99f6e4',
+            'accent_rgb' => '15, 118, 110',
+            'accent_strong_rgb' => '21, 94, 117',
+        ],
+        'ketua_pmo' => [
+            'start' => '#be185d',
+            'end' => '#86198f',
+            'accent' => '#db2777',
+            'soft' => '#fce7f3',
+            'soft_border' => '#f9a8d4',
+            'accent_rgb' => '219, 39, 119',
+            'accent_strong_rgb' => '134, 25, 143',
+        ],
+        'pengarah' => [
+            'start' => '#047857',
+            'end' => '#14532d',
+            'accent' => '#059669',
+            'soft' => '#d1fae5',
+            'soft_border' => '#a7f3d0',
+            'accent_rgb' => '5, 150, 105',
+            'accent_strong_rgb' => '20, 83, 45',
+        ],
+        'panel_penilai' => [
+            'start' => '#6d28d9',
+            'end' => '#581c87',
+            'accent' => '#7c3aed',
+            'soft' => '#ede9fe',
+            'soft_border' => '#ddd6fe',
+            'accent_rgb' => '124, 58, 237',
+            'accent_strong_rgb' => '88, 28, 135',
+        ],
+        default => [
+            'start' => '#1d4ed8',
+            'end' => '#1e3a8a',
+            'accent' => '#2563eb',
+            'soft' => '#dbeafe',
+            'soft_border' => '#bfdbfe',
+            'accent_rgb' => '37, 99, 235',
+            'accent_strong_rgb' => '30, 58, 138',
+        ],
+    };
+@endphp
+
+<div class="container mx-auto px-4 py-6 serahan-shell" style="--serahan-start: {{ $rolePalette['start'] }}; --serahan-end: {{ $rolePalette['end'] }}; --serahan-accent: {{ $rolePalette['accent'] }}; --serahan-soft: {{ $rolePalette['soft'] }}; --serahan-soft-border: {{ $rolePalette['soft_border'] }}; --serahan-accent-rgb: {{ $rolePalette['accent_rgb'] }}; --serahan-accent-strong-rgb: {{ $rolePalette['accent_strong_rgb'] }};">
+    <div class="space-y-6">
+        <div class="serahan-role-hero rounded-[28px] border p-8 text-white shadow-md">
+            <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold lg:text-4xl">Fasa Serahan Dokumen</h1>
+                    <p class="mt-2 text-xl text-white/85">{{ $permohonan->tajuk_cadangan }} • {{ $permohonan->nama_syarikat }}</p>
+                    <div class="serahan-role-chip mt-5 inline-flex items-center rounded-full border px-4 py-2 text-sm text-white/95">
+                        Milestone dipilih: <span class="ml-2 font-semibold">{{ $currentMilestone }}%</span>
+                        @if ($currentMilestone !== $activeMilestone)
+                            <span class="ml-2">• Aktif workflow: <span class="font-semibold">{{ $activeMilestone }}%</span></span>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="lg:shrink-0">
+                    <a href="{{ route('permohonan.show', $permohonan->id) }}" class="serahan-role-back inline-flex items-center justify-center rounded-2xl bg-white px-6 py-3 text-sm font-semibold transition">
+                        Kembali ke Permohonan
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div id="serahan-alert" class="hidden rounded-2xl border p-4 text-sm shadow-sm"></div>
+
+        @if (session('success'))
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 shadow-sm">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 shadow-sm">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if (!$isStaff && !$isInteractiveMilestone)
+            <div class="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-blue-900 shadow-sm">
+                Anda sedang melihat dokumen milestone {{ $currentMilestone }}% dalam mod rujukan. Muat naik dan penghantaran hanya dibenarkan pada milestone aktif workflow ({{ $activeMilestone }}%).
+            </div>
+        @endif
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
+            <div class="serahan-stat-card serahan-accent-card rounded-[24px] border bg-white p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="serahan-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Jumlah Dokumen</p>
+                        <p class="mt-3 text-3xl font-bold text-slate-900">{{ $documents->count() }}</p>
+                        <p class="mt-2 text-sm text-slate-500">Jumlah dokumen wajib bagi milestone semasa.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="serahan-stat-card serahan-accent-card rounded-[24px] border bg-white p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="serahan-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Dokumen Dimuat Naik</p>
+                        <p id="uploaded-count" class="mt-3 text-3xl font-bold text-slate-900">{{ $uploadedCount }}/{{ $documents->count() }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="serahan-stat-card serahan-accent-card rounded-[24px] border bg-white p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="serahan-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Lulus Semakan</p>
+                        <p id="verified-count" class="mt-3 text-3xl font-bold text-slate-900">{{ $verifiedCount }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="serahan-stat-card serahan-accent-card rounded-[24px] border bg-white p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="serahan-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Ditolak</p>
+                        <p id="rejected-count" class="mt-3 text-3xl font-bold text-slate-900">{{ $rejectedCount }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (!$isStaff && $isInteractiveMilestone)
+            <div class="grid items-start gap-4 xl:grid-cols-[1.55fr,0.95fr]">
+                <div class="serahan-progress-card serahan-accent-card self-start rounded-[26px] border bg-white p-5 shadow-sm">
+                    <div class="flex flex-col gap-5">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <p class="serahan-section-label text-xs font-semibold uppercase tracking-[0.2em]">Progress Milestone {{ $currentMilestone }}%</p>
+                                <p id="participant-progress-summary" class="mt-2 text-2xl font-bold text-slate-900">{{ $participantUploaded }}/{{ $participantTotal }} dokumen lengkap</p>
+                            </div>
+                            <div class="serahan-progress-pill inline-flex items-center rounded-2xl px-4 py-2 text-lg font-semibold text-white">
+                                {{ $progressPercent }}%
+                            </div>
+                        </div>
+
+                        <div class="w-full rounded-full bg-slate-100 p-1">
+                            <div id="participant-progress-bar" class="serahan-document-stripe h-3 rounded-full transition-all duration-300" style="width: {{ $progressPercent }}%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="participant-submission-panel" class="serahan-submit-card serahan-accent-card rounded-[26px] border bg-gradient-to-br from-white to-slate-50 p-5 shadow-sm">
+                    <div id="participant-submitted-notice" class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-sm text-emerald-800 {{ $participantSubmitted ? '' : 'hidden' }}">
+                        @if ($participantSubmitted)
+                            Dokumen milestone {{ $currentMilestone }}% telah dihantar pada {{ $participantSubmittedAt?->format('d/m/Y H:i') }}.
+                        @endif
+                    </div>
+
+                    <form id="participant-submit-form" action="{{ route('serahan.submit', $permohonan->id) }}" method="POST" class="space-y-3 {{ $participantSubmitted ? 'hidden' : '' }}">
+                        @csrf
+                        <button type="submit" id="participant-submit-button" class="w-full rounded-2xl px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition {{ $allParticipantUploaded ? 'serahan-role-action' : 'bg-amber-600 hover:bg-amber-700' }}">
+                            Hantar Dokumen Milestone {{ $currentMilestone }}%
+                        </button>
+                        <p id="participant-submit-help" class="text-sm leading-6 {{ $allParticipantUploaded ? 'text-slate-500' : 'text-amber-700' }}">
+                            {{ $allParticipantUploaded ? 'Semua dokumen lengkap. Klik butang ini untuk penghantaran rasmi.' : 'Sebahagian dokumen masih belum dimuat naik. Lengkapkan semua dokumen dahulu.' }}
+                        </p>
+                    </form>
+                </div>
+            </div>
+        @endif
+
+        <div class="space-y-6">
+            <div>
+                <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="serahan-section-label text-xs font-semibold uppercase tracking-[0.2em]">Senarai Dokumen</p>
+                        <h2 class="mt-1 text-2xl font-bold text-slate-900">Dokumen Milestone {{ $currentMilestone }}%</h2>
+                        <p class="mt-1 text-sm text-slate-500">Aliran muat turun template, muat naik, semakan, dan keputusan adalah sama seperti modul perjanjian.</p>
+                    </div>
+                    <div class="serahan-role-outline inline-flex items-center rounded-full px-4 py-2 text-sm font-medium">
+                        {{ $participantTotal }} dokumen diperlukan
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                    @foreach ($participantDocs as $doc)
+                        <div class="serahan-document-card serahan-accent-card relative overflow-hidden rounded-[26px] border bg-white p-6 shadow-sm" data-document-card data-document-id="{{ $doc->id }}">
+                            <div class="serahan-document-stripe absolute inset-x-0 top-0 h-1"></div>
+
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="space-y-3">
+                                    <div class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600">
+                                        Dokumen {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-bold text-slate-900">{{ $doc->document_name }}</h3>
+                                    </div>
+                                </div>
+                                <div data-role="status-badge" class="shrink-0">
+                                    @if (!$doc->uploaded_file_path)
+                                        <span class="inline-flex rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">Belum Muat Naik</span>
+                                    @elseif ($doc->verification_status === 'lulus')
+                                        <span class="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Lulus</span>
+                                    @elseif ($doc->verification_status === 'tolak')
+                                        <span class="inline-flex rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700">Ditolak</span>
+                                    @else
+                                        <span class="inline-flex rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-700">Dalam Semakan</span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <p data-role="uploaded-at" class="mt-4 text-sm text-slate-500 {{ $doc->uploaded_at ? '' : 'hidden' }}">
+                                @if ($doc->uploaded_at)
+                                    Dimuat naik: {{ $doc->uploaded_at->format('d/m/Y H:i') }}
+                                @endif
+                            </p>
+
+                            <div data-role="verification-note" class="mt-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700 {{ $doc->verification_note ? '' : 'hidden' }}">
+                                @if ($doc->verification_note)
+                                    Catatan semakan: {{ $doc->verification_note }}
+                                @endif
+                            </div>
+
+                            <div class="mt-5 flex flex-wrap gap-3">
+                                @if ($doc->template_filename)
+                                    <a href="{{ route('serahan.template.download', [$permohonan->id, $doc->id]) }}" class="serahan-role-action inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition">
+                                        Muat Turun Template
+                                    </a>
+                                @endif
+
+                                <div data-role="uploaded-actions" class="contents">
+                                    @if ($doc->uploaded_file_path)
+                                        <a target="_blank" href="{{ route('serahan.document.preview', [$permohonan->id, $doc->id]) }}" class="serahan-role-outline inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">
+                                            Preview
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+
+                            @if (!$isStaff && $isInteractiveMilestone)
+                                <form action="{{ route('serahan.upload', [$permohonan->id, $doc->id]) }}" method="POST" enctype="multipart/form-data" class="js-auto-upload-form mt-6 border-t border-slate-200 pt-5" data-document-id="{{ $doc->id }}">
+                                    @csrf
+                                    <div data-role="upload-panel" class="serahan-upload-panel rounded-[24px] border border-dashed border-slate-300 bg-slate-50 p-4">
+                                        <div class="flex items-start gap-4">
+                                            <div class="rounded-2xl bg-white p-3 text-slate-700 shadow-sm">
+                                                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 16V4m0 0l-4 4m4-4l4 4M5 16v2a2 2 0 002 2h10a2 2 0 002-2v-2"></path>
+                                                </svg>
+                                            </div>
+                                            <div class="min-w-0 flex-1">
+                                                <label for="serahan-file-{{ $doc->id }}" class="block text-sm font-semibold text-slate-900">{{ $doc->uploaded_file_path ? 'Muat naik semula dokumen' : 'Pilih fail untuk dimuat naik' }}</label>
+                                                <p data-role="file-name" class="mt-3 truncate text-sm font-medium text-slate-700">Belum pilih fail</p>
+                                            </div>
+                                        </div>
+                                        <input id="serahan-file-{{ $doc->id }}" type="file" name="file" accept="application/pdf" required class="serahan-upload-input mt-4 block w-full cursor-pointer rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600" data-role="file-input">
+                                    </div>
+                                    <p data-role="upload-feedback" class="mt-3 hidden text-sm font-medium"></p>
+                                </form>
+                            @endif
+
+                            @if (($canVerifySerahan ?? false) && $doc->uploaded_file_path)
+                                <form action="{{ route('serahan.verify', [$permohonan->id, $doc->id]) }}" method="POST" class="mt-4 space-y-2 border-t pt-4">
+                                    @csrf
+                                    @method('PATCH')
+                                    <textarea name="verification_note" rows="2" placeholder="Catatan (wajib jika tolak)" class="w-full text-xs border border-gray-300 rounded p-2"></textarea>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="submit" name="action" value="lulus" class="px-2 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 text-xs">Lulus</button>
+                                        <button type="submit" name="action" value="tolak" class="px-2 py-2 bg-red-600 text-white rounded hover:bg-red-700 text-xs">Tolak</button>
+                                    </div>
+                                </form>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('extra_js')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const alertBox = document.getElementById('serahan-alert');
+        const uploadedCount = document.getElementById('uploaded-count');
+        const verifiedCount = document.getElementById('verified-count');
+        const rejectedCount = document.getElementById('rejected-count');
+        const progressSummary = document.getElementById('participant-progress-summary');
+        const progressBar = document.getElementById('participant-progress-bar');
+        const submitForm = document.getElementById('participant-submit-form');
+        const submitButton = document.getElementById('participant-submit-button');
+        const submitHelp = document.getElementById('participant-submit-help');
+        const submittedNotice = document.getElementById('participant-submitted-notice');
+
+        const statusStyles = {
+            belum_muat_naik: 'bg-gray-100 text-gray-700',
+            lulus: 'bg-emerald-100 text-emerald-700',
+            tolak: 'bg-red-100 text-red-700',
+            menunggu: 'bg-amber-100 text-amber-700',
+        };
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showAlert(type, message) {
+            if (!alertBox) {
+                return;
+            }
+
+            const styles = type === 'error'
+                ? 'bg-red-50 border-red-200 text-red-800'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-800';
+
+            alertBox.className = 'rounded-2xl border p-4 text-sm shadow-sm ' + styles;
+            alertBox.textContent = message;
+            alertBox.classList.remove('hidden');
+        }
+
+        function renderStatusBadge(statusKey, statusLabel) {
+            const style = statusStyles[statusKey] || statusStyles.belum_muat_naik;
+            return '<span class="inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ' + style + '">' + escapeHtml(statusLabel) + '</span>';
+        }
+
+        function renderUploadedActions(documentData) {
+            if (!documentData.preview_url) {
+                return '';
+            }
+
+            return '<a target="_blank" href="' + escapeHtml(documentData.preview_url) + '" class="serahan-role-outline inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">Preview</a>';
+        }
+
+        function updateStats(stats) {
+            if (uploadedCount) {
+                uploadedCount.textContent = stats.uploaded_count + '/' + stats.total_count;
+            }
+            if (verifiedCount) {
+                verifiedCount.textContent = stats.verified_count;
+            }
+            if (rejectedCount) {
+                rejectedCount.textContent = stats.rejected_count;
+            }
+            if (progressSummary) {
+                progressSummary.textContent = stats.participant_uploaded + '/' + stats.participant_total + ' dokumen lengkap';
+            }
+            if (progressBar) {
+                progressBar.style.width = stats.progress_percent + '%';
+            }
+
+            if (submitButton) {
+                submitButton.classList.remove('serahan-role-action', 'bg-amber-600', 'hover:bg-amber-700');
+                if (stats.all_participant_uploaded) {
+                    submitButton.classList.add('serahan-role-action');
+                } else {
+                    submitButton.classList.add('bg-amber-600', 'hover:bg-amber-700');
+                }
+            }
+
+            if (submitHelp) {
+                submitHelp.classList.remove('text-gray-500', 'text-amber-700');
+                if (stats.all_participant_uploaded) {
+                    submitHelp.classList.add('text-gray-500');
+                    submitHelp.textContent = 'Semua dokumen lengkap. Klik butang ini untuk penghantaran rasmi.';
+                } else {
+                    submitHelp.classList.add('text-amber-700');
+                    submitHelp.textContent = 'Sebahagian dokumen masih belum dimuat naik. Lengkapkan semua dokumen dahulu.';
+                }
+            }
+
+            if (submitForm && submittedNotice) {
+                if (stats.participant_submitted && stats.participant_submitted_at) {
+                    submittedNotice.textContent = 'Dokumen milestone telah dihantar pada ' + stats.participant_submitted_at + '.';
+                    submittedNotice.classList.remove('hidden');
+                    submitForm.classList.add('hidden');
+                } else {
+                    submittedNotice.textContent = '';
+                    submittedNotice.classList.add('hidden');
+                    submitForm.classList.remove('hidden');
+                }
+            }
+        }
+
+        function updateDocumentCard(card, documentData) {
+            const badge = card.querySelector('[data-role="status-badge"]');
+            const uploadedAt = card.querySelector('[data-role="uploaded-at"]');
+            const verificationNote = card.querySelector('[data-role="verification-note"]');
+            const uploadedActions = card.querySelector('[data-role="uploaded-actions"]');
+            const feedback = card.querySelector('[data-role="upload-feedback"]');
+            const uploadPanel = card.querySelector('[data-role="upload-panel"]');
+            const fileName = card.querySelector('[data-role="file-name"]');
+
+            if (badge) {
+                badge.innerHTML = renderStatusBadge(documentData.status_key, documentData.status_label);
+            }
+
+            if (uploadedAt) {
+                if (documentData.uploaded_at) {
+                    uploadedAt.textContent = 'Dimuat naik: ' + documentData.uploaded_at;
+                    uploadedAt.classList.remove('hidden');
+                } else {
+                    uploadedAt.textContent = '';
+                    uploadedAt.classList.add('hidden');
+                }
+            }
+
+            if (verificationNote) {
+                if (documentData.verification_note) {
+                    verificationNote.textContent = 'Catatan semakan: ' + documentData.verification_note;
+                    verificationNote.classList.remove('hidden');
+                } else {
+                    verificationNote.textContent = '';
+                    verificationNote.classList.add('hidden');
+                }
+            }
+
+            if (uploadedActions) {
+                uploadedActions.innerHTML = renderUploadedActions(documentData);
+            }
+
+            if (uploadPanel) {
+                uploadPanel.classList.remove('serahan-upload-panel-active', 'serahan-upload-panel-success', 'serahan-upload-panel-error');
+                uploadPanel.classList.add('border-slate-300', 'bg-slate-50');
+            }
+
+            if (fileName) {
+                fileName.textContent = 'Belum pilih fail';
+                fileName.className = 'mt-3 truncate text-sm font-medium text-slate-700';
+            }
+
+            if (feedback) {
+                feedback.textContent = 'Muat naik selesai.';
+                feedback.className = 'mt-3 text-sm font-medium text-emerald-700';
+            }
+        }
+
+        async function uploadDocument(form, fileInput) {
+            const card = form.closest('[data-document-card]');
+            const feedback = form.querySelector('[data-role="upload-feedback"]');
+            const uploadPanel = form.querySelector('[data-role="upload-panel"]');
+            const fileName = form.querySelector('[data-role="file-name"]');
+            const formData = new FormData(form);
+
+            if (!card || !fileInput.files || fileInput.files.length === 0) {
+                return;
+            }
+
+            fileInput.disabled = true;
+
+            if (uploadPanel) {
+                uploadPanel.classList.remove('border-slate-300', 'bg-slate-50', 'serahan-upload-panel-success', 'serahan-upload-panel-error');
+                uploadPanel.classList.add('serahan-upload-panel-active');
+            }
+
+            if (fileName) {
+                fileName.textContent = fileInput.files[0].name;
+                fileName.className = 'mt-3 truncate text-sm font-medium text-sky-700';
+            }
+
+            if (feedback) {
+                feedback.textContent = 'Sedang memuat naik...';
+                feedback.className = 'mt-3 text-sm font-medium text-sky-700';
+            }
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+
+                const payload = await response.json().catch(function () {
+                    return {};
+                });
+
+                if (!response.ok) {
+                    const validationError = payload.errors
+                        ? Object.values(payload.errors).flat().join(' ')
+                        : null;
+                    throw new Error(validationError || payload.message || 'Muat naik dokumen gagal.');
+                }
+
+                updateDocumentCard(card, payload.document);
+                updateStats(payload.stats);
+                showAlert('success', payload.message || 'Dokumen berjaya dimuat naik.');
+            } catch (error) {
+                if (uploadPanel) {
+                    uploadPanel.classList.remove('serahan-upload-panel-active', 'serahan-upload-panel-success');
+                    uploadPanel.classList.add('serahan-upload-panel-error');
+                }
+
+                if (fileName) {
+                    fileName.className = 'mt-3 truncate text-sm font-medium text-red-700';
+                }
+
+                if (feedback) {
+                    feedback.textContent = error.message;
+                    feedback.className = 'mt-3 text-sm font-medium text-red-700';
+                }
+
+                showAlert('error', error.message || 'Muat naik dokumen gagal.');
+            } finally {
+                fileInput.value = '';
+                fileInput.disabled = false;
+            }
+        }
+
+        document.querySelectorAll('.js-auto-upload-form').forEach(function (form) {
+            const fileInput = form.querySelector('[data-role="file-input"]');
+            const fileName = form.querySelector('[data-role="file-name"]');
+            const uploadPanel = form.querySelector('[data-role="upload-panel"]');
+
+            if (!fileInput) {
+                return;
+            }
+
+            fileInput.addEventListener('change', function () {
+                if (fileName && fileInput.files && fileInput.files[0]) {
+                    fileName.textContent = fileInput.files[0].name;
+                    fileName.className = 'mt-3 truncate text-sm font-medium text-slate-900';
+                }
+
+                if (uploadPanel) {
+                    uploadPanel.classList.remove('serahan-upload-panel-error', 'serahan-upload-panel-success');
+                    uploadPanel.classList.add('serahan-upload-panel-active');
+                }
+
+                uploadDocument(form, fileInput);
+            });
+        });
+    });
+</script>
+@endsection

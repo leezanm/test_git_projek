@@ -626,6 +626,30 @@ class PermohonanController extends Controller
     }
 
     /**
+     * Sekretariat aktifkan fasa serahan dokumen (Selesai Perjanjian → Menunggu Dokumen Serahan 50%)
+     */
+    public function aktifSerahan(Permohonan $permohonan): RedirectResponse
+    {
+        abort_unless(Auth::user()?->role === 'sekretariat', 403);
+        abort_unless($permohonan->status === 'Selesai Perjanjian', 422, 'Tindakan tidak sah untuk status semasa.');
+
+        $old = $permohonan->status;
+        $permohonan->update(['status' => 'Menunggu Dokumen Serahan 50%']);
+
+        StatusHistory::create([
+            'permohonan_id' => $permohonan->id,
+            'old_status' => $old,
+            'new_status' => 'Menunggu Dokumen Serahan 50%',
+            'changed_by' => Auth::id(),
+            'notes' => 'Fasa Serahan Dokumen diaktifkan oleh Sekretariat.',
+            'created_at' => now(),
+        ]);
+
+        return redirect()->route('serahan.index', $permohonan->id)
+            ->with('success', 'Fasa Serahan Dokumen telah diaktifkan.');
+    }
+
+    /**
      * Sekretariat kembalikan status ke fasa sebelumnya.
      */
     public function revert(Permohonan $permohonan): RedirectResponse
@@ -647,6 +671,11 @@ class PermohonanController extends Controller
                 'target' => 'Diluluskan',
                 'notes' => 'Fasa Perjanjian dibatalkan dan status dikembalikan ke Diluluskan oleh Sekretariat.',
                 'message' => 'Fasa Perjanjian berjaya dibatalkan.',
+            ],
+            'Menunggu Dokumen Serahan 50%' => [
+                'target' => 'Selesai Perjanjian',
+                'notes' => 'Fasa Serahan Dokumen dibatalkan dan status dikembalikan ke Selesai Perjanjian oleh Sekretariat.',
+                'message' => 'Fasa Serahan Dokumen berjaya dibatalkan.',
             ],
         ];
 

@@ -115,7 +115,6 @@ Modul permohonan
         - Jawatan
 
 Modul perjanjian
-Modul perjanjian (fokus semasa)
 - Sumber template dokumen: folder modulPerjanjianTemplates
 
 - Dokumen wajib (8 dokumen):
@@ -169,3 +168,20 @@ Modul perjanjian (fokus semasa)
 - Paparan status permohonan
 
 Modul Serahan Dokumen
+- Sumber template dokumen: folder modulSerahanDokumenTemplates
+
+- Senarai template semasa dalam folder modulSerahanDokumenTemplates:
+    - kemajuan 50% milestone
+        - 1.TEMPLAT DOKUMEN SPESIFIKASI KEPERLUAN SISTEM (SRS)
+        - 2.TEMPLAT DOKUMEN SPESIFIKASI REKABENTUK SISTEM (SDS)
+        - 3.TEMPLAT DOKUMEN PELAN PENGUJIAN SISTEM
+        - 4.TEMPLAT LAPORAN STATUS PENGUJIAN ALGORITMA PQC
+        - 5.TEMPLAT LAPORAN STATUS KEMAJUAN PERJANJIAN PERKONGSIAN IP
+    - kemajuan 100% milestone
+        - 6.TEMPLAT DOKUMEN LAPORAN UJIAN SISTEM
+        - 7.TEMPLAT LAPORAN PENGUJIAN ALGORITMA PQC
+        - 8.TEMPLAT LAPORAN PERJANJIAN PERKONGSIAN IP
+        - 9.TEMPLAT DOKUMENTASI KOD SUMBER
+        - 10.TEMPLAT LAPORAN AKHIR
+
+-

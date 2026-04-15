@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PerjanjianController;
+use App\Http\Controllers\SerahanDokumenController;
 use App\Http\Controllers\PermohonanController;
 use App\Http\Controllers\GuestPreferenceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -95,6 +96,7 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         Route::patch('permohonan/{permohonan}/hantar-balik', [PermohonanController::class, 'hantarBalik'])->name('permohonan.hantar-balik');
         Route::patch('permohonan/{permohonan}/pengesahan', [PermohonanController::class, 'pengesahan'])->name('permohonan.pengesahan');
         Route::patch('permohonan/{permohonan}/aktif-perjanjian', [PermohonanController::class, 'aktifPerjanjian'])->name('permohonan.aktif-perjanjian');
+        Route::patch('permohonan/{permohonan}/aktif-serahan', [PermohonanController::class, 'aktifSerahan'])->name('permohonan.aktif-serahan');
         Route::patch('permohonan/{permohonan}/revert', [PermohonanController::class, 'revert'])->name('permohonan.revert');
 
         // Fasa Perjanjian
@@ -105,5 +107,14 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         Route::patch('permohonan/{permohonan}/perjanjian/verify/{document}', [PerjanjianController::class, 'verifyDocument'])->name('perjanjian.verify');
         Route::get('permohonan/{permohonan}/perjanjian/dokumen/{document}', [PerjanjianController::class, 'downloadUploaded'])->name('perjanjian.document.download');
         Route::get('permohonan/{permohonan}/perjanjian/dokumen/{document}/preview', [PerjanjianController::class, 'previewUploaded'])->name('perjanjian.document.preview');
+
+        // Fasa Serahan Dokumen
+        Route::get('permohonan/{permohonan}/serahan-dokumen', [SerahanDokumenController::class, 'index'])->name('serahan.index');
+        Route::get('permohonan/{permohonan}/serahan-dokumen/template/{document}', [SerahanDokumenController::class, 'downloadTemplate'])->name('serahan.template.download');
+        Route::post('permohonan/{permohonan}/serahan-dokumen/upload/{document}', [SerahanDokumenController::class, 'uploadDocument'])->name('serahan.upload');
+        Route::post('permohonan/{permohonan}/serahan-dokumen/submit', [SerahanDokumenController::class, 'submitParticipantDocuments'])->name('serahan.submit');
+        Route::patch('permohonan/{permohonan}/serahan-dokumen/verify/{document}', [SerahanDokumenController::class, 'verifyDocument'])->name('serahan.verify');
+        Route::get('permohonan/{permohonan}/serahan-dokumen/dokumen/{document}', [SerahanDokumenController::class, 'downloadUploaded'])->name('serahan.document.download');
+        Route::get('permohonan/{permohonan}/serahan-dokumen/dokumen/{document}/preview', [SerahanDokumenController::class, 'previewUploaded'])->name('serahan.document.preview');
     });
 });

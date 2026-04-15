@@ -14,6 +14,29 @@
         'Semakan Perjanjian' => 'bg-pink-100 text-pink-800',
         'Menunggu Surat Tawaran MKN' => 'bg-fuchsia-100 text-fuchsia-800',
         'Menunggu Pengesahan' => 'bg-rose-100 text-rose-800',
+        'Selesai Perjanjian' => 'bg-emerald-100 text-emerald-800',
+        'Menunggu Dokumen Serahan 50%' => 'bg-indigo-100 text-indigo-800',
+        'Semakan Serahan 50%' => 'bg-orange-100 text-orange-800',
+        'Ditolak (Pembetulan Serahan 50%)' => 'bg-rose-100 text-rose-800',
+        'Menunggu Dokumen Serahan 100%' => 'bg-indigo-100 text-indigo-800',
+        'Semakan Serahan 100%' => 'bg-orange-100 text-orange-800',
+        'Ditolak (Pembetulan Serahan 100%)' => 'bg-rose-100 text-rose-800',
+        'Selesai Serahan Dokumen' => 'bg-emerald-100 text-emerald-800',
+    ];
+
+    $serahanViewableStatuses = [
+        'Diluluskan',
+        'Menunggu Dokumen Perjanjian',
+        'Semakan Perjanjian',
+        'Ditolak (Pembetulan)',
+        'Selesai Perjanjian',
+        'Menunggu Dokumen Serahan 50%',
+        'Semakan Serahan 50%',
+        'Ditolak (Pembetulan Serahan 50%)',
+        'Menunggu Dokumen Serahan 100%',
+        'Semakan Serahan 100%',
+        'Ditolak (Pembetulan Serahan 100%)',
+        'Selesai Serahan Dokumen',
     ];
 @endphp
 
@@ -67,6 +90,9 @@
                     <div class="flex flex-wrap items-center gap-3">
                         <span class="inline-flex rounded-full px-3 py-1.5 text-xs font-semibold {{ $statusClasses[$item->status] ?? 'bg-slate-100 text-slate-700' }}">{{ $item->status }}</span>
                         <a href="{{ route('permohonan.show', $item->id) }}" class="inline-flex items-center rounded-full bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100">Lihat Butiran</a>
+                        @if(in_array($item->status, $serahanViewableStatuses, true))
+                            <a href="{{ route('serahan.index', $item->id) }}" class="inline-flex items-center rounded-full bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">Lihat Serahan</a>
+                        @endif
                     </div>
                 </div>
             @empty

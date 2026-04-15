@@ -19,9 +19,9 @@ class AdminDashboardController extends Controller
         $permohonanCounts = [
             'total' => Permohonan::query()->count(),
             'draf' => Permohonan::query()->where('status', 'Draf')->count(),
-            'dalam_semakan' => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Semakan', 'Semakan Perjanjian'])->count(),
-            'lulus' => Permohonan::query()->whereIn('status', ['Diluluskan', 'Selesai Perjanjian'])->count(),
-            'gagal' => Permohonan::query()->whereIn('status', ['Ditolak', 'Ditolak (Pembetulan)'])->count(),
+            'dalam_semakan' => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Semakan', 'Semakan Perjanjian', 'Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
+            'lulus' => Permohonan::query()->whereIn('status', ['Diluluskan', 'Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
+            'gagal' => Permohonan::query()->whereIn('status', ['Ditolak', 'Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
         ];
 
         $latestUsers = User::query()

@@ -65,6 +65,8 @@ class Permohonan extends Model
         'tarikh_pengesahan',
         'tandatangan_digital',
         'perjanjian_submitted_at',
+        'serahan_50_submitted_at',
+        'serahan_100_submitted_at',
     ];
 
     protected $casts = [
@@ -76,6 +78,8 @@ class Permohonan extends Model
         'jumlah_geran' => 'decimal:2',
         'tarikh_pengesahan' => 'date',
         'perjanjian_submitted_at' => 'datetime',
+        'serahan_50_submitted_at' => 'datetime',
+        'serahan_100_submitted_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
@@ -106,5 +110,10 @@ class Permohonan extends Model
     public function perjanjianDocuments(): HasMany
     {
         return $this->hasMany(PerjanjianDocument::class);
+    }
+
+    public function serahanDocuments(): HasMany
+    {
+        return $this->hasMany(SerahanDocument::class);
     }
 }

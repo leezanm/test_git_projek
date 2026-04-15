@@ -519,6 +519,24 @@
                         </form>
                     @endif
 
+                    @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Selesai Perjanjian')
+                        <form action="{{ route('permohonan.aktif-serahan', $permohonan->id) }}" method="POST" class="inline">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm">
+                                Aktifkan Fasa Serahan Dokumen
+                            </button>
+                        </form>
+                    @endif
+
+                    @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Menunggu Dokumen Serahan 50%')
+                        <form action="{{ route('permohonan.revert', $permohonan->id) }}" method="POST" class="inline" onsubmit="return confirm('Batalkan fasa serahan dokumen dan kembalikan status ke Selesai Perjanjian?')">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="px-5 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-medium text-sm">
+                                Batal Fasa Serahan Dokumen
+                            </button>
+                        </form>
+                    @endif
+
                     {{-- KETUA PMO: Menunggu Pengesahan — Lulus atau Tolak --}}
                     @if(auth()->user()->role === 'ketua_pmo' && $permohonan->status === 'Menunggu Pengesahan')
                         <button onclick="document.getElementById('modal-pengesahan').classList.remove('hidden')" class="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 font-medium text-sm">
@@ -535,6 +553,15 @@
                     )
                         <a href="{{ route('perjanjian.index', $permohonan->id) }}" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm inline-block">
                             Fasa Perjanjian
+                        </a>
+                    @endif
+
+                    @if(
+                        in_array(auth()->user()->role, ['sekretariat','ketua_pmo','pengarah','panel_penilai'])
+                        || in_array($permohonan->status, ['Diluluskan', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'])
+                    )
+                        <a href="{{ route('serahan.index', $permohonan->id) }}" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm inline-block">
+                            Fasa Serahan Dokumen
                         </a>
                     @endif
 

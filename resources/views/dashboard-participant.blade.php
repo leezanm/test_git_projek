@@ -94,8 +94,8 @@
                         <!-- Sedang Diproses Stage -->
                         <div class="flex items-start">
                             <div class="flex flex-col items-center">
-                                <div class="flex items-center justify-center w-10 h-10 {{ in_array($application->status, ['Sedang Diproses', 'Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']) ? 'bg-green-500' : 'bg-gray-300' }} rounded-full text-white font-bold">
-                                    {{ in_array($application->status, ['Sedang Diproses', 'Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']) ? '✓' : '○' }}
+                                <div class="flex items-center justify-center w-10 h-10 {{ in_array($application->status, ['Sedang Diproses', 'Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']) ? 'bg-green-500' : 'bg-gray-300' }} rounded-full text-white font-bold">
+                                    {{ in_array($application->status, ['Sedang Diproses', 'Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']) ? '✓' : '○' }}
                                 </div>
                                 <div class="w-1 h-16 bg-gray-300 my-2"></div>
                             </div>
@@ -112,7 +112,7 @@
                             <div class="flex flex-col items-center">
                                 @if($application->status === 'Menunggu Pengesahan')
                                     <div class="flex items-center justify-center w-10 h-10 bg-orange-500 rounded-full text-white font-bold animate-pulse">⏳</div>
-                                @elseif($application->status === 'Diluluskan' || in_array($application->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']))
+                                @elseif($application->status === 'Diluluskan' || in_array($application->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']))
                                     <div class="flex items-center justify-center w-10 h-10 bg-green-500 rounded-full text-white font-bold">✓</div>
                                 @elseif($application->status === 'Ditolak')
                                     <div class="flex items-center justify-center w-10 h-10 bg-red-500 rounded-full text-white font-bold">✕</div>
@@ -125,7 +125,7 @@
                                 <p class="text-sm text-gray-600">Permohonan diluluskan atau ditolak</p>
                                 @if($application->status === 'Menunggu Pengesahan')
                                     <p class="text-xs text-orange-600 mt-1 font-medium">Menunggu keputusan...</p>
-                                @elseif($application->status === 'Diluluskan' || in_array($application->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']))
+                                @elseif($application->status === 'Diluluskan' || in_array($application->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']))
                                     <p class="text-xs text-green-600 mt-1 font-medium">Permohonan anda telah diluluskan.</p>
                                 @elseif($application->status === 'Ditolak')
                                     <p class="text-xs text-red-600 mt-1 font-medium">Permohonan anda tidak diluluskan.</p>
@@ -151,6 +151,13 @@
                             @elseif($application->status === 'Semakan Perjanjian') bg-amber-200 text-amber-800
                             @elseif($application->status === 'Ditolak (Pembetulan)') bg-red-200 text-red-800
                             @elseif($application->status === 'Selesai Perjanjian') bg-green-200 text-green-800
+                            @elseif($application->status === 'Menunggu Dokumen Serahan 50%') bg-indigo-200 text-indigo-800
+                            @elseif($application->status === 'Semakan Serahan 50%') bg-amber-200 text-amber-800
+                            @elseif($application->status === 'Ditolak (Pembetulan Serahan 50%)') bg-red-200 text-red-800
+                            @elseif($application->status === 'Menunggu Dokumen Serahan 100%') bg-indigo-200 text-indigo-800
+                            @elseif($application->status === 'Semakan Serahan 100%') bg-amber-200 text-amber-800
+                            @elseif($application->status === 'Ditolak (Pembetulan Serahan 100%)') bg-red-200 text-red-800
+                            @elseif($application->status === 'Selesai Serahan Dokumen') bg-green-200 text-green-800
                             @else bg-gray-200 text-gray-800
                             @endif
                         ">
@@ -166,6 +173,13 @@
                                 @case('Semakan Perjanjian') Semakan Perjanjian @break
                                 @case('Ditolak (Pembetulan)') Ditolak (Pembetulan) @break
                                 @case('Selesai Perjanjian') Selesai Perjanjian @break
+                                @case('Menunggu Dokumen Serahan 50%') Menunggu Dokumen Serahan 50% @break
+                                @case('Semakan Serahan 50%') Semakan Serahan 50% @break
+                                @case('Ditolak (Pembetulan Serahan 50%)') Ditolak (Pembetulan Serahan 50%) @break
+                                @case('Menunggu Dokumen Serahan 100%') Menunggu Dokumen Serahan 100% @break
+                                @case('Semakan Serahan 100%') Semakan Serahan 100% @break
+                                @case('Ditolak (Pembetulan Serahan 100%)') Ditolak (Pembetulan Serahan 100%) @break
+                                @case('Selesai Serahan Dokumen') Selesai Serahan Dokumen @break
                                 @default {{ $application->status }}
                             @endswitch
                         </span>
@@ -203,14 +217,6 @@
                     <p class="text-sm text-gray-500">Tiada sejarah perubahan status tersedia.</p>
                     @endif
 
-                    @if(in_array($application->status, ['Diluluskan', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian']))
-                    <a href="{{ route('perjanjian.index', $application->id) }}" class="flex items-center justify-center w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium text-sm">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                        </svg>
-                        Buka Fasa Perjanjian
-                    </a>
-                    @endif
                 </div>
             </div>
         </div>

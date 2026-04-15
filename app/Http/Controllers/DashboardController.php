@@ -64,12 +64,12 @@ class DashboardController extends Controller
         $stats = [
             'baru'        => Permohonan::query()->where('status', 'Baru')->count(),
             'diproses'    => Permohonan::query()->where('status', 'Sedang Diproses')->count(),
-            'perjanjian'  => Permohonan::query()->where('status', 'Menunggu Dokumen Perjanjian')->count(),
-            'pembetulan'  => Permohonan::query()->where('status', 'Ditolak (Pembetulan)')->count(),
+            'perjanjian'  => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Menunggu Dokumen Serahan 100%'])->count(),
+            'pembetulan'  => Permohonan::query()->whereIn('status', ['Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
         ];
 
         $latestPermohonan = Permohonan::query()
-            ->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Dokumen Perjanjian', 'Ditolak (Pembetulan)'])
+            ->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Dokumen Perjanjian', 'Ditolak (Pembetulan)', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)'])
             ->latest()
             ->limit(10)
             ->get();
@@ -82,7 +82,7 @@ class DashboardController extends Controller
         $stats = [
             'untuk_disahkan' => Permohonan::query()->where('status', 'Menunggu Pengesahan')->count(),
             'menunggu_surat' => Permohonan::query()->where('status', 'Menunggu Surat Tawaran MKN')->count(),
-            'selesai' => Permohonan::query()->where('status', 'Selesai Perjanjian')->count(),
+            'selesai' => Permohonan::query()->whereIn('status', ['Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
         ];
 
         $latestPermohonan = Permohonan::query()
@@ -98,9 +98,9 @@ class DashboardController extends Controller
     {
         $stats = [
             'jumlah'      => Permohonan::query()->count(),
-            'aktif'       => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan', 'Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian'])->count(),
+            'aktif'       => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan', 'Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
             'diluluskan'  => Permohonan::query()->where('status', 'Diluluskan')->count(),
-            'selesai'     => Permohonan::query()->where('status', 'Selesai Perjanjian')->count(),
+            'selesai'     => Permohonan::query()->whereIn('status', ['Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
         ];
 
         $latestPermohonan = $this->latestPermohonan();
@@ -112,8 +112,8 @@ class DashboardController extends Controller
     {
         $stats = [
             'untuk_dinilai' => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses'])->count(),
-            'semakan_perjanjian' => Permohonan::query()->where('status', 'Semakan Perjanjian')->count(),
-            'selesai' => Permohonan::query()->where('status', 'Selesai Perjanjian')->count(),
+            'semakan_perjanjian' => Permohonan::query()->whereIn('status', ['Semakan Perjanjian', 'Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
+            'selesai' => Permohonan::query()->whereIn('status', ['Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
         ];
 
         $latestPermohonan = $this->latestPermohonan();
@@ -125,8 +125,8 @@ class DashboardController extends Controller
     {
         $stats = [
             'total' => Permohonan::query()->count(),
-            'processing' => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Semakan Perjanjian'])->count(),
-            'completed' => Permohonan::query()->where('status', 'Selesai Perjanjian')->count(),
+            'processing' => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Semakan Perjanjian', 'Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
+            'completed' => Permohonan::query()->whereIn('status', ['Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
         ];
 
         $latestPermohonan = $this->latestPermohonan();
