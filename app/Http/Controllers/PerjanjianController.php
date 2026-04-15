@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PerjanjianDocument;
 use App\Models\Permohonan;
 use App\Models\StatusHistory;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -59,18 +60,18 @@ class PerjanjianController extends Controller
         return response()->download($templatePath, $downloadName);
     }
 
-    public function uploadDocument(Request $request, Permohonan $permohonan, PerjanjianDocument $document): RedirectResponse
+    public function uploadDocument(Request $request, Permohonan $permohonan, PerjanjianDocument $document): RedirectResponse|JsonResponse
     {
         $this->authorize('view', $permohonan);
         $this->ensureModuleAccessAllowed($permohonan);
         $this->ensureDocumentOwnership($permohonan, $document);
 
         if ($document->required_uploader !== 'participant') {
-            return back()->with('error', 'Dokumen ini bukan untuk muat naik peserta.');
+            return $this->uploadErrorResponse($request, 'Dokumen ini bukan untuk muat naik peserta.');
         }
 
         if (Auth::user()?->role !== 'participant') {
-            return back()->with('error', 'Hanya peserta boleh memuat naik dokumen ini.');
+            return $this->uploadErrorResponse($request, 'Hanya peserta boleh memuat naik dokumen ini.', 403);
         }
 
         $validated = $request->validate([
@@ -97,7 +98,19 @@ class PerjanjianController extends Controller
             $permohonan->update(['perjanjian_submitted_at' => null]);
         }
 
-        $this->syncPermohonanStatus($permohonan->fresh('perjanjianDocuments'));
+        $permohonan = $permohonan->fresh('perjanjianDocuments');
+
+        $this->syncPermohonanStatus($permohonan);
+
+        if ($request->expectsJson()) {
+            $document = $document->fresh();
+
+            return response()->json([
+                'message' => 'Dokumen berjaya dimuat naik.',
+                'document' => $this->documentPayload($permohonan, $document),
+                'stats' => $this->statsPayload($permohonan->fresh('perjanjianDocuments')),
+            ]);
+        }
 
         return back()->with('success', 'Dokumen berjaya dimuat naik.');
     }
@@ -323,5 +336,76 @@ class PerjanjianController extends Controller
             'Ditolak (Pembetulan)',
             'Selesai Perjanjian',
         ]), 403, 'Fasa Perjanjian hanya boleh diakses selepas permohonan diluluskan.');
+    }
+
+    private function uploadErrorResponse(Request $request, string $message, int $status = 422): RedirectResponse|JsonResponse
+    {
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], $status);
+        }
+
+        return back()->with('error', $message);
+    }
+
+    private function documentPayload(Permohonan $permohonan, PerjanjianDocument $document): array
+    {
+        return [
+            'id' => $document->id,
+            'status_key' => $this->documentStatusKey($document),
+            'status_label' => $this->documentStatusLabel($document),
+            'uploaded_at' => $document->uploaded_at?->format('d/m/Y H:i'),
+            'verification_note' => $document->verification_note,
+            'preview_url' => $document->hasUpload()
+                ? route('perjanjian.document.preview', [$permohonan->id, $document->id])
+                : null,
+            'download_url' => $document->hasUpload()
+                ? route('perjanjian.document.download', [$permohonan->id, $document->id])
+                : null,
+        ];
+    }
+
+    private function statsPayload(Permohonan $permohonan): array
+    {
+        $documents = $permohonan->perjanjianDocuments
+            ->whereIn('document_key', $this->definitionKeys());
+        $participantDocs = $documents->where('required_uploader', 'participant');
+        $participantUploaded = $participantDocs->filter(fn (PerjanjianDocument $doc) => $doc->hasUpload())->count();
+        $participantTotal = $participantDocs->count();
+
+        return [
+            'uploaded_count' => $documents->filter(fn (PerjanjianDocument $doc) => $doc->hasUpload())->count(),
+            'total_count' => $documents->count(),
+            'verified_count' => $documents->where('verification_status', 'lulus')->count(),
+            'rejected_count' => $documents->where('verification_status', 'tolak')->count(),
+            'participant_uploaded' => $participantUploaded,
+            'participant_total' => $participantTotal,
+            'progress_percent' => $participantTotal > 0 ? round(($participantUploaded / $participantTotal) * 100) : 0,
+            'all_participant_uploaded' => $participantTotal > 0 && $participantUploaded === $participantTotal,
+            'participant_submitted' => !is_null($permohonan->perjanjian_submitted_at),
+            'participant_submitted_at' => $permohonan->perjanjian_submitted_at?->format('d/m/Y H:i'),
+        ];
+    }
+
+    private function documentStatusKey(PerjanjianDocument $document): string
+    {
+        if (!$document->uploaded_file_path) {
+            return 'belum_muat_naik';
+        }
+
+        return match ($document->verification_status) {
+            'lulus' => 'lulus',
+            'tolak' => 'tolak',
+            default => 'menunggu',
+        };
+    }
+
+    private function documentStatusLabel(PerjanjianDocument $document): string
+    {
+        return match ($this->documentStatusKey($document)) {
+            'lulus' => 'Lulus',
+            'tolak' => 'Ditolak',
+            'menunggu' => 'Dalam Semakan',
+            default => 'Belum Muat Naik',
+        };
     }
 }
