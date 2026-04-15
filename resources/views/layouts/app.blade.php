@@ -20,6 +20,10 @@
             transition: all 0.3s ease-in-out;
         }
 
+        [x-cloak] {
+            display: none !important;
+        }
+
         body[data-theme='dark'] {
             background-color: #0f172a;
             color: #e2e8f0;
@@ -216,6 +220,24 @@
                             'Ditolak (Pembetulan)',
                             'Selesai Perjanjian',
                         ]);
+
+                        $canAccessSerahan = $myApp && in_array($myApp->status, [
+                            'Diluluskan',
+                            'Menunggu Dokumen Perjanjian',
+                            'Semakan Perjanjian',
+                            'Ditolak (Pembetulan)',
+                            'Selesai Perjanjian',
+                            'Menunggu Dokumen Serahan 50%',
+                            'Semakan Serahan 50%',
+                            'Ditolak (Pembetulan Serahan 50%)',
+                            'Menunggu Dokumen Serahan 100%',
+                            'Semakan Serahan 100%',
+                            'Ditolak (Pembetulan Serahan 100%)',
+                            'Selesai Serahan Dokumen',
+                        ]);
+
+                        $requestedSerahanMilestone = request()->query('milestone');
+                        $isSerahanRoute = request()->routeIs('serahan.*');
                     @endphp
                     <a href="{{ route('permohonan.index') }}" class="flex items-center px-4 py-3 rounded-lg {{ request()->routeIs('permohonan.*') ? $theme['activeBg'] : $theme['hoverBg'] }} transition">
                         <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -238,6 +260,53 @@
                             </svg>
                             <span>{{ __('ui.agreement_phase') }}</span>
                         </span>
+                    @endif
+
+                    @if($canAccessSerahan)
+                        <div class="ml-4" x-data="{
+                            open: false,
+                            storageKey: 'participant-serahan-sidebar-open',
+                            init() {
+                                const savedState = localStorage.getItem(this.storageKey);
+
+                                if (savedState === null) {
+                                    this.open = {{ $isSerahanRoute ? 'true' : 'false' }};
+                                } else {
+                                    this.open = savedState === 'true';
+                                }
+
+                                if ({{ $isSerahanRoute ? 'true' : 'false' }}) {
+                                    this.open = true;
+                                }
+                            },
+                            toggle() {
+                                this.open = !this.open;
+                                localStorage.setItem(this.storageKey, this.open ? 'true' : 'false');
+                            }
+                        }">
+                            <button type="button" @click="toggle()" :aria-expanded="open.toString()" class="flex w-full items-center px-4 py-3 rounded-lg {{ $isSerahanRoute ? $theme['activeBg'].' text-white' : $theme['subText'].' '.$theme['hoverBg'] }} transition text-sm font-medium text-left">
+                                <span class="flex flex-1 items-center text-left">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>
+                                    </svg>
+                                    <span class="text-left leading-5">Fasa Serahan Dokumen</span>
+                                </span>
+
+                                <svg class="ml-auto w-4 h-4 transition-transform duration-200" :class="open ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </button>
+
+                            <div x-cloak x-show="open" x-transition.origin.top.left class="mt-1 space-y-1">
+                                <a href="{{ route('serahan.index', [$myApp->id, 'milestone' => 50]) }}" class="flex items-center px-4 py-2 rounded-lg ml-4 {{ request()->routeIs('serahan.*') && (string) $requestedSerahanMilestone === '50' ? $theme['activeBg'].' text-white' : $theme['subText'].' hover:text-white '.$theme['hoverBg'] }} transition text-sm">
+                                    <span>50% Milestone</span>
+                                </a>
+
+                                <a href="{{ route('serahan.index', [$myApp->id, 'milestone' => 100]) }}" class="flex items-center px-4 py-2 rounded-lg ml-4 {{ request()->routeIs('serahan.*') && (string) $requestedSerahanMilestone === '100' ? $theme['activeBg'].' text-white' : $theme['subText'].' hover:text-white '.$theme['hoverBg'] }} transition text-sm">
+                                    <span>100% Milestone</span>
+                                </a>
+                            </div>
+                        </div>
                     @endif
 
                     <!-- Buat Permohonan - Only if no existing application -->
