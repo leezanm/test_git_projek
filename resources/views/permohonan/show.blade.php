@@ -392,39 +392,6 @@
                         </div>
                     @endif
                 </div>
-
-                <hr class="my-6">
-                <h3 class="text-lg font-bold text-gray-900 mb-4">Sejarah Perubahan Status</h3>
-                @if($permohonan->statusHistories->count() > 0)
-                    <div class="space-y-3">
-                        @foreach($permohonan->statusHistories as $history)
-                                <div class="flex items-start border-l-4 border-blue-500 pl-4 py-2">
-                                    <div class="flex-1">
-                                        <div class="flex items-center justify-between mb-1">
-                                            <span class="text-sm font-semibold text-gray-900">
-                                                @if($history->old_status)
-                                                    {{ $history->old_status }} → {{ $history->new_status }}
-                                                @else
-                                                    Status Awal: {{ $history->new_status }}
-                                                @endif
-                                            </span>
-                                        </div>
-                                        <div class="flex items-center text-xs text-gray-500 space-x-3">
-                                            <span>📅 {{ $history->created_at->format('d/m/Y H:i') }}</span>
-                                            @if($history->changedBy)
-                                            <span>👤 {{ $history->changedBy->name }}</span>
-                                            @endif
-                                        </div>
-                                        @if($history->notes)
-                                            <p class="text-xs text-gray-600 mt-1 italic">💬 {{ $history->notes }}</p>
-                                        @endif
-                                    </div>
-                                </div>
-                        @endforeach
-                    </div>
-                @else
-                    <p class="text-sm text-gray-500">Tiada sejarah perubahan status tersedia.</p>
-                @endif
             </div>
         </div>
 
