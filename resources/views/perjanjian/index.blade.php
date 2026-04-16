@@ -495,13 +495,9 @@
 
                                 <div class="flex items-start justify-between gap-4">
                                     <div class="space-y-3">
-                                        <div class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600">
-                                            Dokumen Sekretariat
-                                        </div>
                                         <div>
                                             <h3 class="text-xl font-bold text-slate-900">{{ $doc->document_name }}</h3>
                                             <div class="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
-                                                <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1">Uploader: Sekretariat</span>
                                                 <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1">PDF sahaja</span>
                                             </div>
                                         </div>
@@ -573,7 +569,6 @@
                     <div>
                         <p class="perjanjian-section-label text-xs font-semibold uppercase tracking-[0.2em]">Senarai Dokumen</p>
                         <h2 class="mt-1 text-2xl font-bold text-slate-900">Dokumen Peserta</h2>
-                        <p class="mt-1 text-sm text-slate-500">Setiap dokumen memaparkan status semasa, akses template, dan zon muat naik semula yang lebih jelas.</p>
                     </div>
                     <div class="perjanjian-role-outline inline-flex items-center rounded-full px-4 py-2 text-sm font-medium">
                         {{ $participantTotal }} dokumen diperlukan
@@ -593,9 +588,7 @@
                                 <div>
                                     <h3 class="text-xl font-bold text-slate-900">{{ $doc->document_name }}</h3>
                                     <div class="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
-                                        <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1">Uploader: Peserta</span>
                                         <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1">PDF sahaja</span>
-                                        <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1">Auto upload aktif</span>
                                     </div>
                                 </div>
                             </div>

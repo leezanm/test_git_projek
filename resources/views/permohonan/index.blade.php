@@ -28,26 +28,16 @@
 
     .permohonan-staff-table th:nth-child(4),
     .permohonan-staff-table td:nth-child(4) {
-        width: 10rem;
+        width: 9rem;
     }
 
     .permohonan-staff-table th:nth-child(5),
     .permohonan-staff-table td:nth-child(5) {
-        width: 8rem;
+        width: 11rem;
     }
 
     .permohonan-staff-table th:nth-child(6),
     .permohonan-staff-table td:nth-child(6) {
-        width: 9rem;
-    }
-
-    .permohonan-staff-table th:nth-child(7),
-    .permohonan-staff-table td:nth-child(7) {
-        width: 11rem;
-    }
-
-    .permohonan-staff-table th:nth-child(8),
-    .permohonan-staff-table td:nth-child(8) {
         width: 7rem;
     }
 
@@ -266,7 +256,6 @@
                         <p class="mt-1 text-sm text-gray-500">{{ $permohonan->firstItem() }} - {{ $permohonan->lastItem() }} / {{ $permohonan->total() }} rekod</p>
                     </div>
                     <div class="flex flex-wrap gap-2 text-xs font-medium">
-                        <span class="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-gray-600">TRL</span>
                         <span class="inline-flex items-center rounded-full {{ $staffTheme['soft'] }} px-3 py-1">{{ $user->role_label }}</span>
                     </div>
                 </div>
@@ -277,8 +266,6 @@
                                 <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">No. Pendaftaran</th>
                                 <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Syarikat</th>
                                 <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Permohonan</th>
-                                <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Tahap TRL</th>
-                                <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Geran</th>
                                 <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Tarikh</th>
                                 <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Status</th>
                                 <th scope="col" class="px-6 py-4 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Tindakan</th>
@@ -297,16 +284,6 @@
                                         <div class="min-w-0">
                                             <div class="permohonan-staff-title text-base font-semibold leading-6 text-gray-900">{{ $item->tajuk_cadangan }}</div>
                                         </div>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <div class="permohonan-staff-trl-card">
-                                            <div class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">TRL</div>
-                                            <div class="mt-2 text-sm font-semibold text-slate-900">{{ $item->tahap_trl }}</div>
-                                            <div class="permohonan-staff-trl-copy mt-1 text-xs leading-5 text-slate-600">{{ $item->tahap_trl_label }}</div>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <span class="inline-flex rounded-full px-3 py-1 text-sm font-semibold {{ $item->perlukan_geran ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200' }}">{{ $item->perlukan_geran ? 'Ya' : 'Tidak' }}</span>
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="text-sm font-semibold text-gray-800">{{ $item->created_at->format('d/m/Y') }}</div>
