@@ -38,9 +38,31 @@
 
 @if ($application)
     @php
+        $currentStatus = $application->status;
         $isPerjanjianCorrection = $application->status === 'Ditolak (Pembetulan)' && !is_null($application->perjanjian_submitted_at);
         $isInitialApplicationCorrection = $application->status === 'Ditolak (Pembetulan)' && is_null($application->perjanjian_submitted_at);
         $isInitialApplicationRework = $application->is_initial_application_rework;
+
+        $applicationReviewStatuses = ['Sedang Diproses', 'Menunggu Pengesahan'];
+        $perjanjianPhaseStatuses = [
+            'Menunggu Dokumen Perjanjian',
+            'Menunggu Surat Tawaran',
+            'Menunggu Surat Tawaran MKN',
+            'Semakan Perjanjian',
+            'Selesai Perjanjian',
+        ];
+        $serahan50PhaseStatuses = [
+            'Menunggu Dokumen Serahan 50%',
+            'Semakan Serahan 50%',
+            'Ditolak (Pembetulan Serahan 50%)',
+        ];
+        $serahan100PhaseStatuses = [
+            'Menunggu Dokumen Serahan 100%',
+            'Semakan Serahan 100%',
+            'Ditolak (Pembetulan Serahan 100%)',
+            'Selesai Serahan Dokumen',
+        ];
+
         $canAccessPerjanjian = in_array($application->status, [
             'Diluluskan',
             'Menunggu Dokumen Perjanjian',
@@ -57,19 +79,9 @@
             'Selesai Serahan Dokumen',
         ], true) || $isPerjanjianCorrection;
 
-        $canAccessSerahan = in_array($application->status, [
-            'Diluluskan',
-            'Menunggu Dokumen Perjanjian',
-            'Semakan Perjanjian',
+        $canAccessSerahan = in_array($application->status, array_merge([
             'Selesai Perjanjian',
-            'Menunggu Dokumen Serahan 50%',
-            'Semakan Serahan 50%',
-            'Ditolak (Pembetulan Serahan 50%)',
-            'Menunggu Dokumen Serahan 100%',
-            'Semakan Serahan 100%',
-            'Ditolak (Pembetulan Serahan 100%)',
-            'Selesai Serahan Dokumen',
-        ], true);
+        ], $serahan50PhaseStatuses, $serahan100PhaseStatuses), true);
 
         $serahanMilestone = in_array($application->status, [
             'Menunggu Dokumen Serahan 100%',
@@ -92,14 +104,226 @@
             'Ditolak (Pembetulan Serahan 100%)',
             'Selesai Serahan Dokumen',
         ], true) || $isPerjanjianCorrection;
+
+        $orderedHistories = $application->statusHistories->sortBy('created_at')->values();
+
+        $findStageTimestamp = function (array $statuses, $fallback = null) use ($orderedHistories) {
+            $history = $orderedHistories->first(fn ($item) => in_array($item->new_status, $statuses, true));
+
+            return $history?->created_at ?? $fallback;
+        };
+
+        if ($currentStatus === 'Draf') {
+            $currentPhaseKey = 'draft';
+        } elseif ($currentStatus === 'Baru') {
+            $currentPhaseKey = 'submitted';
+        } elseif (in_array($currentStatus, $applicationReviewStatuses, true)) {
+            $currentPhaseKey = 'review';
+        } elseif ($isPerjanjianCorrection || in_array($currentStatus, $perjanjianPhaseStatuses, true)) {
+            $currentPhaseKey = 'perjanjian';
+        } elseif (in_array($currentStatus, $serahan50PhaseStatuses, true)) {
+            $currentPhaseKey = 'serahan_50';
+        } elseif (in_array($currentStatus, $serahan100PhaseStatuses, true)) {
+            $currentPhaseKey = 'serahan_100';
+        } else {
+            $currentPhaseKey = 'decision';
+        }
+
+        $phaseSequence = ['draft', 'submitted', 'review', 'decision', 'perjanjian', 'serahan_50', 'serahan_100'];
+        $currentPhaseIndex = array_search($currentPhaseKey, $phaseSequence, true);
+        $phaseProgressPercent = (int) round((($currentPhaseIndex + 1) / count($phaseSequence)) * 100);
+
+        $phaseCards = [
+            [
+                'key' => 'draft',
+                'title' => 'Draf',
+                'description' => 'Borang permohonan sedang disediakan.',
+                'statuses' => ['Draf'],
+                'timestamp' => $application->created_at,
+            ],
+            [
+                'key' => 'submitted',
+                'title' => 'Permohonan Dihantar',
+                'description' => 'Permohonan telah berjaya dihantar ke sistem.',
+                'statuses' => ['Baru'],
+                'timestamp' => $findStageTimestamp(['Baru']),
+            ],
+            [
+                'key' => 'review',
+                'title' => 'Semakan Permohonan',
+                'description' => 'Permohonan sedang melalui semakan dan penilaian.',
+                'statuses' => $applicationReviewStatuses,
+                'timestamp' => $findStageTimestamp($applicationReviewStatuses),
+            ],
+            [
+                'key' => 'decision',
+                'title' => 'Keputusan Permohonan',
+                'description' => 'Permohonan diluluskan, dipulangkan untuk pembetulan, atau ditolak.',
+                'statuses' => ['Diluluskan', 'Ditolak', 'Ditolak (Pembetulan)'],
+                'timestamp' => $findStageTimestamp(['Diluluskan', 'Ditolak', 'Ditolak (Pembetulan)']),
+            ],
+            [
+                'key' => 'perjanjian',
+                'title' => 'Fasa Perjanjian',
+                'description' => 'Dokumen perjanjian dimuat naik, dihantar, dan disemak.',
+                'statuses' => array_merge($perjanjianPhaseStatuses, ['Ditolak (Pembetulan)']),
+                'timestamp' => $findStageTimestamp(array_merge($perjanjianPhaseStatuses, ['Ditolak (Pembetulan)'])),
+            ],
+            [
+                'key' => 'serahan_50',
+                'title' => 'Serahan Dokumen 50%',
+                'description' => 'Dokumen milestone 50% dimuat naik dan disemak.',
+                'statuses' => $serahan50PhaseStatuses,
+                'timestamp' => $findStageTimestamp($serahan50PhaseStatuses),
+            ],
+            [
+                'key' => 'serahan_100',
+                'title' => 'Serahan Dokumen 100%',
+                'description' => 'Dokumen akhir dimuktamadkan sehingga projek selesai.',
+                'statuses' => $serahan100PhaseStatuses,
+                'timestamp' => $findStageTimestamp($serahan100PhaseStatuses),
+            ],
+        ];
+
+        $currentPhaseTitle = match ($currentStatus) {
+            'Draf' => 'Lengkapkan draf permohonan',
+            'Baru' => 'Permohonan telah dihantar',
+            'Sedang Diproses' => 'Permohonan sedang disemak',
+            'Menunggu Pengesahan' => 'Menunggu keputusan permohonan',
+            'Diluluskan' => 'Permohonan telah diluluskan',
+            'Ditolak' => 'Permohonan tidak diluluskan',
+            'Menunggu Dokumen Perjanjian' => 'Fasa perjanjian telah diaktifkan',
+            'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN' => 'Menunggu surat tawaran',
+            'Semakan Perjanjian' => 'Dokumen perjanjian sedang disemak',
+            'Selesai Perjanjian' => 'Fasa perjanjian telah selesai',
+            'Menunggu Dokumen Serahan 50%' => 'Serahan dokumen 50% sedang dibuka',
+            'Semakan Serahan 50%' => 'Dokumen serahan 50% sedang disemak',
+            'Ditolak (Pembetulan Serahan 50%)' => 'Pembetulan serahan 50% diperlukan',
+            'Menunggu Dokumen Serahan 100%' => 'Serahan dokumen 100% sedang dibuka',
+            'Semakan Serahan 100%' => 'Dokumen serahan 100% sedang disemak',
+            'Ditolak (Pembetulan Serahan 100%)' => 'Pembetulan serahan 100% diperlukan',
+            'Selesai Serahan Dokumen' => 'Semua fasa program telah selesai',
+            default => $isPerjanjianCorrection ? 'Pembetulan dokumen perjanjian diperlukan' : 'Pembetulan permohonan diperlukan',
+        };
+
+        $currentPhaseMessage = match ($currentStatus) {
+            'Draf' => 'Semak maklumat permohonan dan hantar apabila semuanya lengkap.',
+            'Baru' => 'Permohonan telah direkodkan dan sedang menunggu tindakan urus setia untuk semakan awal.',
+            'Sedang Diproses' => 'Tiada tindakan diperlukan buat masa ini sementara semakan teknikal berjalan.',
+            'Menunggu Pengesahan' => 'Permohonan anda telah melepasi semakan awal dan sedang menunggu keputusan akhir.',
+            'Diluluskan' => 'Permohonan telah lulus. Fasa perjanjian akan menjadi langkah seterusnya.',
+            'Ditolak' => 'Permohonan ini ditutup kerana tidak diluluskan.',
+            'Menunggu Dokumen Perjanjian' => 'Sila muat naik semua dokumen peserta dalam modul perjanjian dan hantar untuk semakan.',
+            'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN' => 'Semua dokumen peserta telah lulus dan sistem kini menunggu tindakan surat tawaran.',
+            'Semakan Perjanjian' => 'Dokumen perjanjian telah dihantar dan kini menunggu pengesahan sekretariat.',
+            'Selesai Perjanjian' => 'Fasa perjanjian selesai. Teruskan ke serahan dokumen milestone 50%.',
+            'Menunggu Dokumen Serahan 50%' => 'Sila lengkapkan muat naik dokumen serahan milestone 50% dan hantar untuk semakan.',
+            'Semakan Serahan 50%' => 'Dokumen serahan milestone 50% sedang dinilai.',
+            'Ditolak (Pembetulan Serahan 50%)' => 'Sila kemas kini dokumen yang ditolak bagi milestone 50% dan hantar semula.',
+            'Menunggu Dokumen Serahan 100%' => 'Milestone 50% selesai. Lengkapkan pula dokumen serahan milestone 100%.',
+            'Semakan Serahan 100%' => 'Dokumen serahan milestone 100% sedang dinilai.',
+            'Ditolak (Pembetulan Serahan 100%)' => 'Sila kemas kini dokumen yang ditolak bagi milestone 100% dan hantar semula.',
+            'Selesai Serahan Dokumen' => 'Tahniah. Semua modul peserta telah lengkap sehingga penutupan serahan dokumen.',
+            default => $isPerjanjianCorrection
+                ? 'Sila kemas kini dokumen perjanjian yang ditolak dan hantar semula untuk semakan.'
+                : 'Permohonan dipulangkan untuk pembetulan. Kemas kini maklumat permohonan dan hantar semula.',
+        };
+
+        $currentPhaseTone = match (true) {
+            $currentStatus === 'Ditolak' => 'border-red-200 bg-red-50 text-red-800',
+            $isInitialApplicationRework || $isPerjanjianCorrection || str_contains($currentStatus, 'Ditolak (Pembetulan') => 'border-red-200 bg-red-50 text-red-800',
+            in_array($currentStatus, ['Menunggu Pengesahan', 'Semakan Perjanjian', 'Semakan Serahan 50%', 'Semakan Serahan 100%', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true) => 'border-amber-200 bg-amber-50 text-amber-800',
+            in_array($currentStatus, ['Diluluskan', 'Selesai Perjanjian', 'Selesai Serahan Dokumen'], true) => 'border-green-200 bg-green-50 text-green-800',
+            default => 'border-indigo-200 bg-indigo-50 text-indigo-800',
+        };
+
+        $currentPhaseMeta = match ($currentStatus) {
+            'Menunggu Dokumen Perjanjian' => 'Tindakan peserta diperlukan',
+            'Menunggu Dokumen Serahan 50%', 'Menunggu Dokumen Serahan 100%' => 'Tindakan peserta diperlukan',
+            'Draf' => 'Belum dihantar',
+            'Diluluskan', 'Selesai Perjanjian', 'Selesai Serahan Dokumen' => 'Fasa berjaya dicapai',
+            'Ditolak' => 'Permohonan ditutup',
+            default => 'Status semasa program',
+        };
+
+        $phaseIndicator = function (string $phaseKey) use ($phaseSequence, $currentPhaseIndex, $currentStatus, $isInitialApplicationRework, $isPerjanjianCorrection) {
+            $phaseIndex = array_search($phaseKey, $phaseSequence, true);
+
+            if ($phaseIndex < $currentPhaseIndex) {
+                return [
+                    'circle' => 'bg-green-500 text-white',
+                    'icon' => '✓',
+                    'note' => 'Selesai',
+                    'noteClass' => 'text-green-600',
+                ];
+            }
+
+            if ($phaseIndex > $currentPhaseIndex) {
+                return [
+                    'circle' => 'bg-gray-300 text-white',
+                    'icon' => '○',
+                    'note' => 'Belum bermula',
+                    'noteClass' => 'text-gray-500',
+                ];
+            }
+
+            if ($currentStatus === 'Ditolak') {
+                return [
+                    'circle' => 'bg-red-500 text-white',
+                    'icon' => '×',
+                    'note' => 'Tidak lulus',
+                    'noteClass' => 'text-red-600',
+                ];
+            }
+
+            if ($isInitialApplicationRework || $isPerjanjianCorrection || str_contains($currentStatus, 'Ditolak (Pembetulan')) {
+                return [
+                    'circle' => 'bg-red-500 text-white',
+                    'icon' => '!',
+                    'note' => 'Perlu pembetulan',
+                    'noteClass' => 'text-red-600',
+                ];
+            }
+
+            if (in_array($currentStatus, ['Baru', 'Menunggu Dokumen Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Menunggu Dokumen Serahan 100%'], true)) {
+                return [
+                    'circle' => 'bg-indigo-600 text-white',
+                    'icon' => '→',
+                    'note' => 'Tindakan peserta',
+                    'noteClass' => 'text-indigo-600',
+                ];
+            }
+
+            if (in_array($currentStatus, ['Sedang Diproses', 'Menunggu Pengesahan', 'Semakan Perjanjian', 'Semakan Serahan 50%', 'Semakan Serahan 100%', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true)) {
+                return [
+                    'circle' => 'bg-amber-500 text-white',
+                    'icon' => '⏳',
+                    'note' => 'Dalam semakan',
+                    'noteClass' => 'text-amber-600',
+                ];
+            }
+
+            return [
+                'circle' => 'bg-green-500 text-white',
+                'icon' => '✓',
+                'note' => 'Selesai',
+                'noteClass' => 'text-green-600',
+            ];
+        };
     @endphp
 
-    @if($isApprovedOrPostApproval)
-        <div class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3">
-            <p class="text-sm font-semibold text-green-800">Permohonan anda berjaya diluluskan.</p>
-            <p class="mt-1 text-sm text-green-700">Anda kini boleh masuk ke Fasa Perjanjian dan Fasa Serahan Dokumen.</p>
+    <div class="mb-6 rounded-lg border px-4 py-4 {{ $currentPhaseTone }}">
+        <div class="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] opacity-80">{{ $currentPhaseMeta }}</p>
+                <p class="mt-1 text-base font-semibold">{{ $currentPhaseTitle }}</p>
+                <p class="mt-1 text-sm opacity-90">{{ $currentPhaseMessage }}</p>
+            </div>
+            <div class="shrink-0 rounded-full bg-white/70 px-4 py-2 text-sm font-semibold">
+                {{ $currentStatus }}
+            </div>
         </div>
-    @endif
+    </div>
 
     <!-- Application Found -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
@@ -114,90 +338,53 @@
 
                 <!-- Status Timeline -->
                 <div class="px-6 py-8">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-6">Status Permohonan</h3>
-
-                    <div class="space-y-6">
-                        <!-- Draf Stage -->
-                        <div class="flex items-start">
-                            <div class="flex flex-col items-center">
-                                @if($application->status === 'Draf' || in_array($application->status, ['Baru', 'Sedang Diproses']))
-                                    <div class="flex items-center justify-center w-10 h-10 bg-green-500 rounded-full text-white font-bold">✓</div>
-                                @else
-                                    <div class="flex items-center justify-center w-10 h-10 bg-green-500 rounded-full text-white font-bold">✓</div>
-                                @endif
-                                <div class="w-1 h-16 bg-gray-300 my-2"></div>
+                    <div class="mb-6 flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Status Program</h3>
+                            <p class="mt-1 text-sm text-gray-600">Fasa semasa: <span class="font-semibold text-gray-900">{{ $currentPhaseTitle }}</span></p>
+                        </div>
+                        <div class="w-full md:max-w-xs">
+                            <div class="mb-2 flex items-center justify-between text-xs font-medium text-gray-500">
+                                <span>Progress</span>
+                                <span>{{ $phaseProgressPercent }}%</span>
                             </div>
-                            <div class="ml-4 pt-1">
-                                <h4 class="font-semibold text-gray-900">Draf (Draft)</h4>
-                                <p class="text-sm text-gray-600">Permohonan dibuat dan dalam bentuk draf</p>
-                                <p class="text-xs text-gray-500 mt-1">{{ $application->created_at->format('d/m/Y \p\u\k\u\l H:i') }}</p>
+                            <div class="h-2 w-full rounded-full bg-slate-200">
+                                <div class="h-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-700" style="width: {{ $phaseProgressPercent }}%"></div>
                             </div>
                         </div>
+                    </div>
 
-                        <!-- Telah Dihantar Stage -->
-                        <div class="flex items-start">
-                            <div class="flex flex-col items-center">
-                                @if($application->status !== 'Draf')
-                                    <div class="flex items-center justify-center w-10 h-10 bg-green-500 rounded-full text-white font-bold">✓</div>
-                                @else
-                                    <div class="flex items-center justify-center w-10 h-10 {{ $application->status === 'Draf' ? 'bg-gray-300' : 'bg-gray-400' }} rounded-full text-white font-bold">
-                                        {{ $application->status === 'Draf' ? '○' : '✓' }}
+                    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                        @foreach($phaseCards as $phase)
+                            @php
+                                $indicator = $phaseIndicator($phase['key']);
+                                $isCurrentPhaseCard = $phase['key'] === $currentPhaseKey;
+                            @endphp
+                            <div class="rounded-xl border p-4 transition {{ $isCurrentPhaseCard ? 'border-indigo-200 bg-indigo-50 shadow-sm' : 'border-slate-200 bg-white' }}">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold {{ $indicator['circle'] }}">
+                                            {{ $indicator['icon'] }}
+                                        </div>
+                                        <div>
+                                            <h4 class="text-sm font-semibold text-gray-900">{{ $phase['title'] }}</h4>
+                                            <p class="text-xs font-medium {{ $indicator['noteClass'] }}">{{ $indicator['note'] }}</p>
+                                        </div>
                                     </div>
-                                @endif
-                                <div class="w-1 h-16 bg-gray-300 my-2"></div>
-                            </div>
-                            <div class="ml-4 pt-1">
-                                <h4 class="font-semibold text-gray-900">Telah Dihantar (Submitted)</h4>
-                                <p class="text-sm text-gray-600">Permohonan telah berjaya dihantar</p>
-                                @if($application->status !== 'Draf')
-                                    <p class="text-xs text-gray-500 mt-1">{{ $application->updated_at->format('d/m/Y \p\u\k\u\l H:i') }}</p>
-                                @endif
-                            </div>
-                        </div>
-
-                        <!-- Sedang Diproses Stage -->
-                        <div class="flex items-start">
-                            <div class="flex flex-col items-center">
-                                <div class="flex items-center justify-center w-10 h-10 {{ in_array($application->status, ['Sedang Diproses', 'Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']) ? 'bg-green-500' : 'bg-gray-300' }} rounded-full text-white font-bold">
-                                    {{ in_array($application->status, ['Sedang Diproses', 'Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']) ? '✓' : '○' }}
+                                    @if($isCurrentPhaseCard)
+                                        <span class="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700">Semasa</span>
+                                    @endif
                                 </div>
-                                <div class="w-1 h-16 bg-gray-300 my-2"></div>
-                            </div>
-                            <div class="ml-4 pt-1">
-                                <h4 class="font-semibold text-gray-900">Sedang Diproses (In Progress)</h4>
-                                <p class="text-sm text-gray-600">Permohonan sedang dalam proses semakan dan penilaian</p>
-                                @if($application->status === 'Sedang Diproses')
-                                @endif
-                            </div>
-                        </div>
 
-                        <!-- Keputusan Ketua PMO Stage -->
-                        <div class="flex items-start">
-                            <div class="flex flex-col items-center">
-                                @if($application->status === 'Menunggu Pengesahan')
-                                    <div class="flex items-center justify-center w-10 h-10 bg-orange-500 rounded-full text-white font-bold animate-pulse">⏳</div>
-                                @elseif($isApprovedOrPostApproval)
-                                    <div class="flex items-center justify-center w-10 h-10 bg-green-500 rounded-full text-white font-bold">✓</div>
-                                @elseif($application->status === 'Ditolak' || $isInitialApplicationRework)
-                                    <div class="flex items-center justify-center w-10 h-10 bg-red-500 rounded-full text-white font-bold">✕</div>
+                                @if($isCurrentPhaseCard)
+                                    <p class="mt-3 text-sm leading-6 text-gray-700">{{ $currentPhaseMessage }}</p>
+                                @elseif($phase['timestamp'])
+                                    <p class="mt-3 text-xs text-gray-500">{{ $phase['timestamp']->format('d/m/Y \p\u\k\u\l H:i') }}</p>
                                 @else
-                                    <div class="flex items-center justify-center w-10 h-10 bg-gray-300 rounded-full text-white font-bold">○</div>
+                                    <p class="mt-3 text-xs text-gray-400">Belum dicapai</p>
                                 @endif
                             </div>
-                            <div class="ml-4 pt-1">
-                                <h4 class="font-semibold text-gray-900">Keputusan Permohonan</h4>
-                                <p class="text-sm text-gray-600">Permohonan diluluskan atau ditolak</p>
-                                @if($application->status === 'Menunggu Pengesahan')
-                                    <p class="text-xs text-orange-600 mt-1 font-medium">Menunggu keputusan...</p>
-                                @elseif($isApprovedOrPostApproval)
-                                    <p class="text-xs text-green-600 mt-1 font-medium">Permohonan anda telah diluluskan.</p>
-                                @elseif($isInitialApplicationRework)
-                                    <p class="text-xs text-red-600 mt-1 font-medium">Permohonan anda dihantar balik untuk pembetulan.</p>
-                                @elseif($application->status === 'Ditolak')
-                                    <p class="text-xs text-red-600 mt-1 font-medium">Permohonan anda tidak diluluskan.</p>
-                                @endif
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
                 </div>
 
@@ -323,35 +510,21 @@
         <!-- Side Panel -->
         <div class="space-y-6">
             <!-- Application Info Card -->
-            <div class="bg-white rounded-lg shadow p-6">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Maklumat Permohonan</h3>
-                <div class="space-y-3 text-sm">
+            <div class="bg-white rounded-lg shadow p-5">
+                <h3 class="mb-3 text-base font-semibold text-gray-900">Maklumat Permohonan</h3>
+                <div class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                     <div>
-                        <p class="text-gray-600 font-medium">Tarikh Permohonan :</p>
+                        <p class="text-gray-600 font-medium">Tarikh Permohonan</p>
                         <p class="text-gray-900 font-semibold">{{ $application->created_at->format('d/m/Y') }}</p>
                     </div>
                     <div>
-                        <p class="text-gray-600 font-medium">Tahap TRL:</p>
-                        <p class="text-gray-900 font-semibold">{{ $application->tahap_trl_label }}</p>
+                        <p class="text-gray-600 font-medium">No. Pendaftaran</p>
+                        <p class="text-gray-900 font-semibold">{{ $application->no_pendaftaran_syarikat }}</p>
                     </div>
                     <div>
-                        <p class="text-gray-600 font-medium">Skop Projek:</p>
-                        <div class="mt-2 space-y-2">
-                            @foreach ($application->skop_projek as $skop)
-                                <p class="text-gray-900 font-semibold">• {{ $skop }}</p>
-                            @endforeach
-                        </div>
+                        <p class="text-gray-600 font-medium">Kategori Cadangan</p>
+                        <p class="text-gray-900 font-semibold">{{ $application->kategori_cadangan }}</p>
                     </div>
-                    <div>
-                        <p class="text-gray-600 font-medium">Perlukan Geran:</p>
-                        <p class="text-gray-900 font-semibold">{{ $application->perlukan_geran ? 'Ya' : 'Tidak' }}</p>
-                    </div>
-                    @if($application->perlukan_geran && $application->jumlah_geran)
-                    <div>
-                        <p class="text-gray-600 font-medium">Jumlah Geran:</p>
-                        <p class="text-gray-900 font-semibold">RM {{ number_format($application->jumlah_geran, 2) }}</p>
-                    </div>
-                    @endif
                 </div>
             </div>
 
@@ -372,7 +545,7 @@
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
-                        Fasa Perjanjian
+                        {{ $isPerjanjianCorrection ? 'Kemaskini Dokumen Perjanjian' : 'Buka Fasa Perjanjian' }}
                     </a>
                     @endif
 
@@ -381,7 +554,7 @@
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>
                         </svg>
-                        Fasa Serahan Dokumen
+                        {{ str_contains($currentStatus, 'Ditolak (Pembetulan Serahan') ? 'Kemaskini Serahan Dokumen '.$serahanMilestone.'%' : 'Buka Serahan Dokumen '.$serahanMilestone.'%' }}
                     </a>
                     @endif
 
@@ -415,8 +588,9 @@
                 <h3 class="font-semibold text-sky-900 mb-3">Catatan Penting</h3>
                 <ul class="space-y-2 text-sm text-sky-800 list-disc list-outside pl-5 leading-relaxed">
                     <li>Anda hanya boleh membuat satu permohonan.</li>
-                    <li>Setelah dihantar, anda boleh melihat tetapi tidak boleh mengubah permohonan.</li>
-                    <li>Status akan dikemas kini secara berkala.</li>
+                    <li>Setelah dihantar, perubahan permohonan hanya dibenarkan jika sistem memulangkan kes untuk pembetulan.</li>
+                    <li>Setiap fasa baharu akan dibuka berdasarkan status semasa permohonan anda.</li>
+                    <li>Gunakan modul perjanjian dan serahan dokumen mengikut arahan pada fasa semasa.</li>
                 </ul>
             </div>
         </div>

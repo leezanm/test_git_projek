@@ -315,9 +315,6 @@
                                     <h2 class="text-xl font-semibold text-gray-900">{{ $item->tajuk_cadangan }}</h2>
                                     <p class="text-sm text-gray-600">{{ $item->nama_syarikat }}</p>
                                 </div>
-                                <span class="px-3 py-1 rounded-full text-sm font-medium {{ $statusClasses[$item->status] ?? 'bg-gray-100 text-gray-800' }}">
-                                    {{ in_array($item->status, ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true) ? 'Menunggu Surat Tawaran' : $item->status }}
-                                </span>
                             </div>
 
                             <div class="grid grid-cols-2 gap-4 text-sm mb-4">

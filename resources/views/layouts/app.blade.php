@@ -271,15 +271,15 @@
                     </a>
 
                     @if($canAccessPerjanjian)
-                        <a href="{{ route('perjanjian.index', $myApp->id) }}" class="flex items-center px-4 py-3 rounded-lg ml-4 {{ request()->routeIs('perjanjian.*') ? $theme['activeBg'].' text-white' : $theme['subText'].' hover:text-white '.$theme['hoverBg'] }} transition text-sm">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <a href="{{ route('perjanjian.index', $myApp->id) }}" class="flex items-center px-4 py-3 rounded-lg {{ request()->routeIs('perjanjian.*') ? $theme['activeBg'].' text-white' : $theme['subText'].' hover:text-white '.$theme['hoverBg'] }} transition">
+                                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                             </svg>
                             <span>{{ __('ui.agreement_phase') }}</span>
                         </a>
                     @else
-                        <span class="flex items-center px-4 py-3 rounded-lg ml-4 {{ $theme['mutedSubText'] }} transition text-sm cursor-not-allowed opacity-75" title="{{ __('ui.agreement_phase_tooltip') }}">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <span class="flex items-center px-4 py-3 rounded-lg {{ $theme['mutedSubText'] }} transition cursor-not-allowed opacity-75" title="{{ __('ui.agreement_phase_tooltip') }}">
+                                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                             </svg>
                             <span>{{ __('ui.agreement_phase') }}</span>
@@ -287,7 +287,7 @@
                     @endif
 
                     @if($canAccessSerahan)
-                        <div class="ml-4" x-data="{
+                            <div x-data="{
                             open: false,
                             storageKey: 'participant-serahan-sidebar-open',
                             init() {
@@ -308,9 +308,9 @@
                                 localStorage.setItem(this.storageKey, this.open ? 'true' : 'false');
                             }
                         }">
-                            <button type="button" @click="toggle()" :aria-expanded="open.toString()" class="flex w-full items-center px-4 py-3 rounded-lg {{ $isSerahanRoute ? $theme['activeBg'].' text-white' : $theme['subText'].' '.$theme['hoverBg'] }} transition text-sm font-medium text-left">
+                            <button type="button" @click="toggle()" :aria-expanded="open.toString()" class="flex w-full items-center px-4 py-3 rounded-lg {{ $isSerahanRoute ? $theme['activeBg'].' text-white' : $theme['subText'].' '.$theme['hoverBg'] }} transition text-left">
                                 <span class="flex flex-1 items-center text-left">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>
                                     </svg>
                                     <span class="text-left leading-5">Fasa Serahan Dokumen</span>
@@ -332,8 +332,8 @@
                             </div>
                         </div>
                     @else
-                        <span class="flex items-center px-4 py-3 rounded-lg ml-4 {{ $theme['mutedSubText'] }} transition text-sm cursor-not-allowed opacity-75" title="Fasa serahan dokumen hanya boleh diakses selepas permohonan diluluskan.">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <span class="flex items-center px-4 py-3 rounded-lg {{ $theme['mutedSubText'] }} transition cursor-not-allowed opacity-75" title="Fasa serahan dokumen hanya boleh diakses selepas permohonan diluluskan.">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>
                             </svg>
                             <span>Fasa Serahan Dokumen</span>

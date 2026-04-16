@@ -329,13 +329,13 @@
             'accent_strong_rgb' => '88, 28, 135',
         ],
         default => [
-            'start' => '#1e3a8a',
-            'end' => '#172554',
-            'accent' => '#1d4ed8',
+            'start' => '#1d4ed8',
+            'end' => '#1e3a8a',
+            'accent' => '#2563eb',
             'soft' => '#dbeafe',
-            'soft_border' => '#93c5fd',
-            'accent_rgb' => '29, 78, 216',
-            'accent_strong_rgb' => '23, 37, 84',
+            'soft_border' => '#bfdbfe',
+            'accent_rgb' => '37, 99, 235',
+            'accent_strong_rgb' => '30, 58, 138',
         ],
     };
 @endphp
