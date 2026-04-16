@@ -307,16 +307,13 @@
                                 </a>
                             </div>
                         </div>
-                    @endif
-
-                    <!-- Buat Permohonan - Only if no existing application -->
-                    @if(!$myApp)
-                        <a href="{{ route('permohonan.create') }}" class="flex items-center px-4 py-3 rounded-lg ml-4 {{ request()->routeIs('permohonan.create') ? $theme['activeBg'].' text-white' : $theme['subText'].' hover:text-white '.$theme['hoverBg'] }} transition text-sm">
+                    @else
+                        <span class="flex items-center px-4 py-3 rounded-lg ml-4 {{ $theme['mutedSubText'] }} transition text-sm cursor-not-allowed opacity-75" title="Fasa serahan dokumen hanya boleh diakses selepas permohonan diluluskan.">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>
                             </svg>
-                            <span>{{ __('ui.new_application') }}</span>
-                        </a>
+                            <span>Fasa Serahan Dokumen</span>
+                        </span>
                     @endif
                 @endif
 
@@ -348,7 +345,7 @@
     </div>
 
     <!-- Main Content -->
-    <div id="main" class="ml-64 sidebar-transition">
+    <div id="main" class="ml-64 sidebar-transition min-h-screen flex flex-col">
         <!-- Top Navigation Bar -->
         <nav class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
             <div class="px-6 py-4 flex items-center justify-between">
@@ -419,7 +416,7 @@
         </nav>
 
         <!-- Page Content -->
-        <main class="p-6">
+        <main class="p-6 flex-1">
             @if (session('success'))
                 <div class="mb-6 bg-green-50 border border-green-200 rounded-lg p-4 flex items-start">
                     <svg class="w-5 h-5 text-green-600 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
@@ -436,7 +433,7 @@
         </main>
 
         <!-- Footer -->
-        <footer class="bg-white border-t border-gray-200 mt-12">
+        <footer class="bg-white border-t border-gray-200 mt-auto">
             <div class="px-6 py-8">
                 <div class="mb-8 flex justify-center">
                     <div class="max-w-3xl text-center">

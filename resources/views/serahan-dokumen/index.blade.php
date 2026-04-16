@@ -287,7 +287,6 @@
                     <div>
                         <p class="serahan-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Jumlah Dokumen</p>
                         <p class="mt-3 text-3xl font-bold text-slate-900">{{ $documents->count() }}</p>
-                        <p class="mt-2 text-sm text-slate-500">Jumlah dokumen wajib bagi milestone semasa.</p>
                     </div>
                 </div>
             </div>
@@ -366,7 +365,6 @@
                     <div>
                         <p class="serahan-section-label text-xs font-semibold uppercase tracking-[0.2em]">Senarai Dokumen</p>
                         <h2 class="mt-1 text-2xl font-bold text-slate-900">Dokumen Milestone {{ $currentMilestone }}%</h2>
-                        <p class="mt-1 text-sm text-slate-500">Aliran muat turun template, muat naik, semakan, dan keputusan adalah sama seperti modul perjanjian.</p>
                     </div>
                     <div class="serahan-role-outline inline-flex items-center rounded-full px-4 py-2 text-sm font-medium">
                         {{ $participantTotal }} dokumen diperlukan
