@@ -40,7 +40,7 @@ class SerahanDokumenController extends Controller
             'activeMilestone' => $activeMilestone,
             'isInteractiveMilestone' => $selectedMilestone === $activeMilestone,
             'isStaff' => $role !== 'participant',
-            'canVerifySerahan' => $role === 'admin',
+            'canVerifySerahan' => $role === 'sekretariat',
         ]);
     }
 
@@ -135,12 +135,8 @@ class SerahanDokumenController extends Controller
 
         $role = Auth::user()?->role;
 
-        if (in_array($role, ['participant', 'sekretariat', 'ketua_pmo', 'pengarah', 'panel_penilai'], true)) {
-            return back()->with('error', 'Peranan semasa hanya boleh melihat serahan dokumen.');
-        }
-
-        if ($role !== 'admin') {
-            return back()->with('error', 'Hanya admin boleh mengesahkan dokumen serahan.');
+        if ($role !== 'sekretariat') {
+            return back()->with('error', 'Hanya sekretariat boleh mengesahkan dokumen serahan.');
         }
 
         if (!$document->hasUpload()) {
@@ -170,6 +166,58 @@ class SerahanDokumenController extends Controller
         $this->syncPermohonanStatus($permohonan->fresh('serahanDocuments'));
 
         return back()->with('success', 'Status dokumen berjaya dikemaskini.');
+    }
+
+    public function pengesahanKetuaPmo(Request $request, Permohonan $permohonan): RedirectResponse
+    {
+        $this->authorize('view', $permohonan);
+        $this->ensureModuleAccessAllowed($permohonan);
+
+        abort_unless(Auth::user()?->role === 'ketua_pmo', 403);
+        abort_unless(in_array($permohonan->status, ['Semakan Serahan 50%', 'Semakan Serahan 100%'], true), 422, 'Tindakan tidak sah untuk status semasa.');
+
+        $milestone = $this->resolveCurrentMilestone($permohonan);
+        $documents = $permohonan->serahanDocuments()
+            ->where('milestone', $milestone)
+            ->whereIn('document_key', $this->definitionKeys())
+            ->get();
+
+        $participantDocs = $documents->where('required_uploader', 'participant');
+        abort_unless($participantDocs->every(fn (SerahanDocument $doc) => $doc->verification_status === 'lulus'), 422, 'Semua dokumen mesti disahkan lulus oleh sekretariat terlebih dahulu.');
+
+        $validated = $request->validate([
+            'keputusan' => 'required|in:lulus,tolak',
+            'ulasan' => 'required_if:keputusan,tolak|nullable|string|max:2000',
+        ]);
+
+        $newStatus = $validated['keputusan'] === 'lulus'
+            ? ($milestone === 50 ? 'Menunggu Dokumen Serahan 100%' : 'Selesai Serahan Dokumen')
+            : $this->statusTolak($milestone);
+
+        $notes = $validated['keputusan'] === 'lulus'
+            ? ($validated['ulasan'] ?: 'Dokumen serahan diluluskan oleh Ketua PMO.')
+            : $validated['ulasan'];
+
+        $permohonan->update([
+            'status' => $newStatus,
+            'catatan_penolakan' => $validated['keputusan'] === 'tolak' ? $validated['ulasan'] : null,
+        ]);
+
+        StatusHistory::create([
+            'permohonan_id' => $permohonan->id,
+            'old_status' => $this->statusSemakan($milestone),
+            'new_status' => $newStatus,
+            'changed_by' => Auth::id(),
+            'notes' => $notes,
+            'created_at' => now(),
+        ]);
+
+        return back()->with(
+            'success',
+            $validated['keputusan'] === 'lulus'
+                ? 'Dokumen serahan telah diluluskan.'
+                : 'Dokumen serahan telah dipulangkan untuk pembetulan.'
+        );
     }
 
     public function downloadUploaded(Permohonan $permohonan, SerahanDocument $document)
@@ -306,11 +354,7 @@ class SerahanDokumenController extends Controller
         } elseif (!$allParticipantUploaded || !$participantSubmitted) {
             $newStatus = $this->statusMenunggu($milestone);
         } elseif ($allParticipantUploaded && $allVerified) {
-            if ($milestone === 50) {
-                $newStatus = 'Menunggu Dokumen Serahan 100%';
-            } else {
-                $newStatus = 'Selesai Serahan Dokumen';
-            }
+            $newStatus = $this->statusSemakan($milestone);
         } elseif ($allParticipantUploaded) {
             $newStatus = $this->statusSemakan($milestone);
         }

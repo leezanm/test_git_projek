@@ -74,6 +74,10 @@ class PerjanjianController extends Controller
             if (Auth::user()?->role !== 'sekretariat') {
                 return $this->uploadErrorResponse($request, 'Hanya sekretariat boleh memuat naik dokumen ini.', 403);
             }
+
+            if ($permohonan->status !== 'Menunggu Surat Tawaran') {
+                return $this->uploadErrorResponse($request, 'Surat tawaran hanya boleh dimuat naik selepas kelulusan Ketua PMO.', 422);
+            }
         } else {
             return $this->uploadErrorResponse($request, 'Dokumen ini tidak boleh dimuat naik untuk peranan semasa.', 422);
         }
@@ -125,7 +129,7 @@ class PerjanjianController extends Controller
         $this->ensureModuleAccessAllowed($permohonan);
         $this->ensureDocumentOwnership($permohonan, $document);
 
-        if (Auth::user()?->role === 'participant') {
+        if (Auth::user()?->role !== 'sekretariat') {
             return back()->with('error', 'Hanya sekretariat boleh mengesahkan dokumen.');
         }
 
@@ -156,6 +160,49 @@ class PerjanjianController extends Controller
         $this->syncPermohonanStatus($permohonan->fresh('perjanjianDocuments'));
 
         return back()->with('success', 'Status dokumen berjaya dikemaskini.');
+    }
+
+    public function pengesahanKetuaPmo(Request $request, Permohonan $permohonan): RedirectResponse
+    {
+        $this->authorize('view', $permohonan);
+        $this->ensureModuleAccessAllowed($permohonan);
+
+        abort_unless(Auth::user()?->role === 'ketua_pmo', 403);
+        abort_unless($permohonan->status === 'Menunggu Surat Tawaran MKN', 422, 'Tindakan tidak sah untuk status semasa.');
+
+        $validated = $request->validate([
+            'keputusan' => 'required|in:lulus,tolak',
+            'ulasan' => 'required_if:keputusan,tolak|nullable|string|max:2000',
+        ]);
+
+        $newStatus = $validated['keputusan'] === 'lulus'
+            ? 'Menunggu Surat Tawaran'
+            : 'Ditolak (Pembetulan)';
+
+        $notes = $validated['keputusan'] === 'lulus'
+            ? ($validated['ulasan'] ?: 'Dokumen perjanjian diluluskan oleh Ketua PMO.')
+            : $validated['ulasan'];
+
+        $permohonan->update([
+            'status' => $newStatus,
+            'catatan_penolakan' => $validated['keputusan'] === 'tolak' ? $validated['ulasan'] : null,
+        ]);
+
+        StatusHistory::create([
+            'permohonan_id' => $permohonan->id,
+            'old_status' => 'Menunggu Surat Tawaran MKN',
+            'new_status' => $newStatus,
+            'changed_by' => Auth::id(),
+            'notes' => $notes,
+            'created_at' => now(),
+        ]);
+
+        return back()->with(
+            'success',
+            $validated['keputusan'] === 'lulus'
+                ? 'Dokumen perjanjian telah diluluskan dan dihantar ke fasa surat tawaran.'
+                : 'Dokumen perjanjian telah dipulangkan untuk pembetulan.'
+        );
     }
 
     public function downloadUploaded(Permohonan $permohonan, PerjanjianDocument $document)
@@ -298,7 +345,9 @@ class PerjanjianController extends Controller
         } elseif (!$allParticipantUploaded || !$participantSubmitted) {
             $newStatus = 'Menunggu Dokumen Perjanjian';
         } elseif ($allUploaded && $allVerified && !$allSecretariatUploaded) {
-            $newStatus = 'Menunggu Surat Tawaran';
+            $newStatus = $permohonan->status === 'Menunggu Surat Tawaran'
+                ? 'Menunggu Surat Tawaran'
+                : 'Menunggu Surat Tawaran MKN';
         } elseif ($allUploaded && $allVerified) {
             $newStatus = 'Selesai Perjanjian';
         } elseif ($allUploaded) {

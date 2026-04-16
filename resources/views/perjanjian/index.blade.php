@@ -281,6 +281,13 @@
 
     $progressPercent = $participantTotal > 0 ? round(($participantUploaded / $participantTotal) * 100) : 0;
     $isAdminRole = auth()->user()?->role === 'admin';
+    $canVerifyDocuments = auth()->user()?->role === 'sekretariat';
+    $canApprovePerjanjian = auth()->user()?->role === 'ketua_pmo' && $permohonan->status === 'Menunggu Surat Tawaran MKN';
+    $currentStatusLabel = match ($permohonan->status) {
+        'Menunggu Surat Tawaran MKN' => 'Menunggu Kelulusan Ketua PMO',
+        'Menunggu Surat Tawaran' => 'Menunggu Surat Tawaran',
+        default => $permohonan->status,
+    };
 
     $rolePalette = match (auth()->user()?->role) {
         'admin' => [
@@ -348,7 +355,7 @@
                     <h1 class="text-3xl font-bold lg:text-4xl">Fasa Perjanjian</h1>
                     <p class="mt-2 text-xl text-white/85">{{ $permohonan->tajuk_cadangan }} • {{ $permohonan->nama_syarikat }}</p>
                     <div class="perjanjian-role-chip mt-5 inline-flex items-center rounded-full border px-4 py-2 text-sm text-white/95">
-                        Status permohonan semasa: <span class="ml-2 font-semibold">{{ in_array($permohonan->status, ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true) ? 'Menunggu Surat Tawaran' : $permohonan->status }}</span>
+                        Status permohonan semasa: <span class="ml-2 font-semibold">{{ $currentStatusLabel }}</span>
                     </div>
                 </div>
 
@@ -371,6 +378,27 @@
         @if (session('error'))
             <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 shadow-sm">
                 {{ session('error') }}
+            </div>
+        @endif
+
+        @if ($permohonan->is_perjanjian_correction && $permohonan->catatan_penolakan)
+            <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 shadow-sm">
+                <p class="text-sm font-semibold">Perjanjian perlu pembetulan</p>
+                <p class="mt-1 text-sm">{{ $permohonan->catatan_penolakan }}</p>
+            </div>
+        @endif
+
+        @if ($canApprovePerjanjian)
+            <div class="rounded-[26px] border border-fuchsia-100 bg-white p-5 shadow-sm">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p class="perjanjian-section-label text-xs font-semibold uppercase tracking-[0.2em]">Kelulusan Ketua PMO</p>
+                        <p class="mt-2 text-sm text-slate-600">Semua dokumen peserta telah disemak oleh sekretariat. Sila buat keputusan untuk meneruskan ke fasa surat tawaran atau kembalikan dokumen untuk pembetulan.</p>
+                    </div>
+                    <button type="button" onclick="document.getElementById('modal-perjanjian-pengesahan').classList.remove('hidden')" class="perjanjian-role-action inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold text-white transition">
+                        Kemaskini Kelulusan
+                    </button>
+                </div>
             </div>
         @endif
 
@@ -534,7 +562,7 @@
                                     </div>
                                 </div>
 
-                                @if (auth()->user()?->role === 'sekretariat')
+                                @if (auth()->user()?->role === 'sekretariat' && $permohonan->status === 'Menunggu Surat Tawaran')
                                     <form action="{{ route('perjanjian.upload', [$permohonan->id, $doc->id]) }}" method="POST" enctype="multipart/form-data" class="js-auto-upload-form mt-6 border-t border-slate-200 pt-5" data-document-id="{{ $doc->id }}">
                                         @csrf
                                         <div data-role="upload-panel" class="perjanjian-upload-panel rounded-[24px] border border-dashed border-slate-300 bg-slate-50 p-4">
@@ -618,7 +646,7 @@
                         </div>
 
                         <div class="mt-5 flex flex-wrap gap-3">
-                            @if ($doc->template_filename)
+                            @if ($doc->template_filename && !in_array(auth()->user()?->role, ['sekretariat', 'ketua_pmo'], true))
                                 <a href="{{ route('perjanjian.template.download', [$permohonan->id, $doc->id]) }}" class="perjanjian-role-action inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition">
                                     Muat Turun Template
                                 </a>
@@ -666,8 +694,8 @@
                             </form>
                         @endif
 
-                        @if ($isStaff && $doc->uploaded_file_path)
-                            <form action="{{ route('perjanjian.verify', [$permohonan->id, $doc->id]) }}" method="POST" class="mt-4 space-y-2 border-t pt-4">
+                        @if ($canVerifyDocuments && $doc->uploaded_file_path && in_array($doc->verification_status, [null, 'menunggu'], true))
+                            <form action="{{ route('perjanjian.verify', [$permohonan->id, $doc->id]) }}" method="POST" class="js-verification-form mt-4 space-y-2 border-t pt-4">
                                 @csrf
                                 @method('PATCH')
                                 <textarea name="verification_note" rows="2" placeholder="Catatan (wajib jika tolak)" class="w-full text-xs border border-gray-300 rounded p-2"></textarea>
@@ -686,9 +714,45 @@
 </div>
 @endsection
 
+@if ($canApprovePerjanjian)
+<div id="modal-perjanjian-pengesahan" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-1">Kelulusan Perjanjian — Ketua PMO</h3>
+        <p class="text-sm text-gray-500 mb-4">Keputusan ini akan menentukan sama ada sekretariat boleh meneruskan penyediaan surat tawaran.</p>
+        <form action="{{ route('perjanjian.pengesahan', $permohonan->id) }}" method="POST">
+            @csrf
+            @method('PATCH')
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Keputusan <span class="text-red-500">*</span></label>
+                <div class="flex gap-6">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="keputusan" value="lulus" class="w-4 h-4 text-green-600" required>
+                        <span class="text-green-700 font-semibold">Lulus</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="keputusan" value="tolak" class="w-4 h-4 text-red-600">
+                        <span class="text-red-700 font-semibold">Tidak Lulus</span>
+                    </label>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Ulasan</label>
+                <textarea name="ulasan" rows="4" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-fuchsia-400 outline-none" placeholder="Masukkan ulasan atau sebab keputusan..."></textarea>
+                <p class="text-xs text-gray-400 mt-1">Wajib diisi jika memilih Tidak Lulus.</p>
+            </div>
+            <div class="flex gap-3 justify-end">
+                <button type="button" onclick="document.getElementById('modal-perjanjian-pengesahan').classList.add('hidden')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">Batal</button>
+                <button type="submit" class="px-4 py-2 bg-fuchsia-600 text-white rounded-lg hover:bg-fuchsia-700 text-sm">Simpan Keputusan</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
+
 @section('extra_js')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        const verificationScrollKey = 'perjanjian-verification-scroll:' + window.location.pathname + window.location.search;
         const alertBox = document.getElementById('perjanjian-alert');
         const uploadedCount = document.getElementById('uploaded-count');
         const verifiedCount = document.getElementById('verified-count');
@@ -699,6 +763,22 @@
         const submitButton = document.getElementById('participant-submit-button');
         const submitHelp = document.getElementById('participant-submit-help');
         const submittedNotice = document.getElementById('participant-submitted-notice');
+
+        const savedVerificationScroll = sessionStorage.getItem(verificationScrollKey);
+
+        if (savedVerificationScroll !== null) {
+            const scrollTop = Number(savedVerificationScroll);
+
+            sessionStorage.removeItem(verificationScrollKey);
+
+            window.requestAnimationFrame(function () {
+                window.scrollTo({ top: Number.isFinite(scrollTop) ? scrollTop : 0, behavior: 'auto' });
+
+                window.requestAnimationFrame(function () {
+                    window.scrollTo({ top: Number.isFinite(scrollTop) ? scrollTop : 0, behavior: 'auto' });
+                });
+            });
+        }
 
         const statusStyles = {
             belum_muat_naik: 'bg-gray-100 text-gray-700',
@@ -958,6 +1038,12 @@
                 }
 
                 uploadDocument(form, fileInput);
+            });
+        });
+
+        document.querySelectorAll('.js-verification-form').forEach(function (form) {
+            form.addEventListener('submit', function () {
+                sessionStorage.setItem(verificationScrollKey, String(window.scrollY || window.pageYOffset || 0));
             });
         });
     });

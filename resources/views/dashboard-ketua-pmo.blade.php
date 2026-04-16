@@ -57,9 +57,9 @@
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div class="dashboard-stat-card rounded-[24px] border border-rose-100 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-700">Menunggu Pengesahan</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-700">Menunggu Keputusan</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['untuk_disahkan'] }}</p>
-            <p class="mt-2 text-sm text-slate-500">Permohonan yang sedang menunggu keputusan peringkat anda.</p>
+            <p class="mt-2 text-sm text-slate-500">Permohonan dan perjanjian yang sedang menunggu keputusan peringkat anda.</p>
         </div>
         <div class="dashboard-stat-card rounded-[24px] border border-fuchsia-100 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-fuchsia-700">Surat Tawaran</p>
