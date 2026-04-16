@@ -105,8 +105,8 @@
                 </div>
                 <a href="{{ route('admin.users.index') }}" class="text-sm font-semibold text-slate-700 hover:text-slate-900">Urus Akaun</a>
             </div>
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-sm">
+            <div class="dashboard-record-table-wrap">
+                <table class="dashboard-record-table text-sm">
                     <thead class="dashboard-table-head bg-slate-50 text-slate-600">
                         <tr>
                             <th class="px-6 py-3 text-left font-semibold">Nama</th>
@@ -117,9 +117,14 @@
                     <tbody class="divide-y divide-slate-100">
                         @foreach($latestUsers as $user)
                             <tr>
-                                <td class="px-6 py-4 text-slate-900">{{ $user->name }}</td>
-                                <td class="px-6 py-4 text-slate-600">{{ $user->role_label }}</td>
-                                <td class="px-6 py-4 text-slate-600">{{ $user->created_at?->format('d/m/Y') }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="dashboard-record-title">{{ $user->name }}</div>
+                                </td>
+                                <td class="px-6 py-4"><span class="dashboard-record-chip">{{ $user->role_label }}</span></td>
+                                <td class="px-6 py-4">
+                                    <div class="dashboard-record-title">{{ $user->created_at?->format('d/m/Y') }}</div>
+                                    <div class="dashboard-record-meta">{{ $user->created_at?->diffForHumans() }}</div>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -132,8 +137,8 @@
                 <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Permohonan</p>
                 <h3 class="mt-1 text-xl font-bold text-slate-900">Permohonan Terbaru</h3>
             </div>
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-sm">
+            <div class="dashboard-record-table-wrap">
+                <table class="dashboard-record-table text-sm">
                     <thead class="dashboard-table-head bg-slate-50 text-slate-600">
                         <tr>
                             <th class="px-6 py-3 text-left font-semibold">Syarikat</th>
@@ -145,14 +150,20 @@
                     <tbody class="divide-y divide-slate-100">
                         @foreach($latestPermohonan as $item)
                             <tr>
-                                <td class="px-6 py-4 text-slate-900">{{ $item->nama_syarikat }}</td>
-                                <td class="px-6 py-4 text-slate-600">{{ $item->status }}</td>
-                                <td class="px-6 py-4 text-slate-600">{{ $item->created_at?->format('d/m/Y') }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="dashboard-record-title">{{ $item->nama_syarikat }}</div>
+                                    <div class="dashboard-record-meta">{{ $item->tajuk_cadangan }}</div>
+                                </td>
+                                <td class="px-6 py-4"><span class="dashboard-record-chip">{{ in_array($item->status, ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true) ? 'Menunggu Surat Tawaran' : $item->status }}</span></td>
+                                <td class="px-6 py-4">
+                                    <div class="dashboard-record-title">{{ $item->created_at?->format('d/m/Y') }}</div>
+                                    <div class="dashboard-record-meta">{{ $item->created_at?->diffForHumans() }}</div>
+                                </td>
                                 <td class="px-6 py-4">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <a href="{{ route('permohonan.show', $item->id) }}" class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200">Butiran</a>
+                                        <a href="{{ route('permohonan.show', $item->id) }}" class="dashboard-record-button bg-slate-100 text-slate-700 hover:bg-slate-200">Butiran</a>
                                         @if(in_array($item->status, $serahanViewableStatuses, true))
-                                            <a href="{{ route('serahan.index', $item->id) }}" class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">Serahan</a>
+                                            <a href="{{ route('serahan.index', $item->id) }}" class="dashboard-record-button bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Serahan</a>
                                         @endif
                                     </div>
                                 </td>

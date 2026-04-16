@@ -44,8 +44,9 @@ class PermohonanPolicy
             return true;
         }
 
-        // Participants can only update their own if still in Draf status
-        return $user->id === $permohonan->user_id && $permohonan->status === 'Draf';
+        // Participants can update their own draft or initial application rework submission.
+        return $user->id === $permohonan->user_id
+            && ($permohonan->status === 'Draf' || $permohonan->is_initial_application_rework);
     }
 
     /**

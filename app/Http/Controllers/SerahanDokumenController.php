@@ -361,7 +361,6 @@ class SerahanDokumenController extends Controller
             'Diluluskan',
             'Menunggu Dokumen Perjanjian',
             'Semakan Perjanjian',
-            'Ditolak (Pembetulan)',
             'Selesai Perjanjian',
             'Menunggu Dokumen Serahan 50%',
             'Semakan Serahan 50%',
@@ -370,7 +369,7 @@ class SerahanDokumenController extends Controller
             'Semakan Serahan 100%',
             'Ditolak (Pembetulan Serahan 100%)',
             'Selesai Serahan Dokumen',
-        ]), 403, 'Fasa Serahan Dokumen belum boleh diakses pada status semasa.');
+        ], true), 403, 'Fasa Serahan Dokumen belum boleh diakses pada status semasa.');
     }
 
     private function resolveSelectedMilestone(Request $request, int $defaultMilestone): int
@@ -458,6 +457,7 @@ class SerahanDokumenController extends Controller
             'status_key' => $this->documentStatusKey($document),
             'status_label' => $this->documentStatusLabel($document),
             'uploaded_at' => $document->uploaded_at?->format('d/m/Y H:i'),
+            'uploaded_original_name' => $document->uploaded_original_name,
             'verification_note' => $document->verification_note,
             'preview_url' => $document->hasUpload()
                 ? route('serahan.document.preview', [$permohonan->id, $document->id])

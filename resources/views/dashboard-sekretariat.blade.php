@@ -94,7 +94,7 @@
                         <p class="mt-1 text-sm text-slate-500">{{ $item->nama_syarikat }}</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
-                        <span class="inline-flex rounded-full px-3 py-1.5 text-xs font-semibold {{ $statusClasses[$item->status] ?? 'bg-slate-100 text-slate-700' }}">{{ $item->status }}</span>
+                        <span class="inline-flex rounded-full px-3 py-1.5 text-xs font-semibold {{ $statusClasses[$item->status] ?? 'bg-slate-100 text-slate-700' }}">{{ in_array($item->status, ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true) ? 'Menunggu Surat Tawaran' : $item->status }}</span>
                         <a href="{{ route('permohonan.show', $item->id) }}" class="inline-flex items-center rounded-full bg-teal-50 px-4 py-2 text-xs font-semibold text-teal-700 transition hover:bg-teal-100">Lihat Butiran</a>
                         @if(in_array($item->status, $serahanViewableStatuses, true))
                             <a href="{{ route('serahan.index', $item->id) }}" class="inline-flex items-center rounded-full bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">Lihat Serahan</a>

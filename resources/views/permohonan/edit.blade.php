@@ -6,6 +6,9 @@
 @endsection
 
 @section('content')
+@php
+    $canEditApplication = $permohonan->status === 'Draf' || $permohonan->is_initial_application_rework;
+@endphp
 <div class="container mx-auto px-4 py-6 permohonan-form-page">
     <div class="mb-6">
         <h1 class="text-3xl font-bold text-gray-900">Edit Permohonan - POC PQC</h1>
@@ -22,7 +25,7 @@
         </div>
     @endif
 
-    @if($permohonan->status !== 'Draf')
+    @if (! $canEditApplication)
         <div class="mb-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
             <h3 class="text-yellow-800 font-semibold mb-2">⚠️ Permohonan Terkunci</h3>
             <p class="text-yellow-700 text-sm">Permohonan anda yang berstatus "{{ $permohonan->status === 'Baru' ? 'Telah Dihantar' : ($permohonan->status === 'Sedang Diproses' ? 'Sedang Diproses' : $permohonan->status) }}" tidak boleh diubah. Anda hanya boleh melihat butiran permohonan anda.</p>
@@ -87,14 +90,14 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }}>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6" {{ ! $canEditApplication ? 'disabled' : '' }}>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Tahun Penubuhan Syarikat *</label>
-                        <input type="number" name="tahun_penubuhan" value="{{ old('tahun_penubuhan', $permohonan->tahun_penubuhan) }}" min="1900" max="{{ date('Y') }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <input type="number" name="tahun_penubuhan" value="{{ old('tahun_penubuhan', $permohonan->tahun_penubuhan) }}" min="1900" max="{{ date('Y') }}" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Kategori Syarikat *</label>
-                        <select name="kategori_syarikat" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <select name="kategori_syarikat" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                             <option value="">-- Pilih Kategori --</option>
                             @foreach (['Bumiputera', 'GLC', 'Akademik', 'Badan Berkanun', 'Agensi Kerajaan', 'Lain-lain'] as $kategori)
                                 <option value="{{ $kategori }}" {{ old('kategori_syarikat', $permohonan->kategori_syarikat) === $kategori ? 'selected' : '' }}>{{ $kategori }}</option>
@@ -105,12 +108,12 @@
 
                 <div class="mb-6">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Bidang Perniagaan *</label>
-                    <input type="text" name="bidang_perniagaan" value="{{ old('bidang_perniagaan', $permohonan->bidang_perniagaan) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                    <input type="text" name="bidang_perniagaan" value="{{ old('bidang_perniagaan', $permohonan->bidang_perniagaan) }}" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                 </div>
 
                 <div class="mb-6">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Alamat Syarikat (Berdaftar) *</label>
-                    <textarea name="alamat_syarikat" rows="3" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('alamat_syarikat', $permohonan->alamat_syarikat) }}</textarea>
+                    <textarea name="alamat_syarikat" rows="3" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('alamat_syarikat', $permohonan->alamat_syarikat) }}</textarea>
                 </div>
 
                 <div class="border-t-2 pt-6 mt-6">
@@ -119,33 +122,33 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Nama *</label>
-                        <input type="text" name="ketua_nama" value="{{ old('ketua_nama', $permohonan->ketua_nama) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <input type="text" name="ketua_nama" value="{{ old('ketua_nama', $permohonan->ketua_nama) }}" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">No. KP *</label>
-                        <input type="text" name="ketua_nokp" maxlength="12" value="{{ old('ketua_nokp', $permohonan->ketua_nokp) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <input type="text" name="ketua_nokp" maxlength="12" value="{{ old('ketua_nokp', $permohonan->ketua_nokp) }}" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Jawatan *</label>
-                        <input type="text" name="ketua_jawatan" value="{{ old('ketua_jawatan', $permohonan->ketua_jawatan) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <input type="text" name="ketua_jawatan" value="{{ old('ketua_jawatan', $permohonan->ketua_jawatan) }}" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">E-mel *</label>
-                        <input type="email" name="ketua_emel" value="{{ old('ketua_emel', $permohonan->ketua_emel) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <input type="email" name="ketua_emel" value="{{ old('ketua_emel', $permohonan->ketua_emel) }}" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">No. Telefon (Pejabat)*</label>
-                        <input type="text" name="ketua_telefon" value="{{ old('ketua_telefon', $permohonan->ketua_telefon) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <input type="text" name="ketua_telefon" value="{{ old('ketua_telefon', $permohonan->ketua_telefon) }}" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">No. Telefon (Bimbit)*</label>
-                        <input type="text" name="ketua_hp" value="{{ old('ketua_hp', $permohonan->ketua_hp) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <input type="text" name="ketua_hp" value="{{ old('ketua_hp', $permohonan->ketua_hp) }}" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                 </div>
 
@@ -161,38 +164,41 @@
                         <div class="ahli-item bg-gray-50 p-6 rounded-lg border border-gray-200">
                             <div class="flex justify-between items-center mb-4">
                                 <h4 class="text-lg font-semibold text-gray-900">Ahli Projek #{{ $index + 1 }}</h4>
-                                <button type="button" class="remove-ahli px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 text-sm" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }}>
+                                <button type="button" class="remove-ahli px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 text-sm" {{ ! $canEditApplication ? 'disabled' : '' }}>
                                     Buang
                                 </button>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Nama</label>
-                                    <input type="text" name="ahli_nama[]" value="{{ $ahli->nama }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                                    <input type="text" name="ahli_nama[]" value="{{ $ahli->nama }}" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">No. KP</label>
-                                    <input type="text" name="ahli_nokp[]" maxlength="12" value="{{ $ahli->nokp }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                                    <input type="text" name="ahli_nokp[]" maxlength="12" value="{{ $ahli->nokp }}" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Jawatan</label>
-                                    <input type="text" name="ahli_jawatan[]" value="{{ $ahli->jawatan }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                                    <input type="text" name="ahli_jawatan[]" value="{{ $ahli->jawatan }}" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">E-mel</label>
-                                    <input type="email" name="ahli_emel[]" value="{{ $ahli->emel }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                                    <input type="email" name="ahli_emel[]" value="{{ $ahli->emel }}" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">No. H/P</label>
-                                    <input type="text" name="ahli_hp[]" value="{{ $ahli->hp }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                                    <input type="text" name="ahli_hp[]" value="{{ $ahli->hp }}" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                                 </div>
                             </div>
 
                             {{-- CV field --}}
                             <div class="mt-4">
                                 <label class="block text-sm font-medium text-gray-700 mb-2">CV (PDF, maks 5MB)</label>
+                                @php
+                                    $cvFilename = $ahli->cv_path ? basename($ahli->cv_path) : null;
+                                @endphp
                                 @if($ahli->cv_path)
                                     <div class="mb-2">
                                         <a href="{{ route('permohonan.ahli-cv', [$permohonan, $ahli]) }}" target="_blank"
@@ -206,12 +212,15 @@
                                     </div>
                                 @endif
                                 <input type="hidden" name="ahli_cv_existing[]" value="{{ $ahli->cv_path }}">
-                                @if($permohonan->status === 'Draf')
-                                    <input type="file" name="ahli_cv[]" accept=".pdf"
-                                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                @if($canEditApplication)
+                                    <div class="cv-file-picker w-full rounded-lg border border-gray-300 px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
+                                        <input type="file" name="ahli_cv[]" accept=".pdf" class="sr-only" data-role="cv-file-input">
+                                        <label class="cv-file-trigger" data-role="cv-file-trigger">Choose File</label>
+                                        <span class="cv-file-name truncate text-sm text-gray-500" data-role="cv-file-name">{{ $cvFilename ?? 'No file chosen' }}</span>
+                                    </div>
                                     <p class="text-xs text-gray-500 mt-1">Biarkan kosong jika tidak ingin tukar CV.</p>
                                 @else
-                                    <p class="text-xs text-gray-400 mt-1">CV tidak boleh ditukar kerana status bukan Draf.</p>
+                                    <p class="text-xs text-gray-400 mt-1">CV tidak boleh ditukar kerana permohonan sedang terkunci.</p>
                                 @endif
                             </div>
                         </div>
@@ -219,7 +228,7 @@
                     @endforelse
                 </div>
 
-                <button type="button" id="tambahAhliBtn" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 {{ $permohonan->status !== 'Draf' ? 'opacity-50 cursor-not-allowed' : '' }}">
+                <button type="button" id="tambahAhliBtn" {{ ! $canEditApplication ? 'disabled' : '' }} class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 {{ ! $canEditApplication ? 'opacity-50 cursor-not-allowed' : '' }}">
                     + Tambah Ahli Projek
                 </button>
                 </div>
@@ -232,7 +241,7 @@
 
                 <div class="mb-6">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Pengalaman & Latar Belakang</label>
-                    <textarea name="pengalaman_teknologi_kuantum" rows="6" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('pengalaman_teknologi_kuantum', $permohonan->pengalaman_teknologi_kuantum) }}</textarea>
+                    <textarea name="pengalaman_teknologi_kuantum" rows="6" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('pengalaman_teknologi_kuantum', $permohonan->pengalaman_teknologi_kuantum) }}</textarea>
                 </div>
 
                 <label class="block text-sm font-medium text-gray-700 mb-4">Tempoh penglibatan syarikat dalam Kriptografi / Keselamatan Siber</label>
@@ -240,17 +249,47 @@
                 <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
                     <div>
                         <label for="tempoh_tahun_penglibatan" class="text-sm font-medium text-gray-700 mb-2">Tahun</label>
-                        <input type="text" id="tempoh_tahun_penglibatan" name="tempoh_tahun_penglibatan" value="{{ old('tempoh_tahun_penglibatan', floor($permohonan->tahun_penglibatan)) }}" placeholder="Tahun" pattern="\d+" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-300 {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <input type="text" id="tempoh_tahun_penglibatan" name="tempoh_tahun_penglibatan" value="{{ old('tempoh_tahun_penglibatan', floor($permohonan->tahun_penglibatan)) }}" placeholder="Tahun" pattern="\d+" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-300 {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                     <div>
                         <label for="tempoh_bulan_penglibatan" class="text-sm font-medium text-gray-700 mb-2">Bulan</label>
-                        <input type="text" id="tempoh_bulan_penglibatan" name="tempoh_bulan_penglibatan" value="{{ old('tempoh_bulan_penglibatan', floor($permohonan->bulan_penglibatan)) }}" placeholder="Bulan" pattern="\d+" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-300 {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <input type="text" id="tempoh_bulan_penglibatan" name="tempoh_bulan_penglibatan" value="{{ old('tempoh_bulan_penglibatan', floor($permohonan->bulan_penglibatan)) }}" placeholder="Bulan" pattern="\d+" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-300 {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                 </div>
 
                 <div class="mb-6">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Pengalaman dalam Bidang Teknologi Kuantum</label>
                     <p class="text-xs text-gray-600 mb-4">Penglibatan Projek berkaitan Kriptografi / Keselamatan Siber</p>
+                    @php
+                        $oldProjectYears = old('tahun_penglibatan');
+                        $oldProjectNames = old('nama_projek');
+                        $oldProjectStatuses = old('status_projek');
+
+                        if (is_array($oldProjectYears) || is_array($oldProjectNames) || is_array($oldProjectStatuses)) {
+                            $projectRowCount = max(count($oldProjectYears ?? []), count($oldProjectNames ?? []), count($oldProjectStatuses ?? []), 1);
+                            $projects = [];
+
+                            for ($i = 0; $i < $projectRowCount; $i++) {
+                                $projects[] = [
+                                    'tahun' => ($oldProjectYears ?? [])[$i] ?? '',
+                                    'nama' => ($oldProjectNames ?? [])[$i] ?? '',
+                                    'status' => ($oldProjectStatuses ?? [])[$i] ?? '',
+                                ];
+                            }
+                        } else {
+                            $projects = is_array($permohonan->projects_data)
+                                ? $permohonan->projects_data
+                                : (json_decode($permohonan->projects_data ?? '[]', true) ?? []);
+                        }
+
+                        if (empty($projects)) {
+                            $projects = [[
+                                'tahun' => '',
+                                'nama' => '',
+                                'status' => '',
+                            ]];
+                        }
+                    @endphp
 
                     <div class="overflow-x-auto border border-gray-300 rounded-lg">
                         <table class="w-full">
@@ -263,41 +302,36 @@
                                 </tr>
                             </thead>
                             <tbody id="projekContainer">
-                                @php
-                                    $projects = is_array($permohonan->projects_data)
-                                        ? $permohonan->projects_data
-                                        : (json_decode($permohonan->projects_data ?? '[]', true) ?? []);
-                                @endphp
                                 @forelse($projects as $project)
                                     <tr class="projek-item border-b border-gray-200 hover:bg-gray-50">
-                                        <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" value="{{ $project['tahun'] ?? '' }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
-                                        <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" value="{{ $project['nama'] ?? '' }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
-                                        <td class="px-4 py-3"><select name="status_projek[]" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                                        <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" value="{{ $project['tahun'] ?? '' }}" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
+                                        <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" value="{{ $project['nama'] ?? '' }}" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
+                                        <td class="px-4 py-3"><select name="status_projek[]" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                                             <option value="">Pilih Status</option>
                                             <option value="Aktif" {{ ($project['status'] ?? '') === 'Aktif' ? 'selected' : '' }}>Aktif</option>
                                             <option value="Tidak Aktif" {{ ($project['status'] ?? '') === 'Tidak Aktif' ? 'selected' : '' }}>Tidak Aktif</option>
                                             <option value="Selesai" {{ ($project['status'] ?? '') === 'Selesai' ? 'selected' : '' }}>Selesai</option>
                                         </select></td>
-                                        <td class="px-4 py-3 text-center"><button type="button" class="remove-projek px-3 py-1 text-red-600 hover:text-red-800 font-medium text-sm" {{ count($projects) <= 1 ? 'style=display:none' : '' }}>Buang</button></td>
+                                        <td class="px-4 py-3 text-center"><button type="button" class="remove-projek px-3 py-1 text-red-600 hover:text-red-800 font-medium text-sm {{ ! $canEditApplication ? 'opacity-50 cursor-not-allowed' : '' }}" {{ count($projects) <= 1 ? 'style=display:none' : '' }} {{ ! $canEditApplication ? 'disabled' : '' }}>Buang</button></td>
                                     </tr>
                                 @empty
                                     <tr class="projek-item border-b border-gray-200 hover:bg-gray-50">
-                                        <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
-                                        <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
-                                        <td class="px-4 py-3"><select name="status_projek[]" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                                        <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
+                                        <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}"></td>
+                                        <td class="px-4 py-3"><select name="status_projek[]" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                                             <option value="">Pilih Status</option>
                                             <option value="Aktif">Aktif</option>
                                             <option value="Tidak Aktif">Tidak Aktif</option>
                                             <option value="Selesai">Selesai</option>
                                         </select></td>
-                                        <td class="px-4 py-3 text-center"><button type="button" class="remove-projek px-3 py-1 text-red-600 hover:text-red-800 font-medium text-sm" style="display: none;">Buang</button></td>
+                                        <td class="px-4 py-3 text-center"><button type="button" class="remove-projek px-3 py-1 text-red-600 hover:text-red-800 font-medium text-sm {{ ! $canEditApplication ? 'opacity-50 cursor-not-allowed' : '' }}" style="display: none;" {{ ! $canEditApplication ? 'disabled' : '' }}>Buang</button></td>
                                     </tr>
                                 @endforelse
                             </tbody>
                         </table>
                     </div>
 
-                    <button type="button" id="tambahProjekBtn" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="mt-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm {{ $permohonan->status !== 'Draf' ? 'opacity-50 cursor-not-allowed' : '' }}">
+                    <button type="button" id="tambahProjekBtn" {{ ! $canEditApplication ? 'disabled' : '' }} class="mt-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm {{ ! $canEditApplication ? 'opacity-50 cursor-not-allowed' : '' }}">
                         + Tambah Baris Projek
                     </button>
                 </div>
@@ -309,13 +343,13 @@
 
                 <div class="mb-6">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Tajuk Cadangan POC PQC *</label>
-                    <input type="text" name="tajuk_cadangan" value="{{ old('tajuk_cadangan', $permohonan->tajuk_cadangan) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                    <input type="text" name="tajuk_cadangan" value="{{ old('tajuk_cadangan', $permohonan->tajuk_cadangan) }}" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Tahap TRL *</label>
-                        <select name="tahap_trl" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <select name="tahap_trl" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                             <option value="">-- Pilih Tahap TRL --</option>
                             @foreach ($tahapTRL as $trlValue => $trlLabel)
                                 <option value="{{ $trlValue }}" {{ old('tahap_trl', $permohonan->tahap_trl) === $trlValue ? 'selected' : '' }}>{{ $trlLabel }}</option>
@@ -333,10 +367,10 @@
                                 Rekod ini menggunakan skop projek lama. Sila pilih semula skop projek berdasarkan templat borang terkini.
                             </div>
                         @endif
-                        <div class="space-y-3 rounded-lg border border-gray-300 p-4 {{ $permohonan->status !== 'Draf' ? 'bg-gray-50' : '' }}">
+                        <div class="space-y-3 rounded-lg border border-gray-300 p-4 {{ ! $canEditApplication ? 'bg-gray-50' : '' }}">
                             @foreach ($skopProjek as $skop)
-                                <label class="flex items-start gap-3 text-sm text-gray-800 {{ $permohonan->status !== 'Draf' ? 'cursor-not-allowed opacity-80' : '' }}">
-                                    <input type="checkbox" name="skop_projek[]" value="{{ $skop }}" {{ in_array($skop, $selectedSkop, true) ? 'checked' : '' }} {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="mt-1 h-4 w-4 rounded border-gray-300 text-blue-700 focus:ring-blue-500 {{ $permohonan->status !== 'Draf' ? 'cursor-not-allowed' : '' }}">
+                                <label class="flex items-start gap-3 text-sm text-gray-800 {{ ! $canEditApplication ? 'cursor-not-allowed opacity-80' : '' }}">
+                                    <input type="checkbox" name="skop_projek[]" value="{{ $skop }}" {{ in_array($skop, $selectedSkop, true) ? 'checked' : '' }} {{ ! $canEditApplication ? 'disabled' : '' }} class="mt-1 h-4 w-4 rounded border-gray-300 text-blue-700 focus:ring-blue-500 {{ ! $canEditApplication ? 'cursor-not-allowed' : '' }}">
                                     <span>{{ $skop }}</span>
                                 </label>
                             @endforeach
@@ -352,17 +386,17 @@
 
                 <div class="mb-6">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Objektif Projek *</label>
-                    <textarea name="objektif_projek" rows="4" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('objektif_projek', $permohonan->objektif_projek) }}</textarea>
+                    <textarea name="objektif_projek" rows="4" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('objektif_projek', $permohonan->objektif_projek) }}</textarea>
                 </div>
 
                 <div class="mb-6">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Hasil Yang Dijangka *</label>
-                    <textarea name="hasil_dijangka" rows="4" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('hasil_dijangka', $permohonan->hasil_dijangka) }}</textarea>
+                    <textarea name="hasil_dijangka" rows="4" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('hasil_dijangka', $permohonan->hasil_dijangka) }}</textarea>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Kategori Cadangan *</label>
-                    <select name="kategori_cadangan" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                    <select name="kategori_cadangan" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                         <option value="">-- Pilih Kategori Cadangan --</option>
                         @foreach ($kategoriCadangan as $kategori)
                             <option value="{{ $kategori }}" {{ old('kategori_cadangan', $permohonan->kategori_cadangan) === $kategori ? 'selected' : '' }}>{{ $kategori }}</option>
@@ -379,11 +413,11 @@
                     <label class="block text-sm font-medium text-gray-700 mb-2">Perlukan Geran? *</label>
                     <div class="flex gap-6">
                         <label class="flex items-center">
-                            <input type="radio" name="perlukan_geran" value="1" {{ old('perlukan_geran', $permohonan->perlukan_geran) == 1 ? 'checked' : '' }} {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-4 h-4">
+                            <input type="radio" name="perlukan_geran" value="1" {{ old('perlukan_geran', $permohonan->perlukan_geran) == 1 ? 'checked' : '' }} {{ ! $canEditApplication ? 'disabled' : '' }} class="w-4 h-4">
                             <span class="ml-3">Ya</span>
                         </label>
                         <label class="flex items-center">
-                            <input type="radio" name="perlukan_geran" value="0" {{ old('perlukan_geran', $permohonan->perlukan_geran) == 0 ? 'checked' : '' }} {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-4 h-4">
+                            <input type="radio" name="perlukan_geran" value="0" {{ old('perlukan_geran', $permohonan->perlukan_geran) == 0 ? 'checked' : '' }} {{ ! $canEditApplication ? 'disabled' : '' }} class="w-4 h-4">
                             <span class="ml-3">Tidak</span>
                         </label>
                     </div>
@@ -391,26 +425,26 @@
 
                 <div id="jumlah_geran_div" class="mb-6" style="display: {{ $permohonan->perlukan_geran ? 'block' : 'none' }};">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Geran Yang Dipohon (RM)</label>
-                    <input type="number" name="jumlah_geran" step="0.01" min="0" value="{{ old('jumlah_geran', $permohonan->jumlah_geran) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                    <input type="number" name="jumlah_geran" step="0.01" min="0" value="{{ old('jumlah_geran', $permohonan->jumlah_geran) }}" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                 </div>
 
                 <div class="mb-6">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Sumber Tambahan / Sokongan</label>
                     <p class="text-xs text-gray-600 mb-2">Sumber kewangan atau teknikal lain seperti rakan kongsi, geran lain, dsb</p>
-                    <textarea name="sumber_sokongan" rows="3" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('sumber_sokongan', $permohonan->sumber_sokongan) }}</textarea>
+                    <textarea name="sumber_sokongan" rows="3" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('sumber_sokongan', $permohonan->sumber_sokongan) }}</textarea>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Keperluan Khas</label>
                     <p class="text-xs text-gray-600 mb-2">Peralatan / Kemudahan Makmal / Akses Khusus / dll</p>
-                    <textarea name="keperluan_khas" rows="3" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('keperluan_khas', $permohonan->keperluan_khas) }}</textarea>
+                    <textarea name="keperluan_khas" rows="3" {{ ! $canEditApplication ? 'disabled' : '' }} class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">{{ old('keperluan_khas', $permohonan->keperluan_khas) }}</textarea>
                 </div>
             </div>
 
             <!-- Tab 5: Dokumen Sokongan -->
             <div id="dokumen" class="tab-content hidden">
                 <h2 class="text-2xl font-bold text-gray-900 mb-6">Dokumen Sokongan</h2>
-                <p class="text-gray-600 mb-6">Lihat dokumen semasa atau muat naik semula fail PDF jika permohonan masih berstatus Draf.</p>
+                <p class="text-gray-600 mb-6">Lihat dokumen semasa atau muat naik semula fail PDF jika permohonan masih boleh dikemaskini.</p>
 
                 @php
                     $supportingDocuments = [
@@ -425,7 +459,7 @@
                 @include('permohonan._supporting_documents_cards', [
                     'supportingDocuments' => $supportingDocuments,
                     'permohonan' => $permohonan,
-                    'isEditable' => $permohonan->status === 'Draf',
+                    'isEditable' => $canEditApplication,
                     'themeStart' => '#1e3a8a',
                     'themeEnd' => '#172554',
                     'themeAccent' => '#1d4ed8',
@@ -442,11 +476,11 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Nama Penandatangan *</label>
-                        <input type="text" name="nama_penandatangan" value="{{ old('nama_penandatangan', $permohonan->nama_penandatangan) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <input type="text" name="nama_penandatangan" value="{{ old('nama_penandatangan', $permohonan->nama_penandatangan) }}" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Jawatan Penandatangan *</label>
-                        <input type="text" name="jawatan_penandatangan" value="{{ old('jawatan_penandatangan', $permohonan->jawatan_penandatangan) }}" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ $permohonan->status !== 'Draf' ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <input type="text" name="jawatan_penandatangan" value="{{ old('jawatan_penandatangan', $permohonan->jawatan_penandatangan) }}" {{ ! $canEditApplication ? 'disabled' : '' }} required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
                     </div>
                 </div>
 
@@ -457,8 +491,42 @@
                 </div>
 
                 <div class="mb-6">
+                    <label for="tandatangan_digital" class="block text-sm font-medium text-gray-700 mb-2">Imej Cop Syarikat</label>
+                    @php
+                        $copFilename = $permohonan->tandatangan_digital ? basename($permohonan->tandatangan_digital) : null;
+                    @endphp
+                    @if ($permohonan->tandatangan_digital)
+                        <div class="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
+                            <p class="text-xs font-medium text-gray-500 mb-3">Cop syarikat semasa</p>
+                            <img
+                                src="{{ route('permohonan.dokumen.preview', [$permohonan, 'tandatangan_digital']) }}"
+                                alt="Cop syarikat {{ $permohonan->nama_syarikat }}"
+                                class="max-h-40 w-auto rounded-md border border-gray-200 bg-white object-contain"
+                            >
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <a href="{{ route('permohonan.dokumen.preview', [$permohonan, 'tandatangan_digital']) }}" target="_blank" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                    Lihat Cop Syarikat
+                                </a>
+                                <a href="{{ route('permohonan.dokumen.download', [$permohonan, 'tandatangan_digital']) }}" class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                                    Muat Turun
+                                </a>
+                            </div>
+                        </div>
+                    @else
+                        <p class="text-sm text-gray-500 mb-3">Tiada cop syarikat dimuat naik lagi.</p>
+                    @endif
+
+                    <div class="cv-file-picker w-full rounded-lg border border-gray-300 px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent {{ ! $canEditApplication ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                        <input type="file" id="tandatangan_digital" name="tandatangan_digital" accept="image/*" {{ ! $canEditApplication ? 'disabled' : '' }} class="sr-only" data-role="cop-file-input">
+                        <label class="cv-file-trigger {{ ! $canEditApplication ? 'opacity-50 pointer-events-none' : '' }}" data-role="cop-file-trigger" for="tandatangan_digital">Choose File</label>
+                        <span class="cv-file-name truncate text-sm text-gray-500" data-role="cop-file-name">{{ $copFilename ?? 'No file chosen' }}</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Pilih fail baharu jika anda ingin menggantikan cop syarikat sedia ada.</p>
+                </div>
+
+                <div class="mb-6">
                     <label class="flex items-start">
-                        <input type="checkbox" name="pernyataan_kebenaran" value="1" required {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }} class="w-4 h-4 text-blue-600 mt-1">
+                        <input type="checkbox" name="pernyataan_kebenaran" value="1" required {{ ! $canEditApplication ? 'disabled' : '' }} class="w-4 h-4 text-blue-600 mt-1">
                         <span class="ml-3 text-sm text-gray-700">Saya mengaku bahwa semua maklumat adalah benar dan sah *</span>
                     </label>
                 </div>
@@ -473,18 +541,18 @@
                 <button type="button" id="prevBtn" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 hidden">
                     ← Sebelumnya
                 </button>
-                <button type="button" id="nextBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                <button type="button" id="nextBtn" class="px-4 py-2 bg-gradient-to-r from-blue-700 to-indigo-900 text-white rounded-lg hover:from-blue-800 hover:to-indigo-950 shadow-sm transition-colors">
                     Seterusnya →
                 </button>
             </div>
             <div id="finalActions" class="hidden flex items-center gap-3">
-                <button type="submit" id="saveBtn" name="submit_action" value="simpan" formnovalidate class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }}>
+                <button type="submit" id="saveBtn" name="submit_action" value="simpan" formnovalidate class="px-6 py-2 bg-gradient-to-r from-blue-700 to-indigo-900 text-white rounded-lg hover:from-blue-800 hover:to-indigo-950 font-medium shadow-sm transition-colors" {{ ! $canEditApplication ? 'disabled' : '' }}>
                     Simpan
                 </button>
-                <button type="submit" id="submitBtn" name="submit_action" value="hantar" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium" onclick="return confirm('Anda pasti ingin menghantar permohonan ini? Selepas dihantar, maklumat tidak boleh diubah.');" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }}>
+                <button type="submit" id="submitBtn" name="submit_action" value="hantar" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium" onclick="return confirm('Anda pasti ingin menghantar permohonan ini? Selepas dihantar, maklumat tidak boleh diubah.');" {{ ! $canEditApplication ? 'disabled' : '' }}>
                     Hantar
                 </button>
-                <button type="button" id="deleteBtn" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium" {{ $permohonan->status !== 'Draf' ? 'disabled' : '' }}>
+                <button type="button" id="deleteBtn" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium" {{ ! $canEditApplication ? 'disabled' : '' }}>
                     Padam
                 </button>
             </div>
@@ -512,6 +580,54 @@ document.addEventListener('DOMContentLoaded', function() {
     const tempohBulanInput = document.getElementById('tempoh_bulan_penglibatan');
     const tahunBulanCombinedInput = document.getElementById('tahun_bulan_penglibatan');
     let currentTab = 0;
+
+    function bindCvFileInput(input) {
+        if (!input) {
+            return;
+        }
+
+        const picker = input.closest('.cv-file-picker');
+        const fileName = picker?.querySelector('[data-role="cv-file-name"]');
+        const trigger = picker?.querySelector('[data-role="cv-file-trigger"]');
+
+        if (trigger) {
+            const inputId = input.id || `cv-file-${Math.random().toString(36).slice(2, 10)}`;
+            input.id = inputId;
+            trigger.setAttribute('for', inputId);
+        }
+
+        input.addEventListener('change', function() {
+            const file = input.files && input.files[0] ? input.files[0] : null;
+
+            if (fileName) {
+                fileName.textContent = file ? file.name : 'No file chosen';
+            }
+        });
+    }
+
+    function bindCopFileInput(input) {
+        if (!input) {
+            return;
+        }
+
+        const picker = input.closest('.cv-file-picker');
+        const fileName = picker?.querySelector('[data-role="cop-file-name"]');
+        const trigger = picker?.querySelector('[data-role="cop-file-trigger"]');
+
+        if (trigger) {
+            const inputId = input.id || `cop-file-${Math.random().toString(36).slice(2, 10)}`;
+            input.id = inputId;
+            trigger.setAttribute('for', inputId);
+        }
+
+        input.addEventListener('change', function() {
+            const file = input.files && input.files[0] ? input.files[0] : null;
+
+            if (fileName) {
+                fileName.textContent = file ? file.name : 'No file chosen';
+            }
+        });
+    }
 
     function syncTempohPenglibatan() {
         const tahun = (tempohTahunInput?.value || '').trim();
@@ -571,7 +687,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (fileName) {
                 fileName.textContent = file.name;
-                fileName.className = 'mt-3 truncate text-sm font-medium text-slate-900';
             }
 
             if (uploadPanel) {
@@ -730,12 +845,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="mt-4">
                     <label class="block text-sm font-medium text-gray-700 mb-2">CV (PDF, maks 5MB)</label>
                     <input type="hidden" name="ahli_cv_existing[]" value="">
-                    <input type="file" name="ahli_cv[]" accept=".pdf" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <div class="cv-file-picker w-full rounded-lg border border-gray-300 px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
+                        <input type="file" name="ahli_cv[]" accept=".pdf" class="sr-only" data-role="cv-file-input">
+                        <label class="cv-file-trigger" data-role="cv-file-trigger">Choose File</label>
+                        <span class="cv-file-name truncate text-sm text-gray-500" data-role="cv-file-name">No file chosen</span>
+                    </div>
                     <p class="text-xs text-gray-500 mt-1">Muat naik CV ahli projek dalam format PDF.</p>
                 </div>
             </div>
         `;
         ahliContainer.insertAdjacentHTML('beforeend', html);
+        bindCvFileInput(ahliContainer.lastElementChild.querySelector('[data-role="cv-file-input"]'));
         ahliContainer.lastElementChild.querySelector('.remove-ahli').addEventListener('click', function(e) {
             e.preventDefault();
             this.closest('.ahli-item').remove();
@@ -813,9 +933,14 @@ document.addEventListener('DOMContentLoaded', function() {
     syncTempohPenglibatan();
 
     supportingDocCards.forEach(bindSupportingDocumentCard);
+    document.querySelectorAll('[data-role="cv-file-input"]').forEach(bindCvFileInput);
+    document.querySelectorAll('[data-role="cop-file-input"]').forEach(bindCopFileInput);
     updateSupportingDocumentsProgress();
 
     showTab(0);
 });
 </script>
 @endsection
+
+
+

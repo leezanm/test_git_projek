@@ -24,6 +24,15 @@
             display: none !important;
         }
 
+        .flash-message {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .flash-message.flash-message-hiding {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+
         body[data-theme='dark'] {
             background-color: #0f172a;
             color: #e2e8f0;
@@ -213,19 +222,16 @@
                 @else
                     @php $myApp = auth()->user()->permohonan()->first(); @endphp
                     @php
+                        $isPerjanjianCorrection = $myApp
+                            && $myApp->status === 'Ditolak (Pembetulan)'
+                            && !is_null($myApp->perjanjian_submitted_at);
+
                         $canAccessPerjanjian = $myApp && in_array($myApp->status, [
                             'Diluluskan',
                             'Menunggu Dokumen Perjanjian',
+                            'Menunggu Surat Tawaran',
+                            'Menunggu Surat Tawaran MKN',
                             'Semakan Perjanjian',
-                            'Ditolak (Pembetulan)',
-                            'Selesai Perjanjian',
-                        ]);
-
-                        $canAccessSerahan = $myApp && in_array($myApp->status, [
-                            'Diluluskan',
-                            'Menunggu Dokumen Perjanjian',
-                            'Semakan Perjanjian',
-                            'Ditolak (Pembetulan)',
                             'Selesai Perjanjian',
                             'Menunggu Dokumen Serahan 50%',
                             'Semakan Serahan 50%',
@@ -234,7 +240,25 @@
                             'Semakan Serahan 100%',
                             'Ditolak (Pembetulan Serahan 100%)',
                             'Selesai Serahan Dokumen',
-                        ]);
+                        ], true);
+
+                        if ($isPerjanjianCorrection) {
+                            $canAccessPerjanjian = true;
+                        }
+
+                        $canAccessSerahan = $myApp && in_array($myApp->status, [
+                            'Diluluskan',
+                            'Menunggu Dokumen Perjanjian',
+                            'Semakan Perjanjian',
+                            'Selesai Perjanjian',
+                            'Menunggu Dokumen Serahan 50%',
+                            'Semakan Serahan 50%',
+                            'Ditolak (Pembetulan Serahan 50%)',
+                            'Menunggu Dokumen Serahan 100%',
+                            'Semakan Serahan 100%',
+                            'Ditolak (Pembetulan Serahan 100%)',
+                            'Selesai Serahan Dokumen',
+                        ], true);
 
                         $requestedSerahanMilestone = request()->query('milestone');
                         $isSerahanRoute = request()->routeIs('serahan.*');
@@ -418,7 +442,7 @@
         <!-- Page Content -->
         <main class="p-6 flex-1">
             @if (session('success'))
-                <div class="mb-6 bg-green-50 border border-green-200 rounded-lg p-4 flex items-start">
+                <div class="flash-message mb-6 bg-green-50 border border-green-200 rounded-lg p-4 flex items-start" data-auto-dismiss="3000">
                     <svg class="w-5 h-5 text-green-600 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                     </svg>
@@ -465,6 +489,18 @@
             if (dropdown && !dropdown.contains(event.target)) {
                 dropdown.__x.$data.open = false;
             }
+        });
+
+        document.querySelectorAll('[data-auto-dismiss]').forEach(function(message) {
+            const dismissDelay = Number(message.dataset.autoDismiss || 5000);
+
+            window.setTimeout(function() {
+                message.classList.add('flash-message-hiding');
+
+                window.setTimeout(function() {
+                    message.remove();
+                }, 300);
+            }, dismissDelay);
         });
     </script>
     @yield('extra_js')

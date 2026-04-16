@@ -7,6 +7,7 @@ use App\Models\AhliProjek;
 use App\Models\KategoriCadangan;
 use App\Models\StatusHistory;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -217,7 +218,7 @@ class PermohonanController extends Controller
                 if ($request->ahli_nama[$i]) {
                     $cvPath = null;
                     if (isset($cvFiles[$i]) && $cvFiles[$i] instanceof \Illuminate\Http\UploadedFile && $cvFiles[$i]->isValid()) {
-                        $cvPath = $cvFiles[$i]->store("cv-ahli/{$permohonan->id}");
+                        $cvPath = $this->storeUploadedFile($cvFiles[$i], "cv-ahli/{$permohonan->id}");
                     }
                     AhliProjek::create([
                         'permohonan_id' => $permohonan->id,
@@ -395,7 +396,7 @@ class PermohonanController extends Controller
                         if ($cvPath) {
                             Storage::delete($cvPath);
                         }
-                        $cvPath = $cvFiles[$i]->store("cv-ahli/{$permohonan->id}");
+                        $cvPath = $this->storeUploadedFile($cvFiles[$i], "cv-ahli/{$permohonan->id}");
                     }
                     AhliProjek::create([
                         'permohonan_id' => $permohonan->id,
@@ -410,7 +411,7 @@ class PermohonanController extends Controller
             }
         }
 
-        if ($submitAction === 'hantar' && $permohonan->status === 'Draf') {
+        if ($submitAction === 'hantar' && ($permohonan->status === 'Draf' || $permohonan->is_initial_application_rework)) {
             $oldStatus = $permohonan->status;
             $permohonan->update(['status' => 'Baru']);
 
@@ -423,7 +424,9 @@ class PermohonanController extends Controller
             ]);
 
             return redirect()->route('permohonan.show', $permohonan->id)
-                ->with('success', 'Permohonan berjaya dihantar.');
+                ->with('success', in_array($oldStatus, ['Ditolak', 'Ditolak (Pembetulan)'], true)
+                    ? 'Permohonan berjaya dihantar semula.'
+                    : 'Permohonan berjaya dihantar.');
         }
 
         return redirect()->route('permohonan.show', $permohonan->id)
@@ -782,11 +785,23 @@ class PermohonanController extends Controller
                 Storage::delete($permohonan->{$field});
             }
 
-            $updates[$field] = $uploadedFile->store("permohonan/{$permohonan->id}/dokumen");
+            $updates[$field] = $this->storeUploadedFile($uploadedFile, "permohonan/{$permohonan->id}/dokumen");
         }
 
         if (!empty($updates)) {
             $permohonan->update($updates);
         }
+    }
+
+    private function storeUploadedFile(UploadedFile $uploadedFile, string $directory): string
+    {
+        $originalName = pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME);
+        $extension = strtolower($uploadedFile->getClientOriginalExtension() ?: $uploadedFile->extension() ?: 'dat');
+        $sanitizedName = preg_replace('/[^A-Za-z0-9]+/', '-', (string) $originalName);
+        $sanitizedName = trim((string) $sanitizedName, '-');
+        $sanitizedName = $sanitizedName !== '' ? $sanitizedName : 'dokumen';
+        $filename = $sanitizedName . '-' . now()->format('YmdHis') . '.' . $extension;
+
+        return $uploadedFile->storeAs($directory, $filename);
     }
 }

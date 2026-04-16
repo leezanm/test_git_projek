@@ -17,6 +17,76 @@
         box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
     }
 
+    .dashboard-record-table-wrap {
+        overflow-x: auto;
+        background: linear-gradient(180deg, rgba(248, 250, 252, 0.92), rgba(255, 255, 255, 1));
+    }
+
+    .dashboard-record-table {
+        min-width: 100%;
+        table-layout: fixed;
+    }
+
+    .dashboard-record-table thead th {
+        padding: 0.95rem 1.5rem;
+        text-align: left;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #64748b;
+    }
+
+    .dashboard-record-table tbody td {
+        padding: 1.15rem 1.5rem;
+        vertical-align: top;
+    }
+
+    .dashboard-record-table tbody tr {
+        transition: background-color 0.2s ease;
+    }
+
+    .dashboard-record-table tbody tr:hover {
+        background-color: rgba(248, 250, 252, 0.9);
+    }
+
+    .dashboard-record-chip {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 9999px;
+        padding: 0.55rem 0.9rem;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .dashboard-record-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        padding: 0.55rem 0.9rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .dashboard-record-button:hover {
+        transform: translateY(-1px);
+    }
+
+    .dashboard-record-title {
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .dashboard-record-meta {
+        margin-top: 0.3rem;
+        font-size: 0.78rem;
+        color: #94a3b8;
+    }
+
     body[data-theme='dark'] .dashboard-shell {
         background:
             radial-gradient(circle at top left, rgba(59, 130, 246, 0.14), transparent 28%),
@@ -31,6 +101,27 @@
 
     body[data-theme='dark'] .dashboard-table-head {
         background-color: #0f172a !important;
+    }
+
+    body[data-theme='dark'] .dashboard-record-table-wrap {
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.94));
+    }
+
+    body[data-theme='dark'] .dashboard-record-table tbody tr:hover {
+        background-color: rgba(30, 41, 59, 0.8);
+    }
+
+    body[data-theme='dark'] .dashboard-record-chip {
+        background: #0f172a;
+        color: #e2e8f0;
+    }
+
+    body[data-theme='dark'] .dashboard-record-title {
+        color: #f8fafc;
+    }
+
+    body[data-theme='dark'] .dashboard-record-meta {
+        color: #94a3b8;
     }
     
 </style>

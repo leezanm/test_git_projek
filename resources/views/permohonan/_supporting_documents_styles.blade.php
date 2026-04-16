@@ -57,20 +57,27 @@
         box-shadow: 0 0 0 4px rgba(var(--support-doc-accent-rgb), 0.08);
     }
 
-    .supporting-doc-upload-input::file-selector-button {
-        margin-right: 0.9rem;
-        border: 0;
-        border-radius: 9999px;
-        background: linear-gradient(135deg, var(--support-doc-start), var(--support-doc-end));
-        color: #ffffff;
-        padding: 0.7rem 1rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: opacity 0.2s ease;
+    .supporting-doc-file-picker {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 4.5rem;
     }
 
-    .supporting-doc-upload-input::file-selector-button:hover {
-        opacity: 0.92;
+    .supporting-doc-file-trigger {
+        background: linear-gradient(135deg, var(--support-doc-start), var(--support-doc-end));
+        box-shadow: 0 10px 30px rgba(37, 99, 235, 0.18);
+        transition: filter 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .supporting-doc-file-trigger:hover {
+        filter: brightness(1.03);
+    }
+
+    .supporting-doc-file-name {
+        min-width: 0;
+        flex: 1 1 auto;
     }
 
     .supporting-doc-progress-track {
@@ -106,6 +113,15 @@
     body[data-theme='dark'] .supporting-doc-upload-panel {
         background-color: rgba(15, 23, 42, 0.7) !important;
         border-color: #475569 !important;
+    }
+
+    body[data-theme='dark'] .supporting-doc-file-picker {
+        background-color: rgba(15, 23, 42, 0.92) !important;
+        border-color: #475569 !important;
+    }
+
+    body[data-theme='dark'] .supporting-doc-file-name {
+        color: #cbd5e1 !important;
     }
 
     body[data-theme='dark'] .supporting-doc-upload-panel:focus-within,

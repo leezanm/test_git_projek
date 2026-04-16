@@ -37,15 +37,79 @@
 @endif --}}
 
 @if ($application)
+    @php
+        $isPerjanjianCorrection = $application->status === 'Ditolak (Pembetulan)' && !is_null($application->perjanjian_submitted_at);
+        $isInitialApplicationCorrection = $application->status === 'Ditolak (Pembetulan)' && is_null($application->perjanjian_submitted_at);
+        $isInitialApplicationRework = $application->is_initial_application_rework;
+        $canAccessPerjanjian = in_array($application->status, [
+            'Diluluskan',
+            'Menunggu Dokumen Perjanjian',
+            'Menunggu Surat Tawaran',
+            'Menunggu Surat Tawaran MKN',
+            'Semakan Perjanjian',
+            'Selesai Perjanjian',
+            'Menunggu Dokumen Serahan 50%',
+            'Semakan Serahan 50%',
+            'Ditolak (Pembetulan Serahan 50%)',
+            'Menunggu Dokumen Serahan 100%',
+            'Semakan Serahan 100%',
+            'Ditolak (Pembetulan Serahan 100%)',
+            'Selesai Serahan Dokumen',
+        ], true) || $isPerjanjianCorrection;
+
+        $canAccessSerahan = in_array($application->status, [
+            'Diluluskan',
+            'Menunggu Dokumen Perjanjian',
+            'Semakan Perjanjian',
+            'Selesai Perjanjian',
+            'Menunggu Dokumen Serahan 50%',
+            'Semakan Serahan 50%',
+            'Ditolak (Pembetulan Serahan 50%)',
+            'Menunggu Dokumen Serahan 100%',
+            'Semakan Serahan 100%',
+            'Ditolak (Pembetulan Serahan 100%)',
+            'Selesai Serahan Dokumen',
+        ], true);
+
+        $serahanMilestone = in_array($application->status, [
+            'Menunggu Dokumen Serahan 100%',
+            'Semakan Serahan 100%',
+            'Ditolak (Pembetulan Serahan 100%)',
+            'Selesai Serahan Dokumen',
+        ], true) ? 100 : 50;
+
+        $isApprovedOrPostApproval = $application->status === 'Diluluskan' || in_array($application->status, [
+            'Menunggu Dokumen Perjanjian',
+            'Menunggu Surat Tawaran',
+            'Menunggu Surat Tawaran MKN',
+            'Semakan Perjanjian',
+            'Selesai Perjanjian',
+            'Menunggu Dokumen Serahan 50%',
+            'Semakan Serahan 50%',
+            'Ditolak (Pembetulan Serahan 50%)',
+            'Menunggu Dokumen Serahan 100%',
+            'Semakan Serahan 100%',
+            'Ditolak (Pembetulan Serahan 100%)',
+            'Selesai Serahan Dokumen',
+        ], true) || $isPerjanjianCorrection;
+    @endphp
+
+    @if($isApprovedOrPostApproval)
+        <div class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3">
+            <p class="text-sm font-semibold text-green-800">Permohonan anda berjaya diluluskan.</p>
+            <p class="mt-1 text-sm text-green-700">Anda kini boleh masuk ke Fasa Perjanjian dan Fasa Serahan Dokumen.</p>
+        </div>
+    @endif
+
     <!-- Application Found -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <!-- Main Application Card -->
         <div class="lg:col-span-2">
             <div class="bg-white rounded-lg shadow-lg overflow-hidden">
                 <!-- Header -->
-                <div class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4 text-white">
+                <div class="bg-gradient-to-r from-blue-700 to-indigo-900 px-6 py-4 text-white">
                     <h2 class="text-2xl font-bold">{{ $application->tajuk_cadangan }}</h2>
-                    <p class="text-blue-100 text-sm mt-2">Syarikat: {{ $application->nama_syarikat }}</p>
+                    <p class="text-indigo-100 text-sm mt-2">Syarikat: {{ $application->nama_syarikat }}</p>
                 </div>
 
                 <!-- Status Timeline -->
@@ -94,8 +158,8 @@
                         <!-- Sedang Diproses Stage -->
                         <div class="flex items-start">
                             <div class="flex flex-col items-center">
-                                <div class="flex items-center justify-center w-10 h-10 {{ in_array($application->status, ['Sedang Diproses', 'Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']) ? 'bg-green-500' : 'bg-gray-300' }} rounded-full text-white font-bold">
-                                    {{ in_array($application->status, ['Sedang Diproses', 'Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']) ? '✓' : '○' }}
+                                <div class="flex items-center justify-center w-10 h-10 {{ in_array($application->status, ['Sedang Diproses', 'Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']) ? 'bg-green-500' : 'bg-gray-300' }} rounded-full text-white font-bold">
+                                    {{ in_array($application->status, ['Sedang Diproses', 'Menunggu Pengesahan', 'Diluluskan', 'Ditolak', 'Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']) ? '✓' : '○' }}
                                 </div>
                                 <div class="w-1 h-16 bg-gray-300 my-2"></div>
                             </div>
@@ -112,9 +176,9 @@
                             <div class="flex flex-col items-center">
                                 @if($application->status === 'Menunggu Pengesahan')
                                     <div class="flex items-center justify-center w-10 h-10 bg-orange-500 rounded-full text-white font-bold animate-pulse">⏳</div>
-                                @elseif($application->status === 'Diluluskan' || in_array($application->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']))
+                                @elseif($isApprovedOrPostApproval)
                                     <div class="flex items-center justify-center w-10 h-10 bg-green-500 rounded-full text-white font-bold">✓</div>
-                                @elseif($application->status === 'Ditolak')
+                                @elseif($application->status === 'Ditolak' || $isInitialApplicationRework)
                                     <div class="flex items-center justify-center w-10 h-10 bg-red-500 rounded-full text-white font-bold">✕</div>
                                 @else
                                     <div class="flex items-center justify-center w-10 h-10 bg-gray-300 rounded-full text-white font-bold">○</div>
@@ -125,8 +189,10 @@
                                 <p class="text-sm text-gray-600">Permohonan diluluskan atau ditolak</p>
                                 @if($application->status === 'Menunggu Pengesahan')
                                     <p class="text-xs text-orange-600 mt-1 font-medium">Menunggu keputusan...</p>
-                                @elseif($application->status === 'Diluluskan' || in_array($application->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']))
+                                @elseif($isApprovedOrPostApproval)
                                     <p class="text-xs text-green-600 mt-1 font-medium">Permohonan anda telah diluluskan.</p>
+                                @elseif($isInitialApplicationRework)
+                                    <p class="text-xs text-red-600 mt-1 font-medium">Permohonan anda dihantar balik untuk pembetulan.</p>
                                 @elseif($application->status === 'Ditolak')
                                     <p class="text-xs text-red-600 mt-1 font-medium">Permohonan anda tidak diluluskan.</p>
                                 @endif
@@ -141,13 +207,13 @@
                         <span class="text-sm font-medium text-gray-600">Status Semasa:</span>
                         <span class="px-4 py-2 rounded-full text-sm font-semibold
                             @if($application->status === 'Draf') bg-gray-200 text-gray-800
-                            @elseif($application->status === 'Baru') bg-blue-200 text-blue-800
+                            @elseif($application->status === 'Baru') bg-blue-700 text-white
                             @elseif($application->status === 'Sedang Diproses') bg-yellow-200 text-yellow-800
                             @elseif($application->status === 'Menunggu Pengesahan') bg-orange-200 text-orange-800
                             @elseif($application->status === 'Diluluskan') bg-green-200 text-green-800
                             @elseif($application->status === 'Ditolak') bg-red-200 text-red-800
                             @elseif($application->status === 'Menunggu Dokumen Perjanjian') bg-indigo-200 text-indigo-800
-                            @elseif($application->status === 'Menunggu Surat Tawaran MKN') bg-purple-200 text-purple-800
+                            @elseif(in_array($application->status, ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true)) bg-purple-200 text-purple-800
                             @elseif($application->status === 'Semakan Perjanjian') bg-amber-200 text-amber-800
                             @elseif($application->status === 'Ditolak (Pembetulan)') bg-red-200 text-red-800
                             @elseif($application->status === 'Selesai Perjanjian') bg-green-200 text-green-800
@@ -169,7 +235,8 @@
                                 @case('Diluluskan') Lulus @break
                                 @case('Ditolak') Tidak Lulus @break
                                 @case('Menunggu Dokumen Perjanjian') Menunggu Dokumen Perjanjian @break
-                                @case('Menunggu Surat Tawaran MKN') Menunggu Surat Tawaran MKN @break
+                                @case('Menunggu Surat Tawaran') Menunggu Surat Tawaran @break
+                                @case('Menunggu Surat Tawaran MKN') Menunggu Surat Tawaran @break
                                 @case('Semakan Perjanjian') Semakan Perjanjian @break
                                 @case('Ditolak (Pembetulan)') Ditolak (Pembetulan) @break
                                 @case('Selesai Perjanjian') Selesai Perjanjian @break
@@ -188,33 +255,71 @@
 
                 <!-- Status History -->
                 <div class="border-t border-gray-200 px-6 py-4">
-                    <h3 class="font-semibold text-gray-900 mb-4 text-sm">Sejarah Perubahan Status</h3>
+                    <div class="mb-4 flex items-center justify-between gap-3">
+                        <h3 class="font-semibold text-gray-900 text-sm">Sejarah Perubahan Status</h3>
+                        @if($application->statusHistories->count() > 0)
+                            <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
+                                {{ $application->statusHistories->count() }} rekod
+                            </span>
+                        @endif
+                    </div>
+
                     @if($application->statusHistories->count() > 0)
-                    <div class="space-y-3">
-                        @foreach($application->statusHistories as $history)
-                        <div class="flex items-start border-l-4 border-blue-500 pl-4 py-2">
-                            <div class="flex-1">
-                                <div class="flex items-center justify-between mb-1">
-                                    <span class="text-sm font-semibold text-gray-900">
+                        @php
+                            $sortedHistories = $application->statusHistories->sortByDesc('created_at')->values();
+                            $historyDisplayLimit = 5;
+                            $recentHistories = $sortedHistories->take($historyDisplayLimit);
+                            $olderHistories = $sortedHistories->slice($historyDisplayLimit)->values();
+                        @endphp
+
+                        <div class="space-y-2">
+                            @foreach($recentHistories as $history)
+                                <div class="rounded-lg border border-gray-200 bg-white px-4 py-3">
+                                    <p class="text-sm font-semibold text-gray-900 leading-snug">
                                         @if($history->old_status)
                                             {{ $history->old_status }} → {{ $history->new_status }}
                                         @else
                                             Status Awal: {{ $history->new_status }}
                                         @endif
-                                    </span>
+                                    </p>
+                                    <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                                        <span>{{ $history->created_at->format('d/m/Y H:i') }}</span>
+                                        @if($history->changedBy)
+                                            <span>{{ $history->changedBy->name }}</span>
+                                        @endif
+                                    </div>
                                 </div>
-                                <div class="flex items-center text-xs text-gray-500 space-x-3">
-                                    <span>📅 {{ $history->created_at->format('d/m/Y H:i') }}</span>
-                                    @if($history->changedBy)
-                                    <span>👤 {{ $history->changedBy->name }}</span>
-                                    @endif
-                                </div>
-                            </div>
+                            @endforeach
                         </div>
-                        @endforeach
-                    </div>
+
+                        @if($olderHistories->count() > 0)
+                            <details class="mt-3 rounded-lg border border-gray-200 bg-gray-50">
+                                <summary class="cursor-pointer select-none px-4 py-3 text-sm font-medium text-blue-700 hover:text-blue-800">
+                                    Lihat {{ $olderHistories->count() }} rekod terdahulu
+                                </summary>
+                                <div class="max-h-72 space-y-2 overflow-y-auto border-t border-gray-200 px-4 py-3">
+                                    @foreach($olderHistories as $history)
+                                        <div class="rounded-lg border border-gray-200 bg-white px-4 py-3">
+                                            <p class="text-sm font-semibold text-gray-900 leading-snug">
+                                                @if($history->old_status)
+                                                    {{ $history->old_status }} → {{ $history->new_status }}
+                                                @else
+                                                    Status Awal: {{ $history->new_status }}
+                                                @endif
+                                            </p>
+                                            <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                                                <span>{{ $history->created_at->format('d/m/Y H:i') }}</span>
+                                                @if($history->changedBy)
+                                                    <span>{{ $history->changedBy->name }}</span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </details>
+                        @endif
                     @else
-                    <p class="text-sm text-gray-500">Tiada sejarah perubahan status tersedia.</p>
+                        <p class="text-sm text-gray-500">Tiada sejarah perubahan status tersedia.</p>
                     @endif
 
                 </div>
@@ -260,7 +365,7 @@
             <div class="bg-white rounded-lg shadow p-6">
                 <h3 class="text-lg font-semibold text-gray-900 mb-4">Tindakan</h3>
                 <div class="space-y-3">
-                    <a href="{{ route('permohonan.show', $application->id) }}" class="flex items-center justify-center w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium text-sm">
+                    <a href="{{ route('permohonan.show', $application->id) }}" class="flex items-center justify-center w-full px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition font-medium text-sm">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
@@ -268,14 +373,33 @@
                         Lihat Permohonan
                     </a>
 
-                    @if($application->status === 'Draf')
+                    @if($canAccessPerjanjian)
+                    <a href="{{ route('perjanjian.index', $application->id) }}" class="flex items-center justify-center w-full px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition font-medium text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Fasa Perjanjian
+                    </a>
+                    @endif
+
+                    @if($canAccessSerahan)
+                    <a href="{{ route('serahan.index', [$application->id, 'milestone' => $serahanMilestone]) }}" class="flex items-center justify-center w-full px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition font-medium text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>
+                        </svg>
+                        Fasa Serahan Dokumen
+                    </a>
+                    @endif
+
+                    @if($application->status === 'Draf' || $isInitialApplicationRework)
                     <a href="{{ route('permohonan.edit', $application->id) }}" class="flex items-center justify-center w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium text-sm">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
-                        Kemaskini Permohonan
+                        {{ $isInitialApplicationRework ? 'Kemaskini Pembetulan' : 'Kemaskini Permohonan' }}
                     </a>
 
+                    @if($application->status === 'Draf')
                     <form action="{{ route('permohonan.submit', $application->id) }}" method="POST" onsubmit="return confirm('Anda pasti ingin menghantar permohonan ini? Setelah dihantar, anda tidak boleh membuat perubahan utama.');">
                         @csrf
                         @method('PATCH')
@@ -286,15 +410,16 @@
                             Hantar Permohonan
                         </button>
                     </form>
+                    @endif
                     @else
                     @endif
                 </div>
             </div>
 
             <!-- Info Card -->
-            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
-                <h3 class="font-semibold text-blue-900 mb-3">Catatan Penting</h3>
-                <ul class="space-y-2 text-sm text-blue-800 list-disc list-outside pl-5 leading-relaxed">
+            <div class="bg-sky-100 border border-sky-200 rounded-lg p-6">
+                <h3 class="font-semibold text-sky-900 mb-3">Catatan Penting</h3>
+                <ul class="space-y-2 text-sm text-sky-800 list-disc list-outside pl-5 leading-relaxed">
                     <li>Anda hanya boleh membuat satu permohonan.</li>
                     <li>Setelah dihantar, anda boleh melihat tetapi tidak boleh mengubah permohonan.</li>
                     <li>Status akan dikemas kini secara berkala.</li>

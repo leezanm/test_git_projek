@@ -196,7 +196,11 @@
 
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">CV (PDF, maks 5MB)</label>
-                                <input type="file" name="ahli_cv[]" accept=".pdf" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <div class="cv-file-picker w-full rounded-lg border border-gray-300 px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
+                                    <input type="file" name="ahli_cv[]" accept=".pdf" class="sr-only" data-role="cv-file-input">
+                                    <label class="cv-file-trigger" data-role="cv-file-trigger">Choose File</label>
+                                    <span class="cv-file-name truncate text-sm text-gray-500" data-role="cv-file-name">No file chosen</span>
+                                </div>
                                 <p class="text-xs text-gray-500 mt-1">Muat naik CV ahli projek dalam format PDF.</p>
                             </div>
                         </div>
@@ -233,6 +237,21 @@
                 <div class="mb-6">
                     <label for="pengalaman_teknologi_kuantum" class="block text-sm font-medium text-gray-700 mb-2">Pengalaman dalam Bidang Teknologi Kuantum</label>
                     <p class="text-xs text-gray-600 mb-4">Penglibatan Projek berkaitan Kriptografi / Keselamatan Siber</p>
+                    @php
+                        $oldProjectYears = old('tahun_penglibatan', []);
+                        $oldProjectNames = old('nama_projek', []);
+                        $oldProjectStatuses = old('status_projek', []);
+                        $projectRowCount = max(count($oldProjectYears), count($oldProjectNames), count($oldProjectStatuses), 1);
+                        $projectRows = [];
+
+                        for ($i = 0; $i < $projectRowCount; $i++) {
+                            $projectRows[] = [
+                                'tahun' => $oldProjectYears[$i] ?? '',
+                                'nama' => $oldProjectNames[$i] ?? '',
+                                'status' => $oldProjectStatuses[$i] ?? '',
+                            ];
+                        }
+                    @endphp
                     <div class="overflow-x-auto border border-gray-300 rounded-lg">
                         <table class="w-full">
                             <thead class="bg-gray-100 border-b border-gray-300">
@@ -244,19 +263,21 @@
                                 </tr>
                             </thead>
                             <tbody id="projek-container">
-                                <tr class="projek-item border-b border-gray-200 hover:bg-gray-50">
-                                    <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" inputmode="numeric" pattern="\d+" class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
-                                    <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
-                                    <td class="px-4 py-3">
-                                        <select name="status_projek[]" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                                            <option value="">Pilih Status</option>
-                                            <option value="Aktif">Aktif</option>
-                                            <option value="Tidak Aktif">Tidak Aktif</option>
-                                            <option value="Selesai">Selesai</option>
-                                        </select>
-                                    </td>
-                                    <td class="px-4 py-3 text-center"><button type="button" class="remove-projek px-3 py-1 text-red-600 hover:text-red-800 font-medium text-sm" style="display: none;">Buang</button></td>
-                                </tr>
+                                @foreach ($projectRows as $projectRow)
+                                    <tr class="projek-item border-b border-gray-200 hover:bg-gray-50">
+                                        <td class="px-4 py-3"><input type="text" name="tahun_penglibatan[]" placeholder="Tahun" inputmode="numeric" pattern="\d+" value="{{ $projectRow['tahun'] }}" class="w-24 min-w-[6rem] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
+                                        <td class="px-4 py-3"><input type="text" name="nama_projek[]" placeholder="Nama Projek" value="{{ $projectRow['nama'] }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></td>
+                                        <td class="px-4 py-3">
+                                            <select name="status_projek[]" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                                                <option value="">Pilih Status</option>
+                                                <option value="Aktif" {{ $projectRow['status'] === 'Aktif' ? 'selected' : '' }}>Aktif</option>
+                                                <option value="Tidak Aktif" {{ $projectRow['status'] === 'Tidak Aktif' ? 'selected' : '' }}>Tidak Aktif</option>
+                                                <option value="Selesai" {{ $projectRow['status'] === 'Selesai' ? 'selected' : '' }}>Selesai</option>
+                                            </select>
+                                        </td>
+                                        <td class="px-4 py-3 text-center"><button type="button" class="remove-projek px-3 py-1 text-red-600 hover:text-red-800 font-medium text-sm" {{ count($projectRows) <= 1 ? 'style=display:none;' : '' }}>Buang</button></td>
+                                    </tr>
+                                @endforeach
                             </tbody>
                         </table>
                     </div>
@@ -430,11 +451,11 @@
                 <button type="button" id="prev-btn" class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium hidden">
                     ← Sebelumnya
                 </button>
-                <button type="button" id="next-btn" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                <button type="button" id="next-btn" class="px-6 py-2 bg-gradient-to-r from-blue-700 to-indigo-900 text-white rounded-lg hover:from-blue-800 hover:to-indigo-950 font-medium shadow-sm transition-colors">
                     Seterusnya →
                 </button>
                 <div id="final-actions" class="hidden flex items-center gap-3">
-                    <button type="submit" id="save-btn" name="submit_action" value="simpan" formnovalidate class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                    <button type="submit" id="save-btn" name="submit_action" value="simpan" formnovalidate class="px-6 py-2 bg-gradient-to-r from-blue-700 to-indigo-900 text-white rounded-lg hover:from-blue-800 hover:to-indigo-950 font-medium shadow-sm transition-colors">
                         Simpan
                     </button>
                     <button type="submit" id="submit-btn" name="submit_action" value="hantar" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium" onclick="return confirm('Anda pasti ingin menghantar permohonan ini? Selepas dihantar, maklumat utama tidak boleh diubah.');">
@@ -467,6 +488,30 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentTab = 0;
 
     const supportingDocCards = document.querySelectorAll('[data-supporting-doc-card]');
+
+    function bindCvFileInput(input) {
+        if (!input) {
+            return;
+        }
+
+        const picker = input.closest('.cv-file-picker');
+        const fileName = picker?.querySelector('[data-role="cv-file-name"]');
+        const trigger = picker?.querySelector('[data-role="cv-file-trigger"]');
+
+        if (trigger) {
+            const inputId = input.id || `cv-file-${Math.random().toString(36).slice(2, 10)}`;
+            input.id = inputId;
+            trigger.setAttribute('for', inputId);
+        }
+
+        input.addEventListener('change', function() {
+            const file = input.files && input.files[0] ? input.files[0] : null;
+
+            if (fileName) {
+                fileName.textContent = file ? file.name : 'No file chosen';
+            }
+        });
+    }
 
     function updateSupportingDocumentsProgress() {
         const summary = document.getElementById('supporting-documents-summary');
@@ -515,7 +560,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (fileName) {
                 fileName.textContent = file.name;
-                fileName.className = 'mt-3 truncate text-sm font-medium text-slate-900';
             }
 
             if (uploadPanel) {
@@ -658,7 +702,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">CV (PDF, maks 5MB)</label>
-                    <input type="file" name="ahli_cv[]" accept=".pdf" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <div class="cv-file-picker w-full rounded-lg border border-gray-300 px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
+                        <input type="file" name="ahli_cv[]" accept=".pdf" class="sr-only" data-role="cv-file-input">
+                        <label class="cv-file-trigger" data-role="cv-file-trigger">Choose File</label>
+                        <span class="cv-file-name truncate text-sm text-gray-500" data-role="cv-file-name">No file chosen</span>
+                    </div>
                     <p class="text-xs text-gray-500 mt-1">Muat naik CV ahli projek dalam format PDF.</p>
                 </div>
 
@@ -668,6 +716,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const newDiv = document.createElement('div');
         newDiv.innerHTML = html;
         ahliContainer.appendChild(newDiv);
+
+        bindCvFileInput(newDiv.querySelector('[data-role="cv-file-input"]'));
 
         newDiv.querySelector('.remove-ahli').addEventListener('click', function(e) {
             e.preventDefault();
@@ -730,6 +780,7 @@ document.addEventListener('DOMContentLoaded', function() {
     syncTempohPenglibatan();
 
     supportingDocCards.forEach(bindSupportingDocumentCard);
+    document.querySelectorAll('[data-role="cv-file-input"]').forEach(bindCvFileInput);
     updateSupportingDocumentsProgress();
 
     showTab(0);

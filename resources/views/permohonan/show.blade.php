@@ -84,13 +84,13 @@
                 @elseif($permohonan->status === 'Ditolak') bg-red-200 text-red-800
                 @elseif($permohonan->status === 'Ditolak (Pembetulan)') bg-red-200 text-red-800
                 @elseif($permohonan->status === 'Menunggu Dokumen Perjanjian') bg-indigo-200 text-indigo-800
-                @elseif($permohonan->status === 'Menunggu Surat Tawaran MKN') bg-purple-200 text-purple-800
+                @elseif(in_array($permohonan->status, ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true)) bg-purple-200 text-purple-800
                 @elseif($permohonan->status === 'Semakan Perjanjian') bg-amber-200 text-amber-800
                 @elseif($permohonan->status === 'Selesai Perjanjian') bg-green-200 text-green-800
                 @else bg-gray-200 text-gray-800
                 @endif
             ">
-                {{ $permohonan->status }}
+                {{ in_array($permohonan->status, ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true) ? 'Menunggu Surat Tawaran' : $permohonan->status }}
             </span>
         </div>
 
@@ -111,9 +111,6 @@
                 </button>
                 <button type="button" role="tab" data-tab="dokumen-sokongan" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
                     Dokumen Sokongan
-                </button>
-                <button type="button" role="tab" data-tab="projek-portfolio" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
-                    Portfolio Projek
                 </button>
                 <button type="button" role="tab" data-tab="pengesahan" class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300" aria-selected="false">
                     Pengesahan
@@ -230,14 +227,55 @@
 
             <!-- Tab 2: Latar Belakang -->
             <div id="latar-belakang" class="tab-content hidden">
-                <h3 class="text-lg font-bold text-gray-900 mb-4">Pengalaman Teknologi Kuantum</h3>
-                @if ($permohonan->pengalaman_teknologi_kuantum)
-                    <div class="bg-gray-50 p-4 rounded-lg">
-                        <p class="text-gray-900 whitespace-pre-line">{{ $permohonan->pengalaman_teknologi_kuantum }}</p>
+                <h3 class="text-lg font-bold text-gray-900 mb-4">Latar Belakang Syarikat</h3>
+                @if ($permohonan->tempoh_penglibatan_display || $permohonan->pengalaman_teknologi_kuantum)
+                    <div class="space-y-4">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-600 mb-1">Tempoh penglibatan syarikat dalam Kriptografi / Keselamatan Siber</p>
+                            <p class="font-semibold text-gray-900">{{ $permohonan->tempoh_penglibatan_display ?? '-' }}</p>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-600 mb-1">Pengalaman dalam Bidang Teknologi Kuantum</p>
+                            <p class="text-gray-900 whitespace-pre-line">{{ $permohonan->pengalaman_teknologi_kuantum ?: '-' }}</p>
+                        </div>
                     </div>
                 @else
                     <p class="text-gray-500">Tiada maklumat latar belakang</p>
                 @endif
+
+                <div class="mt-8">
+                    <h3 class="text-lg font-bold text-gray-900 mb-4">Portfolio Projek Terdahulu</h3>
+                    @php
+                        $projects = is_array($permohonan->projects_data)
+                            ? $permohonan->projects_data
+                            : (json_decode($permohonan->projects_data ?? '[]', true) ?? []);
+                    @endphp
+                    @if (count($projects) > 0)
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b border-gray-300 bg-gray-100">
+                                        <th class="px-4 py-2 text-left font-semibold text-gray-900">Tahun</th>
+                                        <th class="px-4 py-2 text-left font-semibold text-gray-900">Nama Projek</th>
+                                        <th class="px-4 py-2 text-left font-semibold text-gray-900">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($projects as $project)
+                                        <tr class="border-b border-gray-200 hover:bg-gray-50">
+                                            <td class="px-4 py-2">{{ $project['tahun'] ?? '-' }}</td>
+                                            <td class="px-4 py-2">{{ $project['nama'] ?? '-' }}</td>
+                                            <td class="px-4 py-2">{{ $project['status'] ?? '-' }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @else
+                        <p class="text-gray-500">Tiada projek terdahulu ditambahkan</p>
+                    @endif
+                </div>
             </div>
 
             <!-- Tab 3: Cadangan Teknologi -->
@@ -325,12 +363,26 @@
                     @endphp
 
                     @foreach ($dokumenSokongan as $field => $label)
+                        @php
+                            $dokumenPath = $permohonan->{$field};
+                            $dokumenFilename = $dokumenPath ? basename($dokumenPath) : null;
+                        @endphp
                         <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
-                            <p class="text-sm font-medium text-gray-800">{{ $label }}</p>
-                            @if ($permohonan->{$field})
-                                <a href="{{ route('permohonan.dokumen.download', [$permohonan, $field]) }}" class="inline-flex items-center rounded-xl px-4 py-2 text-sm font-semibold text-white transition {{ $detailTheme['primaryButton'] }}">
-                                    Muat Turun
-                                </a>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">{{ $label }}</p>
+                                @if ($dokumenFilename)
+                                    <p class="text-xs text-gray-500 mt-1">{{ $dokumenFilename }}</p>
+                                @endif
+                            </div>
+                            @if ($dokumenPath)
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ route('permohonan.dokumen.preview', [$permohonan, $field]) }}" target="_blank" class="inline-flex items-center rounded-xl px-4 py-2 text-sm font-semibold border border-gray-200 bg-white text-gray-700 transition hover:bg-gray-50">
+                                        Lihat
+                                    </a>
+                                    <a href="{{ route('permohonan.dokumen.download', [$permohonan, $field]) }}" class="inline-flex items-center rounded-xl px-4 py-2 text-sm font-semibold text-white transition {{ $detailTheme['primaryButton'] }}">
+                                        Muat Turun
+                                    </a>
+                                </div>
                             @else
                                 <span class="text-sm text-gray-500">Tiada fail</span>
                             @endif
@@ -339,41 +391,7 @@
                 </div>
             </div>
 
-            <!-- Tab 6: Portfolio Projek -->
-            <div id="projek-portfolio" class="tab-content hidden">
-                <h3 class="text-lg font-bold text-gray-900 mb-4">Portfolio Projek Terdahulu</h3>
-                @php
-                    $projects = is_array($permohonan->projects_data)
-                        ? $permohonan->projects_data
-                        : (json_decode($permohonan->projects_data ?? '[]', true) ?? []);
-                @endphp
-                @if (count($projects) > 0)
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm">
-                            <thead>
-                                <tr class="border-b border-gray-300 bg-gray-100">
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-900">Tahun</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-900">Nama Projek</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-900">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($projects as $project)
-                                    <tr class="border-b border-gray-200 hover:bg-gray-50">
-                                        <td class="px-4 py-2">{{ $project['tahun'] ?? '-' }}</td>
-                                        <td class="px-4 py-2">{{ $project['nama'] ?? '-' }}</td>
-                                        <td class="px-4 py-2">{{ $project['status'] ?? '-' }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @else
-                    <p class="text-gray-500">Tiada projek terdahulu ditambahkan</p>
-                @endif
-            </div>
-
-            <!-- Tab 7: Pengesahan -->
+            <!-- Tab 6: Pengesahan -->
             <div id="pengesahan" class="tab-content hidden">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Pengesahan</h3>
                 <div class="space-y-4 mb-6">
@@ -391,40 +409,26 @@
                             <p class="font-semibold text-gray-900">{{ $permohonan->tarikh_pengesahan->format('d/m/Y') }}</p>
                         </div>
                     @endif
-                </div>
-
-                <hr class="my-6">
-                <h3 class="text-lg font-bold text-gray-900 mb-4">Sejarah Perubahan Status</h3>
-                @if($permohonan->statusHistories->count() > 0)
-                    <div class="space-y-3">
-                        @foreach($permohonan->statusHistories as $history)
-                                <div class="flex items-start border-l-4 border-blue-500 pl-4 py-2">
-                                    <div class="flex-1">
-                                        <div class="flex items-center justify-between mb-1">
-                                            <span class="text-sm font-semibold text-gray-900">
-                                                @if($history->old_status)
-                                                    {{ $history->old_status }} → {{ $history->new_status }}
-                                                @else
-                                                    Status Awal: {{ $history->new_status }}
-                                                @endif
-                                            </span>
-                                        </div>
-                                        <div class="flex items-center text-xs text-gray-500 space-x-3">
-                                            <span>📅 {{ $history->created_at->format('d/m/Y H:i') }}</span>
-                                            @if($history->changedBy)
-                                            <span>👤 {{ $history->changedBy->name }}</span>
-                                            @endif
-                                        </div>
-                                        @if($history->notes)
-                                            <p class="text-xs text-gray-600 mt-1 italic">💬 {{ $history->notes }}</p>
-                                        @endif
-                                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600 mb-2">Cop Syarikat</p>
+                        @if ($permohonan->tandatangan_digital)
+                            <div class="inline-flex flex-col gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
+                                <img
+                                    src="{{ route('permohonan.dokumen.preview', [$permohonan, 'tandatangan_digital']) }}"
+                                    alt="Cop syarikat {{ $permohonan->nama_syarikat }}"
+                                    class="max-h-48 w-auto rounded-md border border-gray-200 bg-white object-contain"
+                                >
+                                <div>
+                                    <a href="{{ route('permohonan.dokumen.download', [$permohonan, 'tandatangan_digital']) }}" class="inline-flex items-center rounded-xl px-4 py-2 text-sm font-semibold text-white transition {{ $detailTheme['primaryButton'] }}">
+                                        Muat Turun Cop Syarikat
+                                    </a>
                                 </div>
-                        @endforeach
+                            </div>
+                        @else
+                            <p class="font-semibold text-gray-500">Tiada cop syarikat dimuat naik</p>
+                        @endif
                     </div>
-                @else
-                    <p class="text-sm text-gray-500">Tiada sejarah perubahan status tersedia.</p>
-                @endif
+                </div>
             </div>
         </div>
 
@@ -440,7 +444,7 @@
             @endif
 
             {{-- Rejection note for pembetulan --}}
-            @if($permohonan->status === 'Ditolak (Pembetulan)' && $permohonan->catatan_penolakan)
+            @if($permohonan->is_initial_application_correction && $permohonan->catatan_penolakan)
                 <div class="mb-4 px-4 py-3 rounded-lg bg-red-50 border border-red-200">
                     <p class="text-xs font-semibold text-red-700 mb-1">Sebab Dikembalikan:</p>
                     <p class="text-sm text-red-800">{{ $permohonan->catatan_penolakan }}</p>
@@ -463,8 +467,8 @@
                         </a>
                     @endif
 
-                    {{-- PESERTA: Kemaskini & Hantar Semula selepas dikembalikan --}}
-                    @if(auth()->user()->isParticipant() && $permohonan->status === 'Ditolak (Pembetulan)')
+                    {{-- PESERTA: Kemaskini & Hantar Semula selepas dikembalikan/ditolak untuk pembetulan --}}
+                    @if(auth()->user()->isParticipant() && $permohonan->is_initial_application_rework)
                         <a href="{{ route('permohonan.edit', $permohonan->id) }}" class="px-5 py-2 {{ $detailTheme['primaryButton'] }} text-white rounded-lg font-medium text-sm inline-block">
                             Kemaskini & Hantar Semula
                         </a>
@@ -521,20 +525,17 @@
                         </form>
                     @endif
 
+                    @if(auth()->user()->role === 'sekretariat' && in_array($permohonan->status, ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'], true))
+                        <a href="{{ route('perjanjian.index', $permohonan->id) }}" class="px-5 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 font-medium text-sm inline-block">
+                            Fasa Perjanjian
+                        </a>
+                    @endif
+
                     @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Selesai Perjanjian')
                         <form action="{{ route('permohonan.aktif-serahan', $permohonan->id) }}" method="POST" class="inline">
                             @csrf @method('PATCH')
                             <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm">
                                 Aktifkan Fasa Serahan Dokumen
-                            </button>
-                        </form>
-                    @endif
-
-                    @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Menunggu Dokumen Serahan 50%')
-                        <form action="{{ route('permohonan.revert', $permohonan->id) }}" method="POST" class="inline" onsubmit="return confirm('Batalkan fasa serahan dokumen dan kembalikan status ke Selesai Perjanjian?')">
-                            @csrf @method('PATCH')
-                            <button type="submit" class="px-5 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-medium text-sm">
-                                Batal Fasa Serahan Dokumen
                             </button>
                         </form>
                     @endif
@@ -548,20 +549,7 @@
 
                     {{-- PENGARAH: tiada tindakan, pemantauan sahaja --}}
 
-                    {{-- Fasa Perjanjian (staff always, participant only in perjanjian states) --}}
-                    @if(
-                        in_array(auth()->user()->role, ['sekretariat','ketua_pmo','pengarah','panel_penilai'])
-                        || in_array($permohonan->status, ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'])
-                    )
-                        <a href="{{ route('perjanjian.index', $permohonan->id) }}" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm inline-block">
-                            Fasa Perjanjian
-                        </a>
-                    @endif
-
-                    @if(
-                        in_array(auth()->user()->role, ['sekretariat','ketua_pmo','pengarah','panel_penilai'])
-                        || in_array($permohonan->status, ['Diluluskan', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'])
-                    )
+                    @if(in_array($permohonan->status, ['Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen']))
                         <a href="{{ route('serahan.index', $permohonan->id) }}" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm inline-block">
                             Fasa Serahan Dokumen
                         </a>
