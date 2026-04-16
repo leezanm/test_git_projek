@@ -100,7 +100,7 @@
                                 @else bg-gray-100 text-gray-800
                                 @endif
                             ">
-                                {{ $item->status }}
+                                {{ in_array($item->status, ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true) ? 'Menunggu Surat Tawaran' : $item->status }}
                             </span>
                         </div>
                         <p class="text-sm text-gray-600 mb-3">{{ $item->nama_syarikat }}</p>

@@ -2,6 +2,90 @@
 
 @section('extra_css')
 <style>
+    .permohonan-staff-table-wrap {
+        overflow-x: auto;
+        background: linear-gradient(180deg, rgba(248, 250, 252, 0.92), rgba(255, 255, 255, 1));
+    }
+
+    .permohonan-staff-table {
+        table-layout: fixed;
+    }
+
+    .permohonan-staff-table th:nth-child(1),
+    .permohonan-staff-table td:nth-child(1) {
+        width: 13rem;
+    }
+
+    .permohonan-staff-table th:nth-child(2),
+    .permohonan-staff-table td:nth-child(2) {
+        width: 9.5rem;
+    }
+
+    .permohonan-staff-table th:nth-child(3),
+    .permohonan-staff-table td:nth-child(3) {
+        width: 11rem;
+    }
+
+    .permohonan-staff-table th:nth-child(4),
+    .permohonan-staff-table td:nth-child(4) {
+        width: 10rem;
+    }
+
+    .permohonan-staff-table th:nth-child(5),
+    .permohonan-staff-table td:nth-child(5) {
+        width: 8rem;
+    }
+
+    .permohonan-staff-table th:nth-child(6),
+    .permohonan-staff-table td:nth-child(6) {
+        width: 9rem;
+    }
+
+    .permohonan-staff-table th:nth-child(7),
+    .permohonan-staff-table td:nth-child(7) {
+        width: 11rem;
+    }
+
+    .permohonan-staff-table th:nth-child(8),
+    .permohonan-staff-table td:nth-child(8) {
+        width: 7rem;
+    }
+
+    .permohonan-staff-title,
+    .permohonan-staff-company,
+    .permohonan-staff-trl-copy {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .permohonan-staff-title {
+        -webkit-line-clamp: 2;
+    }
+
+    .permohonan-staff-company,
+    .permohonan-staff-trl-copy {
+        -webkit-line-clamp: 3;
+    }
+
+    .permohonan-staff-trl-card {
+        border: 1px solid #dbeafe;
+        border-radius: 1rem;
+        background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+        padding: 0.85rem 0.95rem;
+    }
+
+    .permohonan-staff-status-pill {
+        justify-content: center;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .permohonan-staff-action {
+        justify-content: center;
+        min-width: 5rem;
+    }
+
     body[data-theme='dark'] .permohonan-staff-panel {
         background: #1e293b !important;
         border-color: #334155 !important;
@@ -41,6 +125,15 @@
     body[data-theme='dark'] .permohonan-staff-table .permohonan-staff-pill-neutral {
         background: #0f172a !important;
         color: #cbd5e1 !important;
+    }
+
+    body[data-theme='dark'] .permohonan-staff-table-wrap {
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.92)) !important;
+    }
+
+    body[data-theme='dark'] .permohonan-staff-trl-card {
+        border-color: #334155 !important;
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.92)) !important;
     }
 </style>
 @endsection
@@ -91,9 +184,17 @@
         'Ditolak' => 'bg-red-100 text-red-800',
         'Ditolak (Pembetulan)' => 'bg-red-100 text-red-800',
         'Menunggu Dokumen Perjanjian' => 'bg-indigo-100 text-indigo-800',
+        'Menunggu Surat Tawaran' => 'bg-purple-100 text-purple-800',
         'Menunggu Surat Tawaran MKN' => 'bg-purple-100 text-purple-800',
         'Semakan Perjanjian' => 'bg-amber-100 text-amber-800',
         'Selesai Perjanjian' => 'bg-green-100 text-green-800',
+        'Menunggu Dokumen Serahan 50%' => 'bg-indigo-100 text-indigo-800',
+        'Semakan Serahan 50%' => 'bg-amber-100 text-amber-800',
+        'Ditolak (Pembetulan Serahan 50%)' => 'bg-red-100 text-red-800',
+        'Menunggu Dokumen Serahan 100%' => 'bg-indigo-100 text-indigo-800',
+        'Semakan Serahan 100%' => 'bg-amber-100 text-amber-800',
+        'Ditolak (Pembetulan Serahan 100%)' => 'bg-red-100 text-red-800',
+        'Selesai Serahan Dokumen' => 'bg-green-100 text-green-800',
     ];
     $statusLabels = [
         'Draf' => 'Draf',
@@ -105,9 +206,17 @@
         'Ditolak' => 'Ditolak',
         'Ditolak (Pembetulan)' => 'Pembetulan',
         'Menunggu Dokumen Perjanjian' => 'Dokumen',
-        'Menunggu Surat Tawaran MKN' => 'Surat MKN',
+        'Menunggu Surat Tawaran' => 'Surat',
+        'Menunggu Surat Tawaran MKN' => 'Surat',
         'Semakan Perjanjian' => 'Semakan',
         'Selesai Perjanjian' => 'Selesai',
+        'Menunggu Dokumen Serahan 50%' => 'Serahan 50%',
+        'Semakan Serahan 50%' => 'Semakan 50%',
+        'Ditolak (Pembetulan Serahan 50%)' => 'Betul 50%',
+        'Menunggu Dokumen Serahan 100%' => 'Serahan 100%',
+        'Semakan Serahan 100%' => 'Semakan 100%',
+        'Ditolak (Pembetulan Serahan 100%)' => 'Betul 100%',
+        'Selesai Serahan Dokumen' => 'Selesai Serahan',
     ];
     $pageCollection = $permohonan->getCollection();
     $urgentStatuses = ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan'];
@@ -161,7 +270,7 @@
                         <span class="inline-flex items-center rounded-full {{ $staffTheme['soft'] }} px-3 py-1">{{ $user->role_label }}</span>
                     </div>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="permohonan-staff-table-wrap">
                     <table class="permohonan-staff-table min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-50/80">
                             <tr>
@@ -182,15 +291,19 @@
                                         <span class="permohonan-staff-code inline-flex rounded-xl bg-gray-100 px-3 py-2 text-sm font-semibold tracking-wide text-gray-700">{{ $item->no_pendaftaran_syarikat }}</span>
                                     </td>
                                     <td class="px-6 py-4">
-                                        <div class="text-sm font-semibold text-gray-800">{{ $item->nama_syarikat }}</div>
+                                        <div class="permohonan-staff-company text-sm font-semibold leading-6 text-gray-800">{{ $item->nama_syarikat }}</div>
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="min-w-0">
-                                            <div class="max-w-xs text-base font-semibold leading-6 text-gray-900">{{ $item->tajuk_cadangan }}</div>
+                                            <div class="permohonan-staff-title text-base font-semibold leading-6 text-gray-900">{{ $item->tajuk_cadangan }}</div>
                                         </div>
                                     </td>
                                     <td class="px-6 py-4">
-                                        <div class="max-w-[16rem] text-sm leading-6 text-gray-700">{{ $item->tahap_trl_label }}</div>
+                                        <div class="permohonan-staff-trl-card">
+                                            <div class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">TRL</div>
+                                            <div class="mt-2 text-sm font-semibold text-slate-900">{{ $item->tahap_trl }}</div>
+                                            <div class="permohonan-staff-trl-copy mt-1 text-xs leading-5 text-slate-600">{{ $item->tahap_trl_label }}</div>
+                                        </div>
                                     </td>
                                     <td class="px-6 py-4">
                                         <span class="inline-flex rounded-full px-3 py-1 text-sm font-semibold {{ $item->perlukan_geran ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200' }}">{{ $item->perlukan_geran ? 'Ya' : 'Tidak' }}</span>
@@ -200,12 +313,12 @@
                                         <div class="permohonan-staff-meta mt-1 text-xs text-gray-400">{{ $item->created_at->diffForHumans() }}</div>
                                     </td>
                                     <td class="px-6 py-4">
-                                        <span class="inline-flex whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold shadow-sm {{ $statusClasses[$item->status] ?? 'bg-gray-100 text-gray-800' }}">
+                                        <span class="permohonan-staff-status-pill inline-flex rounded-full px-4 py-2 text-sm font-semibold shadow-sm {{ $statusClasses[$item->status] ?? 'bg-gray-100 text-gray-800' }}">
                                             {{ $statusLabels[$item->status] ?? $item->status }}
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 text-right">
-                                        <a href="{{ route('permohonan.show', $item->id) }}" class="inline-flex whitespace-nowrap items-center rounded-xl {{ $staffTheme['button'] }} px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition group-hover:translate-x-0.5">
+                                        <a href="{{ route('permohonan.show', $item->id) }}" class="permohonan-staff-action inline-flex whitespace-nowrap items-center rounded-xl {{ $staffTheme['button'] }} px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition group-hover:translate-x-0.5">
                                             Lihat
                                         </a>
                                     </td>
@@ -226,7 +339,7 @@
                                     <p class="text-sm text-gray-600">{{ $item->nama_syarikat }}</p>
                                 </div>
                                 <span class="px-3 py-1 rounded-full text-sm font-medium {{ $statusClasses[$item->status] ?? 'bg-gray-100 text-gray-800' }}">
-                                    {{ $item->status }}
+                                    {{ in_array($item->status, ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true) ? 'Menunggu Surat Tawaran' : $item->status }}
                                 </span>
                             </div>
 

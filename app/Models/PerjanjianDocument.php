@@ -50,6 +50,12 @@ class PerjanjianDocument extends Model
             'template' => 'Templat Surat Setuju Penyertaan (LOI) POC PQC Sandbox.docx',
             'required_uploader' => 'participant',
         ],
+        [
+            'key' => 'surat_tawaran_mkn',
+            'name' => 'Surat Tawaran',
+            'template' => null,
+            'required_uploader' => 'secretariat',
+        ],
     ];
 
     protected $fillable = [

@@ -66,12 +66,16 @@ class PerjanjianController extends Controller
         $this->ensureModuleAccessAllowed($permohonan);
         $this->ensureDocumentOwnership($permohonan, $document);
 
-        if ($document->required_uploader !== 'participant') {
-            return $this->uploadErrorResponse($request, 'Dokumen ini bukan untuk muat naik peserta.');
-        }
-
-        if (Auth::user()?->role !== 'participant') {
-            return $this->uploadErrorResponse($request, 'Hanya peserta boleh memuat naik dokumen ini.', 403);
+        if ($document->required_uploader === 'participant') {
+            if (Auth::user()?->role !== 'participant') {
+                return $this->uploadErrorResponse($request, 'Hanya peserta boleh memuat naik dokumen ini.', 403);
+            }
+        } elseif ($document->required_uploader === 'secretariat') {
+            if (Auth::user()?->role !== 'sekretariat') {
+                return $this->uploadErrorResponse($request, 'Hanya sekretariat boleh memuat naik dokumen ini.', 403);
+            }
+        } else {
+            return $this->uploadErrorResponse($request, 'Dokumen ini tidak boleh dimuat naik untuk peranan semasa.', 422);
         }
 
         $validated = $request->validate([
@@ -93,8 +97,8 @@ class PerjanjianController extends Controller
             'verified_by' => null,
         ]);
 
-        // Participant must explicitly submit after all files are uploaded.
-        if (!is_null($permohonan->perjanjian_submitted_at)) {
+        // Participant must explicitly submit after participant files change.
+        if ($document->required_uploader === 'participant' && !is_null($permohonan->perjanjian_submitted_at)) {
             $permohonan->update(['perjanjian_submitted_at' => null]);
         }
 
@@ -236,7 +240,7 @@ class PerjanjianController extends Controller
     private function ensureDocumentsInitialized(Permohonan $permohonan): void
     {
         foreach (PerjanjianDocument::DEFINITIONS as $definition) {
-            PerjanjianDocument::firstOrCreate(
+            $document = PerjanjianDocument::firstOrCreate(
                 [
                     'permohonan_id' => $permohonan->id,
                     'document_key' => $definition['key'],
@@ -247,6 +251,16 @@ class PerjanjianController extends Controller
                     'required_uploader' => $definition['required_uploader'],
                 ]
             );
+
+            $document->fill([
+                'document_name' => $definition['name'],
+                'template_filename' => $definition['template'],
+                'required_uploader' => $definition['required_uploader'],
+            ]);
+
+            if ($document->isDirty(['document_name', 'template_filename', 'required_uploader'])) {
+                $document->save();
+            }
         }
 
         PerjanjianDocument::query()
@@ -272,6 +286,8 @@ class PerjanjianController extends Controller
         $allParticipantUploaded = $participantDocs->every(fn (PerjanjianDocument $doc) => $doc->hasUpload());
         $participantSubmitted = !is_null($permohonan->perjanjian_submitted_at);
         $allUploaded = $participantDocs->every(fn (PerjanjianDocument $doc) => $doc->hasUpload());
+        $secretariatDocs = $documents->where('required_uploader', 'secretariat');
+        $allSecretariatUploaded = $secretariatDocs->every(fn (PerjanjianDocument $doc) => $doc->hasUpload());
         $hasRejected = $documents->contains(fn (PerjanjianDocument $doc) => $doc->verification_status === 'tolak');
         $allVerified = $participantDocs->every(fn (PerjanjianDocument $doc) => $doc->verification_status === 'lulus');
 
@@ -281,6 +297,8 @@ class PerjanjianController extends Controller
             $newStatus = 'Ditolak (Pembetulan)';
         } elseif (!$allParticipantUploaded || !$participantSubmitted) {
             $newStatus = 'Menunggu Dokumen Perjanjian';
+        } elseif ($allUploaded && $allVerified && !$allSecretariatUploaded) {
+            $newStatus = 'Menunggu Surat Tawaran';
         } elseif ($allUploaded && $allVerified) {
             $newStatus = 'Selesai Perjanjian';
         } elseif ($allUploaded) {
@@ -329,13 +347,24 @@ class PerjanjianController extends Controller
             return;
         }
 
+        $isPerjanjianCorrection = $permohonan->status === 'Ditolak (Pembetulan)'
+            && !is_null($permohonan->perjanjian_submitted_at);
+
         abort_unless(in_array($permohonan->status, [
             'Diluluskan',
             'Menunggu Dokumen Perjanjian',
+            'Menunggu Surat Tawaran',
+            'Menunggu Surat Tawaran MKN',
             'Semakan Perjanjian',
-            'Ditolak (Pembetulan)',
             'Selesai Perjanjian',
-        ]), 403, 'Fasa Perjanjian hanya boleh diakses selepas permohonan diluluskan.');
+            'Menunggu Dokumen Serahan 50%',
+            'Semakan Serahan 50%',
+            'Ditolak (Pembetulan Serahan 50%)',
+            'Menunggu Dokumen Serahan 100%',
+            'Semakan Serahan 100%',
+            'Ditolak (Pembetulan Serahan 100%)',
+            'Selesai Serahan Dokumen',
+        ], true) || $isPerjanjianCorrection, 403, 'Fasa Perjanjian hanya boleh diakses selepas permohonan diluluskan.');
     }
 
     private function uploadErrorResponse(Request $request, string $message, int $status = 422): RedirectResponse|JsonResponse
@@ -354,6 +383,7 @@ class PerjanjianController extends Controller
             'status_key' => $this->documentStatusKey($document),
             'status_label' => $this->documentStatusLabel($document),
             'uploaded_at' => $document->uploaded_at?->format('d/m/Y H:i'),
+            'uploaded_original_name' => $document->uploaded_original_name,
             'verification_note' => $document->verification_note,
             'preview_url' => $document->hasUpload()
                 ? route('perjanjian.document.preview', [$permohonan->id, $document->id])
@@ -379,6 +409,8 @@ class PerjanjianController extends Controller
             'rejected_count' => $documents->where('verification_status', 'tolak')->count(),
             'participant_uploaded' => $participantUploaded,
             'participant_total' => $participantTotal,
+            'secretariat_uploaded' => $documents->where('required_uploader', 'secretariat')->filter(fn (PerjanjianDocument $doc) => $doc->hasUpload())->count(),
+            'secretariat_total' => $documents->where('required_uploader', 'secretariat')->count(),
             'progress_percent' => $participantTotal > 0 ? round(($participantUploaded / $participantTotal) * 100) : 0,
             'all_participant_uploaded' => $participantTotal > 0 && $participantUploaded === $participantTotal,
             'participant_submitted' => !is_null($permohonan->perjanjian_submitted_at),

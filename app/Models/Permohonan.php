@@ -114,6 +114,44 @@ class Permohonan extends Model
         return implode("\n", $this->skop_projek);
     }
 
+    public function getTempohPenglibatanDisplayAttribute(): ?string
+    {
+        $tahun = $this->tahun_penglibatan;
+        $bulan = $this->bulan_penglibatan;
+
+        if ($tahun === null && $bulan === null) {
+            return null;
+        }
+
+        $parts = [];
+
+        if ($tahun !== null) {
+            $parts[] = $tahun . ' tahun';
+        }
+
+        if ($bulan !== null) {
+            $parts[] = $bulan . ' bulan';
+        }
+
+        return implode(' ', $parts);
+    }
+
+    public function getIsInitialApplicationCorrectionAttribute(): bool
+    {
+        return $this->status === 'Ditolak (Pembetulan)' && is_null($this->perjanjian_submitted_at);
+    }
+
+    public function getIsPerjanjianCorrectionAttribute(): bool
+    {
+        return $this->status === 'Ditolak (Pembetulan)' && !is_null($this->perjanjian_submitted_at);
+    }
+
+    public function getIsInitialApplicationReworkAttribute(): bool
+    {
+        return $this->is_initial_application_correction
+            || ($this->status === 'Ditolak' && is_null($this->perjanjian_submitted_at));
+    }
+
     protected function skopProjek(): Attribute
     {
         return Attribute::make(

@@ -32,6 +32,7 @@
         @foreach ($supportingDocuments as $doc)
             @php
                 $hasCurrentFile = !empty($doc['current_path']);
+                $currentFilename = $hasCurrentFile ? basename($doc['current_path']) : null;
             @endphp
             <div class="supporting-doc-card relative overflow-hidden rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm" data-supporting-doc-card data-field="{{ $doc['field'] }}" data-has-current="{{ $hasCurrentFile ? '1' : '0' }}">
                 <div class="absolute inset-x-0 top-0 h-1 supporting-doc-progress-bar"></div>
@@ -88,10 +89,16 @@
                                 <div class="min-w-0 flex-1">
                                     <label for="{{ $doc['field'] }}" class="block text-sm font-semibold text-slate-900">{{ $hasCurrentFile ? 'Kemas kini dokumen' : 'Pilih fail untuk dimuat naik' }}</label>
                                     <p class="mt-1 text-xs leading-5 text-slate-500">{{ $hasCurrentFile ? 'Pilih fail PDF baharu jika anda ingin menggantikan dokumen sedia ada.' : 'Fail yang dipilih akan dihantar bersama permohonan semasa anda simpan atau hantar.' }}</p>
-                                    <p data-role="file-name" class="mt-3 truncate text-sm font-medium text-slate-700">{{ $hasCurrentFile ? 'Dokumen semasa tersedia untuk dilihat' : 'Belum pilih fail' }}</p>
+                                    <p class="mt-3 text-sm font-medium text-slate-700">{{ $hasCurrentFile ? 'Fail semasa' : 'Pilih fail untuk dimuat naik' }}</p>
                                 </div>
                             </div>
-                            <input id="{{ $doc['field'] }}" type="file" name="{{ $doc['field'] }}" accept=".pdf,application/pdf" {{ !empty($doc['required']) ? 'required' : '' }} class="supporting-doc-upload-input mt-4 block w-full cursor-pointer rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600" data-role="file-input">
+                            <div class="supporting-doc-file-picker mt-4 rounded-2xl border border-slate-200 bg-white p-2.5">
+                                <input id="{{ $doc['field'] }}" type="file" name="{{ $doc['field'] }}" accept=".pdf,application/pdf" {{ !empty($doc['required']) && !$hasCurrentFile ? 'required' : '' }} class="sr-only supporting-doc-upload-input" data-role="file-input">
+                                <label for="{{ $doc['field'] }}" class="supporting-doc-file-trigger inline-flex cursor-pointer items-center rounded-full px-5 py-3 text-sm font-semibold text-white">
+                                    Choose File
+                                </label>
+                                <span data-role="file-name" class="supporting-doc-file-name ml-4 inline-block max-w-[calc(100%-11rem)] truncate align-middle text-sm text-slate-500">{{ $hasCurrentFile ? $currentFilename : 'No file chosen' }}</span>
+                            </div>
                         </div>
                     @else
                         <div class="rounded-[24px] border border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-500">

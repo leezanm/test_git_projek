@@ -119,6 +119,44 @@
         opacity: 0.92;
     }
 
+    .cv-file-picker {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 3.5rem;
+        background-color: #ffffff;
+    }
+
+    .cv-file-trigger {
+        border: 0;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+        color: #ffffff;
+        padding: 0.7rem 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: filter 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .cv-file-trigger:hover {
+        filter: brightness(1.03);
+    }
+
+    .cv-file-name {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    body[data-theme='dark'] .permohonan-form-page .cv-file-picker {
+        background-color: var(--permohonan-dark-surface-strong) !important;
+        border-color: var(--permohonan-dark-border) !important;
+    }
+
+    body[data-theme='dark'] .permohonan-form-page .cv-file-name {
+        color: #cbd5e1 !important;
+    }
+
     body[data-theme='dark'] .permohonan-form-page .overflow-x-auto,
     body[data-theme='dark'] .permohonan-form-page table {
         border-color: var(--permohonan-dark-border-soft) !important;

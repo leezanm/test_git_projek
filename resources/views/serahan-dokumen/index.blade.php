@@ -129,6 +129,36 @@
         opacity: 0.92;
     }
 
+    .serahan-file-picker {
+        margin-top: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 1rem;
+        background-color: #ffffff;
+        padding: 0.65rem 0.85rem;
+    }
+
+    .serahan-file-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, var(--serahan-start), var(--serahan-end));
+        color: #ffffff;
+        padding: 0.62rem 1.05rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .serahan-file-name {
+        min-width: 0;
+        color: #475569;
+    }
+
     body[data-theme='dark'] .serahan-shell {
         background:
             radial-gradient(circle at top left, rgba(var(--serahan-accent-rgb), 0.16), transparent 30%),
@@ -152,6 +182,15 @@
         border-color: var(--serahan-accent) !important;
         background-color: rgba(15, 23, 42, 0.9) !important;
         box-shadow: 0 0 0 4px rgba(var(--serahan-accent-rgb), 0.12);
+    }
+
+    body[data-theme='dark'] .serahan-file-picker {
+        background-color: rgba(15, 23, 42, 0.82);
+        border-color: #475569;
+    }
+
+    body[data-theme='dark'] .serahan-file-name {
+        color: #cbd5e1;
     }
 </style>
 @endsection
@@ -440,10 +479,13 @@
                                             </div>
                                             <div class="min-w-0 flex-1">
                                                 <label for="serahan-file-{{ $doc->id }}" class="block text-sm font-semibold text-slate-900">{{ $doc->uploaded_file_path ? 'Muat naik semula dokumen' : 'Pilih fail untuk dimuat naik' }}</label>
-                                                <p data-role="file-name" class="mt-3 truncate text-sm font-medium text-slate-700">Belum pilih fail</p>
+                                                <div class="serahan-file-picker">
+                                                    <label class="serahan-file-trigger" for="serahan-file-{{ $doc->id }}">Choose File</label>
+                                                    <span data-role="file-name" class="serahan-file-name truncate text-sm">{{ $doc->uploaded_original_name ?: ($doc->uploaded_file_path ? basename($doc->uploaded_file_path) : 'No file chosen') }}</span>
+                                                </div>
                                             </div>
                                         </div>
-                                        <input id="serahan-file-{{ $doc->id }}" type="file" name="file" accept="application/pdf" required class="serahan-upload-input mt-4 block w-full cursor-pointer rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600" data-role="file-input">
+                                        <input id="serahan-file-{{ $doc->id }}" type="file" name="file" accept="application/pdf" required class="serahan-upload-input sr-only" data-role="file-input">
                                     </div>
                                     <p data-role="upload-feedback" class="mt-3 hidden text-sm font-medium"></p>
                                 </form>
@@ -619,8 +661,8 @@
             }
 
             if (fileName) {
-                fileName.textContent = 'Belum pilih fail';
-                fileName.className = 'mt-3 truncate text-sm font-medium text-slate-700';
+                fileName.textContent = documentData.uploaded_original_name || 'No file chosen';
+                fileName.className = 'serahan-file-name truncate text-sm';
             }
 
             if (feedback) {
@@ -649,7 +691,7 @@
 
             if (fileName) {
                 fileName.textContent = fileInput.files[0].name;
-                fileName.className = 'mt-3 truncate text-sm font-medium text-sky-700';
+                fileName.className = 'serahan-file-name truncate text-sm text-sky-700';
             }
 
             if (feedback) {
@@ -688,7 +730,7 @@
                 }
 
                 if (fileName) {
-                    fileName.className = 'mt-3 truncate text-sm font-medium text-red-700';
+                    fileName.className = 'serahan-file-name truncate text-sm text-red-700';
                 }
 
                 if (feedback) {
@@ -715,7 +757,7 @@
             fileInput.addEventListener('change', function () {
                 if (fileName && fileInput.files && fileInput.files[0]) {
                     fileName.textContent = fileInput.files[0].name;
-                    fileName.className = 'mt-3 truncate text-sm font-medium text-slate-900';
+                    fileName.className = 'serahan-file-name truncate text-sm text-slate-900';
                 }
 
                 if (uploadPanel) {
