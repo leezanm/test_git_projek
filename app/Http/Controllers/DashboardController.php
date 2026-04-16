@@ -80,7 +80,7 @@ class DashboardController extends Controller
     private function ketuaPmoDashboard(): View
     {
         $stats = [
-            'untuk_disahkan' => Permohonan::query()->where('status', 'Menunggu Pengesahan')->count(),
+            'untuk_disahkan' => Permohonan::query()->whereIn('status', ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
             'menunggu_surat' => Permohonan::query()->whereIn('status', ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'])->count(),
             'selesai' => Permohonan::query()->whereIn('status', ['Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
         ];

@@ -123,6 +123,7 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         Route::post('permohonan/{permohonan}/perjanjian/upload/{document}', [PerjanjianController::class, 'uploadDocument'])->name('perjanjian.upload');
         Route::post('permohonan/{permohonan}/perjanjian/submit', [PerjanjianController::class, 'submitParticipantDocuments'])->name('perjanjian.submit');
         Route::patch('permohonan/{permohonan}/perjanjian/verify/{document}', [PerjanjianController::class, 'verifyDocument'])->name('perjanjian.verify');
+        Route::patch('permohonan/{permohonan}/perjanjian/pengesahan', [PerjanjianController::class, 'pengesahanKetuaPmo'])->name('perjanjian.pengesahan');
         Route::get('permohonan/{permohonan}/perjanjian/dokumen/{document}', [PerjanjianController::class, 'downloadUploaded'])->name('perjanjian.document.download');
         Route::get('permohonan/{permohonan}/perjanjian/dokumen/{document}/preview', [PerjanjianController::class, 'previewUploaded'])->name('perjanjian.document.preview');
 
@@ -132,6 +133,7 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         Route::post('permohonan/{permohonan}/serahan-dokumen/upload/{document}', [SerahanDokumenController::class, 'uploadDocument'])->name('serahan.upload');
         Route::post('permohonan/{permohonan}/serahan-dokumen/submit', [SerahanDokumenController::class, 'submitParticipantDocuments'])->name('serahan.submit');
         Route::patch('permohonan/{permohonan}/serahan-dokumen/verify/{document}', [SerahanDokumenController::class, 'verifyDocument'])->name('serahan.verify');
+        Route::patch('permohonan/{permohonan}/serahan-dokumen/pengesahan', [SerahanDokumenController::class, 'pengesahanKetuaPmo'])->name('serahan.pengesahan');
         Route::get('permohonan/{permohonan}/serahan-dokumen/dokumen/{document}', [SerahanDokumenController::class, 'downloadUploaded'])->name('serahan.document.download');
         Route::get('permohonan/{permohonan}/serahan-dokumen/dokumen/{document}/preview', [SerahanDokumenController::class, 'previewUploaded'])->name('serahan.document.preview');
     });

@@ -451,7 +451,7 @@
                 </div>
             @endif
 
-            <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center justify-end gap-4">
                 <div class="flex flex-wrap gap-3">
 
                     {{-- PESERTA: Hantar / Kemaskini --}}

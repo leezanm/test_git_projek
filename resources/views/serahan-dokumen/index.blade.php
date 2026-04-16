@@ -218,6 +218,12 @@
     $rejectedCount = $documents->where('verification_status', 'tolak')->count();
 
     $progressPercent = $participantTotal > 0 ? round(($participantUploaded / $participantTotal) * 100) : 0;
+    $canApproveSerahan = auth()->user()?->role === 'ketua_pmo'
+        && $isInteractiveMilestone
+        && $permohonan->status === ($currentMilestone === 100 ? 'Semakan Serahan 100%' : 'Semakan Serahan 50%')
+        && $participantSubmitted
+        && $participantDocs->every(fn ($doc) => $doc->verification_status === 'lulus');
+    $isSerahanCorrection = in_array($permohonan->status, ['Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'], true);
 
     $rolePalette = match (auth()->user()?->role) {
         'admin' => [
@@ -311,6 +317,27 @@
         @if (session('error'))
             <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 shadow-sm">
                 {{ session('error') }}
+            </div>
+        @endif
+
+        @if ($isSerahanCorrection && $permohonan->catatan_penolakan)
+            <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 shadow-sm">
+                <p class="text-sm font-semibold">Serahan perlu pembetulan</p>
+                <p class="mt-1 text-sm">{{ $permohonan->catatan_penolakan }}</p>
+            </div>
+        @endif
+
+        @if ($canApproveSerahan)
+            <div class="rounded-[26px] border border-fuchsia-100 bg-white p-5 shadow-sm">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p class="serahan-section-label text-xs font-semibold uppercase tracking-[0.2em]">Kelulusan Ketua PMO</p>
+                        <p class="mt-2 text-sm text-slate-600">Semua dokumen milestone {{ $currentMilestone }}% telah disemak oleh sekretariat. Sila buat keputusan untuk meneruskan milestone seterusnya atau memulangkan dokumen untuk pembetulan.</p>
+                    </div>
+                    <button type="button" onclick="document.getElementById('modal-serahan-pengesahan').classList.remove('hidden')" class="serahan-role-action inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold text-white transition">
+                        Kemaskini Kelulusan
+                    </button>
+                </div>
             </div>
         @endif
 
@@ -450,7 +477,7 @@
                             </div>
 
                             <div class="mt-5 flex flex-wrap gap-3">
-                                @if ($doc->template_filename)
+                                @if ($doc->template_filename && !in_array(auth()->user()?->role, ['sekretariat', 'ketua_pmo'], true))
                                     <a href="{{ route('serahan.template.download', [$permohonan->id, $doc->id]) }}" class="serahan-role-action inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition">
                                         Muat Turun Template
                                     </a>
@@ -489,8 +516,8 @@
                                 </form>
                             @endif
 
-                            @if (($canVerifySerahan ?? false) && $doc->uploaded_file_path)
-                                <form action="{{ route('serahan.verify', [$permohonan->id, $doc->id]) }}" method="POST" class="mt-4 space-y-2 border-t pt-4">
+                            @if (($canVerifySerahan ?? false) && $doc->uploaded_file_path && !in_array($doc->verification_status, ['lulus', 'tolak'], true))
+                                <form action="{{ route('serahan.verify', [$permohonan->id, $doc->id]) }}" method="POST" class="js-verification-form mt-4 space-y-2 border-t pt-4">
                                     @csrf
                                     @method('PATCH')
                                     <textarea name="verification_note" rows="2" placeholder="Catatan (wajib jika tolak)" class="w-full text-xs border border-gray-300 rounded p-2"></textarea>
@@ -509,9 +536,45 @@
 </div>
 @endsection
 
+@if ($canApproveSerahan)
+<div id="modal-serahan-pengesahan" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-1">Kelulusan Serahan — Ketua PMO</h3>
+        <p class="text-sm text-gray-500 mb-4">Keputusan ini akan menentukan sama ada serahan milestone {{ $currentMilestone }}% diterima atau dipulangkan untuk pembetulan.</p>
+        <form action="{{ route('serahan.pengesahan', $permohonan->id) }}?milestone={{ $currentMilestone }}" method="POST">
+            @csrf
+            @method('PATCH')
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Keputusan <span class="text-red-500">*</span></label>
+                <div class="flex gap-6">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="keputusan" value="lulus" class="w-4 h-4 text-green-600" required>
+                        <span class="text-green-700 font-semibold">Lulus</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="keputusan" value="tolak" class="w-4 h-4 text-red-600">
+                        <span class="text-red-700 font-semibold">Tidak Lulus</span>
+                    </label>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Ulasan</label>
+                <textarea name="ulasan" rows="4" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-fuchsia-400 outline-none" placeholder="Masukkan ulasan atau sebab keputusan..."></textarea>
+                <p class="text-xs text-gray-400 mt-1">Wajib diisi jika memilih Tidak Lulus.</p>
+            </div>
+            <div class="flex gap-3 justify-end">
+                <button type="button" onclick="document.getElementById('modal-serahan-pengesahan').classList.add('hidden')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">Batal</button>
+                <button type="submit" class="px-4 py-2 bg-fuchsia-600 text-white rounded-lg hover:bg-fuchsia-700 text-sm">Simpan Keputusan</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
+
 @section('extra_js')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        const verificationScrollKey = 'serahan-verification-scroll:' + window.location.pathname + window.location.search;
         const alertBox = document.getElementById('serahan-alert');
         const uploadedCount = document.getElementById('uploaded-count');
         const verifiedCount = document.getElementById('verified-count');
@@ -522,6 +585,22 @@
         const submitButton = document.getElementById('participant-submit-button');
         const submitHelp = document.getElementById('participant-submit-help');
         const submittedNotice = document.getElementById('participant-submitted-notice');
+
+        const savedVerificationScroll = sessionStorage.getItem(verificationScrollKey);
+
+        if (savedVerificationScroll !== null) {
+            const scrollTop = Number(savedVerificationScroll);
+
+            sessionStorage.removeItem(verificationScrollKey);
+
+            window.requestAnimationFrame(function () {
+                window.scrollTo({ top: Number.isFinite(scrollTop) ? scrollTop : 0, behavior: 'auto' });
+
+                window.requestAnimationFrame(function () {
+                    window.scrollTo({ top: Number.isFinite(scrollTop) ? scrollTop : 0, behavior: 'auto' });
+                });
+            });
+        }
 
         const statusStyles = {
             belum_muat_naik: 'bg-gray-100 text-gray-700',
@@ -764,6 +843,12 @@
                 }
 
                 uploadDocument(form, fileInput);
+            });
+        });
+
+        document.querySelectorAll('.js-verification-form').forEach(function (form) {
+            form.addEventListener('submit', function () {
+                sessionStorage.setItem(verificationScrollKey, String(window.scrollY || window.pageYOffset || 0));
             });
         });
     });
