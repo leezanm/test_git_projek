@@ -537,6 +537,12 @@
                         </button>
                     @endif
 
+                    @if(auth()->user()->role === 'ketua_pmo' && in_array($permohonan->status, ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'], true))
+                        <a href="{{ route('perjanjian.index', $permohonan->id) }}" class="px-5 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 font-medium text-sm inline-block">
+                            Fasa Perjanjian
+                        </a>
+                    @endif
+
                 </div>
 
                 {{-- SEKRETARIAT: Sedang Diproses — Sahkan or Hantar Balik (Right Side) --}}

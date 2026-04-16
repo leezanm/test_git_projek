@@ -284,9 +284,6 @@
                                     </p>
                                     <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-gray-500">
                                         <span>{{ $history->created_at->format('d/m/Y H:i') }}</span>
-                                        @if($history->changedBy)
-                                            <span>{{ $history->changedBy->name }}</span>
-                                        @endif
                                     </div>
                                 </div>
                             @endforeach
@@ -309,9 +306,6 @@
                                             </p>
                                             <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-gray-500">
                                                 <span>{{ $history->created_at->format('d/m/Y H:i') }}</span>
-                                                @if($history->changedBy)
-                                                    <span>{{ $history->changedBy->name }}</span>
-                                                @endif
                                             </div>
                                         </div>
                                     @endforeach

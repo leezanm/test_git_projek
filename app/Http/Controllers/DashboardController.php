@@ -86,7 +86,23 @@ class DashboardController extends Controller
         ];
 
         $latestPermohonan = Permohonan::query()
-            ->whereIn('status', ['Menunggu Pengesahan', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'])
+            ->whereIn('status', [
+                'Menunggu Pengesahan',
+                'Menunggu Surat Tawaran',
+                'Menunggu Surat Tawaran MKN',
+                'Diluluskan',
+                'Menunggu Dokumen Perjanjian',
+                'Semakan Perjanjian',
+                'Ditolak (Pembetulan)',
+                'Selesai Perjanjian',
+                'Menunggu Dokumen Serahan 50%',
+                'Semakan Serahan 50%',
+                'Ditolak (Pembetulan Serahan 50%)',
+                'Menunggu Dokumen Serahan 100%',
+                'Semakan Serahan 100%',
+                'Ditolak (Pembetulan Serahan 100%)',
+                'Selesai Serahan Dokumen',
+            ])
             ->latest()
             ->limit(10)
             ->get();
