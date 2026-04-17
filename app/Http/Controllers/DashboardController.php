@@ -104,7 +104,7 @@ class DashboardController extends Controller
             'Pembetulan' => Permohonan::query()->whereIn('status', ['Ditolak', 'Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
         ];
 
-        return view('dashboard-sekretariat', compact('stats', 'statusBreakdown', 'trendLabels', 'trendData', 'pipeline'));
+        return view('dashboard-sekretariat', compact('stats', 'statusBreakdown', 'trendLabels', 'trendData', 'latestPermohonan', 'pipeline'));
     }
 
     private function ketuaPmoDashboard(): View

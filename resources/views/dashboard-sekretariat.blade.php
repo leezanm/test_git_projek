@@ -99,6 +99,21 @@
                     <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                         <span class="text-3xl font-bold text-slate-900">{{ $stats['baru'] + $stats['diproses'] }}</span>
                         <span class="text-xs text-slate-500 mt-1">Kes Aktif</span>
+                    </div>
+                </div>
+            </div>
+            <div id="donut-legend-sek" class="mt-5 space-y-2"></div>
+        </div>
+
+        <div class="xl:col-span-3 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Trend Bulanan</p>
+            <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Diterima (12 Bulan)</h3>
+            <div class="mt-6 h-56">
+                <canvas id="chart-trend-sek"></canvas>
+            </div>
+        </div>
+    </div>
+
     <div class="dashboard-surface-card overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-sm">
         <div class="flex flex-col gap-3 border-b border-slate-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -126,16 +141,9 @@
                         <span class="inline-flex rounded-full px-3 py-1.5 text-xs font-semibold {{ $statusClasses[$item->status] ?? 'bg-slate-100 text-slate-700' }}">{{ in_array($item->status, ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true) ? 'Menunggu Surat Tawaran' : $item->status }}</span>
                     </div>
                 </div>
-            </div>
-            <div id="donut-legend-sek" class="mt-5 space-y-2"></div>
-        </div>
-
-        <div class="xl:col-span-3 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Trend Bulanan</p>
-            <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Diterima (12 Bulan)</h3>
-            <div class="mt-6 h-56">
-                <canvas id="chart-trend-sek"></canvas>
-            </div>
+            @empty
+                <div class="px-6 py-8 text-sm text-slate-500">Tiada rekod permohonan buat masa ini.</div>
+            @endforelse
         </div>
     </div>
 
