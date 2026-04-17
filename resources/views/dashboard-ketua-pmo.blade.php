@@ -8,39 +8,6 @@
 @endsection
 
 @section('content')
-@php
-    $statusClasses = [
-        'Sedang Diproses' => 'bg-rose-100 text-rose-800',
-        'Semakan Perjanjian' => 'bg-pink-100 text-pink-800',
-        'Menunggu Surat Tawaran' => 'bg-fuchsia-100 text-fuchsia-800',
-        'Menunggu Surat Tawaran MKN' => 'bg-fuchsia-100 text-fuchsia-800',
-        'Menunggu Pengesahan' => 'bg-rose-100 text-rose-800',
-        'Selesai Perjanjian' => 'bg-emerald-100 text-emerald-800',
-        'Menunggu Dokumen Serahan 50%' => 'bg-indigo-100 text-indigo-800',
-        'Semakan Serahan 50%' => 'bg-orange-100 text-orange-800',
-        'Ditolak (Pembetulan Serahan 50%)' => 'bg-rose-100 text-rose-800',
-        'Menunggu Dokumen Serahan 100%' => 'bg-indigo-100 text-indigo-800',
-        'Semakan Serahan 100%' => 'bg-orange-100 text-orange-800',
-        'Ditolak (Pembetulan Serahan 100%)' => 'bg-rose-100 text-rose-800',
-        'Selesai Serahan Dokumen' => 'bg-emerald-100 text-emerald-800',
-    ];
-
-    $serahanViewableStatuses = [
-        'Diluluskan',
-        'Menunggu Dokumen Perjanjian',
-        'Semakan Perjanjian',
-        'Ditolak (Pembetulan)',
-        'Selesai Perjanjian',
-        'Menunggu Dokumen Serahan 50%',
-        'Semakan Serahan 50%',
-        'Ditolak (Pembetulan Serahan 50%)',
-        'Menunggu Dokumen Serahan 100%',
-        'Semakan Serahan 100%',
-        'Ditolak (Pembetulan Serahan 100%)',
-        'Selesai Serahan Dokumen',
-    ];
-@endphp
-
 <div class="dashboard-shell space-y-8">
     <div class="dashboard-hero rounded-[28px] border border-rose-500/20 bg-gradient-to-r from-rose-700 to-fuchsia-800 p-8 text-white shadow-lg">
         <div class="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
@@ -73,35 +40,176 @@
         </div>
     </div>
 
-    <div class="dashboard-surface-card overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-sm">
-        <div class="flex flex-col gap-3 border-b border-slate-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Keutamaan Semasa</p>
-                <h3 class="mt-1 text-xl font-bold text-slate-900">Permohonan Terkini</h3>
-            </div>
-            <a href="{{ route('permohonan.index') }}" class="text-sm font-semibold text-rose-700 hover:text-rose-800">Lihat semua</a>
-        </div>
-        <div class="divide-y divide-slate-100">
-            @forelse($latestPermohonan as $item)
-                <div class="flex flex-col gap-4 px-6 py-5 lg:flex-row lg:items-start lg:justify-between">
-                    <div>
-                        <p class="text-base font-semibold text-slate-900">{{ $item->tajuk_cadangan }}</p>
-                        <p class="mt-1 text-sm text-slate-500">{{ $item->nama_syarikat }}</p>
-                        <div class="mt-3 flex flex-wrap items-center gap-4 text-xs font-semibold">
-                            <a href="{{ route('permohonan.show', $item->id) }}" class="text-rose-700 transition hover:text-rose-800">Lihat Butiran</a>
-                            @if(in_array($item->status, $serahanViewableStatuses, true))
-                                <a href="{{ route('serahan.index', $item->id) }}" class="text-indigo-700 transition hover:text-indigo-800">Lihat Serahan</a>
-                            @endif
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-3 lg:justify-end">
-                        <span class="inline-flex rounded-full px-3 py-1.5 text-xs font-semibold {{ $statusClasses[$item->status] ?? 'bg-slate-100 text-slate-700' }}">{{ in_array($item->status, ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true) ? 'Menunggu Surat Tawaran' : $item->status }}</span>
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-5">
+        <div class="xl:col-span-2 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Taburan Status</p>
+            <h3 class="mt-1 text-lg font-bold text-slate-900">Fokus Tindakan PMO</h3>
+            <div class="mt-6 flex items-center justify-center">
+                <div class="relative h-52 w-52">
+                    <canvas id="chart-donut-kpmo"></canvas>
+                    <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                        <span class="text-3xl font-bold text-slate-900">{{ $stats['untuk_disahkan'] }}</span>
+                        <span class="text-xs text-slate-500 mt-1">Menunggu Keputusan</span>
                     </div>
                 </div>
-            @empty
-                <div class="px-6 py-10 text-sm text-slate-500">Tiada permohonan memerlukan tindakan buat masa ini.</div>
-            @endforelse
+            </div>
+            <div id="donut-legend-kpmo" class="mt-5 space-y-2"></div>
+        </div>
+
+        <div class="xl:col-span-3 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Trend Bulanan</p>
+            <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Diterima (12 Bulan)</h3>
+            <div class="mt-6 h-56">
+                <canvas id="chart-trend-kpmo"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Aliran Kerja</p>
+        <h3 class="mt-1 text-lg font-bold text-slate-900">Tahap Keputusan dan Kemajuan</h3>
+        <div class="mt-6 h-56">
+            <canvas id="chart-pipeline-kpmo"></canvas>
         </div>
     </div>
 </div>
+@endsection
+
+@section('extra_js')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    Chart.defaults.font.family = "'Inter', 'ui-sans-serif', system-ui, sans-serif";
+    Chart.defaults.color = '#64748b';
+
+    const statusBreakdown = @json($statusBreakdown);
+    const statusGroups = [
+        { label: 'Menunggu Keputusan', color: '#e11d48', statuses: ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'] },
+        { label: 'Surat Tawaran', color: '#d946ef', statuses: ['Menunggu Surat Tawaran'] },
+        { label: 'Fasa Perjanjian', color: '#a855f7', statuses: ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'] },
+        { label: 'Fasa Serahan', color: '#fb923c', statuses: ['Menunggu Dokumen Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'] },
+        { label: 'Selesai', color: '#10b981', statuses: ['Selesai Perjanjian', 'Selesai Serahan Dokumen'] },
+    ];
+
+    const donutData = statusGroups.map(function (group) {
+        return {
+            label: group.label,
+            value: group.statuses.reduce(function (sum, status) {
+                return sum + (statusBreakdown[status] || 0);
+            }, 0),
+            color: group.color,
+        };
+    }).filter(function (item) {
+        return item.value > 0;
+    });
+
+    new Chart(document.getElementById('chart-donut-kpmo'), {
+        type: 'doughnut',
+        data: {
+            labels: donutData.map(function (item) { return item.label; }),
+            datasets: [{
+                data: donutData.map(function (item) { return item.value; }),
+                backgroundColor: donutData.map(function (item) { return item.color; }),
+                borderWidth: 3,
+                borderColor: '#ffffff',
+                hoverBorderWidth: 4,
+            }],
+        },
+        options: {
+            cutout: '72%',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function (ctx) {
+                            return ' ' + ctx.label + ': ' + ctx.parsed + ' permohonan';
+                        },
+                    },
+                },
+            },
+        },
+    });
+
+    const legendEl = document.getElementById('donut-legend-kpmo');
+    donutData.forEach(function (item) {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between text-sm';
+        row.innerHTML = '<span class="flex items-center gap-2"><span style="background:' + item.color + '" class="inline-block h-2.5 w-2.5 rounded-full shrink-0"></span><span class="text-slate-600">' + item.label + '</span></span><span class="font-semibold text-slate-900">' + item.value + '</span>';
+        legendEl.appendChild(row);
+    });
+
+    new Chart(document.getElementById('chart-trend-kpmo'), {
+        type: 'line',
+        data: {
+            labels: @json($trendLabels),
+            datasets: [{
+                label: 'Permohonan',
+                data: @json($trendData),
+                borderColor: '#e11d48',
+                backgroundColor: 'rgba(225, 29, 72, 0.08)',
+                borderWidth: 2.5,
+                pointRadius: 4,
+                pointBackgroundColor: '#e11d48',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                fill: true,
+                tension: 0.4,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function (ctx) {
+                            return ' ' + ctx.parsed.y + ' permohonan';
+                        },
+                    },
+                },
+            },
+            scales: {
+                x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11 } } },
+                y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.15)' }, border: { display: false } },
+            },
+        },
+    });
+
+    new Chart(document.getElementById('chart-pipeline-kpmo'), {
+        type: 'bar',
+        data: {
+            labels: @json(array_keys($pipeline)),
+            datasets: [{
+                label: 'Permohonan',
+                data: @json(array_values($pipeline)),
+                backgroundColor: ['#e11d48', '#d946ef', '#a855f7', '#fb923c', '#10b981'],
+                borderRadius: 10,
+                borderSkipped: false,
+                barThickness: 40,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function (ctx) {
+                            return ' ' + ctx.parsed.y + ' permohonan';
+                        },
+                    },
+                },
+            },
+            scales: {
+                x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 12, weight: '500' } } },
+                y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.15)' }, border: { display: false } },
+            },
+        },
+    });
+});
+</script>
 @endsection
