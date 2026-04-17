@@ -69,6 +69,26 @@
         </div>
     @endif
 
+    {{-- KETUA PMO: Panel tindakan — Sahkan Permohonan (Menunggu Pengesahan) --}}
+    @if(auth()->user()->role === 'ketua_pmo' && $permohonan->status === 'Menunggu Pengesahan')
+        <div class="mb-6 overflow-hidden rounded-[26px] border border-rose-100 bg-white shadow-sm">
+            <div class="bg-gradient-to-r from-rose-700 to-fuchsia-800 px-6 py-3">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-100/80">Tindakan Diperlukan</p>
+            </div>
+            <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-[0.15em] text-rose-700">Kelulusan Permohonan</p>
+                    <p class="mt-2 text-sm text-slate-600">Permohonan telah disahkan lengkap oleh Sekretariat dan menunggu keputusan akhir anda. Sila semak maklumat permohonan di bawah sebelum membuat keputusan.</p>
+                </div>
+                <button type="button"
+                    onclick="document.getElementById('modal-pengesahan').classList.remove('hidden')"
+                    class="inline-flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-r from-rose-600 to-fuchsia-700 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:opacity-90 active:scale-95">
+                    Kemaskini Kelulusan
+                </button>
+            </div>
+        </div>
+    @endif
+
     <div class="bg-white rounded-lg shadow-lg overflow-hidden">
         <!-- Header -->
         <div class="bg-gradient-to-r {{ $detailTheme['header'] }} px-6 py-4 text-white">
@@ -496,14 +516,43 @@
                         </form>
                     @endif
 
-                    {{-- SEKRETARIAT: Diluluskan — Aktifkan Fasa Perjanjian --}}
+                    {{-- SEKRETARIAT: Diluluskan — Upload Surat Tawaran & Aktifkan Fasa Perjanjian --}}
                     @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Diluluskan')
-                        <form action="{{ route('permohonan.aktif-perjanjian', $permohonan->id) }}" method="POST" class="inline">
-                            @csrf @method('PATCH')
-                            <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm">
-                                Aktifkan Fasa Perjanjian
-                            </button>
-                        </form>
+                        @if($permohonan->surat_tawaran_penawaran_path)
+                            {{-- Surat tawaran sudah dimuat naik — tunjuk maklumat dan butang aktif --}}
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span class="inline-flex items-center gap-1.5 rounded-lg bg-green-50 border border-green-200 px-3 py-1.5 text-xs font-medium text-green-700">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    Surat Tawaran Dimuat Naik
+                                </span>
+                                <a href="{{ route('permohonan.surat-tawaran.download', $permohonan->id) }}" class="text-xs font-semibold text-sky-600 hover:text-sky-700 underline">
+                                    {{ $permohonan->surat_tawaran_penawaran_nama }}
+                                </a>
+                                <form action="{{ route('permohonan.aktif-perjanjian', $permohonan->id) }}" method="POST" class="inline">
+                                    @csrf @method('PATCH')
+                                    <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm">
+                                        Aktifkan Fasa Perjanjian
+                                    </button>
+                                </form>
+                            </div>
+                        @else
+                            {{-- Surat tawaran belum dimuat naik — tunjuk borang upload --}}
+                            <div class="rounded-lg border border-amber-200 bg-amber-50 p-4 w-full">
+                                <p class="text-sm font-semibold text-amber-800 mb-1">Tindakan Diperlukan: Muat Naik Surat Tawaran</p>
+                                <p class="text-xs text-amber-700 mb-3">Permohonan telah diluluskan oleh Ketua PMO. Sila muat naik surat tawaran kepada peserta sebelum mengaktifkan Fasa Perjanjian.</p>
+                                <form action="{{ route('permohonan.upload-surat-tawaran', $permohonan->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
+                                    @csrf
+                                    <input type="file" name="surat_tawaran" accept=".pdf" required
+                                        class="block text-sm text-slate-600 file:mr-3 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                                    <button type="submit" class="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 font-medium text-sm">
+                                        Muat Naik Surat Tawaran
+                                    </button>
+                                </form>
+                                @error('surat_tawaran')
+                                    <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        @endif
                     @endif
 
                     @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Menunggu Dokumen Perjanjian')
@@ -528,13 +577,6 @@
                                 Aktifkan Fasa Serahan Dokumen
                             </button>
                         </form>
-                    @endif
-
-                    {{-- KETUA PMO: Menunggu Pengesahan — Lulus atau Tolak --}}
-                    @if(auth()->user()->role === 'ketua_pmo' && $permohonan->status === 'Menunggu Pengesahan')
-                        <button onclick="document.getElementById('modal-pengesahan').classList.remove('hidden')" class="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 font-medium text-sm">
-                            Kemaskini Kelulusan
-                        </button>
                     @endif
 
                     @if(auth()->user()->role === 'ketua_pmo' && in_array($permohonan->status, ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'], true))

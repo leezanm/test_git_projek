@@ -640,12 +640,58 @@ class PermohonanController extends Controller
     }
 
     /**
+     * Sekretariat muat naik surat tawaran penawaran (Diluluskan — sebelum aktif perjanjian)
+     */
+    public function uploadSuratTawaranPenawaran(Request $request, Permohonan $permohonan): RedirectResponse
+    {
+        abort_unless(Auth::user()?->role === 'sekretariat', 403);
+        abort_unless($permohonan->status === 'Diluluskan', 422, 'Surat tawaran hanya boleh dimuat naik apabila permohonan diluluskan.');
+
+        $validated = $request->validate([
+            'surat_tawaran' => 'required|file|mimes:pdf|max:10240',
+        ]);
+
+        /** @var \Illuminate\Http\UploadedFile $file */
+        $file = $validated['surat_tawaran'];
+        $storedPath = $file->store('surat_tawaran_penawaran/'.$permohonan->id, 'local');
+
+        $permohonan->update([
+            'surat_tawaran_penawaran_path' => $storedPath,
+            'surat_tawaran_penawaran_nama' => $file->getClientOriginalName(),
+            'surat_tawaran_penawaran_uploaded_at' => now(),
+        ]);
+
+        return back()->with('success', 'Surat tawaran berjaya dimuat naik. Sila klik "Aktifkan Fasa Perjanjian" untuk meneruskan.');
+    }
+
+    /**
+     * Sekretariat muat turun surat tawaran penawaran
+     */
+    public function downloadSuratTawaranPenawaran(Permohonan $permohonan)
+    {
+        abort_unless(in_array(Auth::user()?->role, ['sekretariat', 'ketua_pmo', 'participant'], true), 403);
+        abort_unless(!empty($permohonan->surat_tawaran_penawaran_path), 404, 'Surat tawaran belum dimuat naik.');
+
+        if (!Storage::disk('local')->exists($permohonan->surat_tawaran_penawaran_path)) {
+            abort(404, 'Fail surat tawaran tidak ditemui.');
+        }
+
+        $downloadName = 'Surat_Tawaran_'.$permohonan->id.'.pdf';
+
+        return response()->download(
+            Storage::disk('local')->path($permohonan->surat_tawaran_penawaran_path),
+            $downloadName
+        );
+    }
+
+    /**
      * Sekretariat aktifkan fasa perjanjian (Diluluskan → Menunggu Dokumen Perjanjian)
      */
     public function aktifPerjanjian(Permohonan $permohonan): RedirectResponse
     {
         abort_unless(Auth::user()?->role === 'sekretariat', 403);
         abort_unless($permohonan->status === 'Diluluskan', 422, 'Tindakan tidak sah untuk status semasa.');
+        abort_unless(!empty($permohonan->surat_tawaran_penawaran_path), 422, 'Sila muat naik surat tawaran terlebih dahulu sebelum mengaktifkan fasa perjanjian.');
 
         $old = $permohonan->status;
         $permohonan->update(['status' => 'Menunggu Dokumen Perjanjian']);

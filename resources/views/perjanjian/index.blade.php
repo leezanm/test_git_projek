@@ -512,7 +512,6 @@
                         <div>
                             <p class="perjanjian-section-label text-xs font-semibold uppercase tracking-[0.2em]">Dokumen Sekretariat</p>
                             <h2 class="mt-1 text-2xl font-bold text-slate-900">Surat Tawaran</h2>
-                            <p class="mt-1 text-sm text-slate-500">Sekretariat perlu memuat naik surat tawaran selepas permohonan diluluskan. Peserta boleh memuat turun surat ini di sini.</p>
                         </div>
                     </div>
 

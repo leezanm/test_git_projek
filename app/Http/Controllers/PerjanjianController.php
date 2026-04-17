@@ -400,7 +400,6 @@ class PerjanjianController extends Controller
             && !is_null($permohonan->perjanjian_submitted_at);
 
         abort_unless(in_array($permohonan->status, [
-            'Diluluskan',
             'Menunggu Dokumen Perjanjian',
             'Menunggu Surat Tawaran',
             'Menunggu Surat Tawaran MKN',
@@ -413,7 +412,7 @@ class PerjanjianController extends Controller
             'Semakan Serahan 100%',
             'Ditolak (Pembetulan Serahan 100%)',
             'Selesai Serahan Dokumen',
-        ], true) || $isPerjanjianCorrection, 403, 'Fasa Perjanjian hanya boleh diakses selepas permohonan diluluskan.');
+        ], true) || $isPerjanjianCorrection, 403, 'Fasa Perjanjian hanya boleh diakses selepas sekretariat mengaktifkan fasa perjanjian.');
     }
 
     private function uploadErrorResponse(Request $request, string $message, int $status = 422): RedirectResponse|JsonResponse
