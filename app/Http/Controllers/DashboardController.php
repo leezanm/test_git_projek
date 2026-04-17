@@ -62,14 +62,15 @@ class DashboardController extends Controller
     private function sekretariatDashboard(): View
     {
         $stats = [
-            'baru'        => Permohonan::query()->where('status', 'Baru')->count(),
-            'diproses'    => Permohonan::query()->where('status', 'Sedang Diproses')->count(),
-            'perjanjian'  => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Menunggu Dokumen Serahan 100%'])->count(),
-            'pembetulan'  => Permohonan::query()->whereIn('status', ['Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
+            'baru'              => Permohonan::query()->where('status', 'Baru')->count(),
+            'diproses'          => Permohonan::query()->where('status', 'Sedang Diproses')->count(),
+            'perjanjian'        => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Menunggu Dokumen Serahan 100%'])->count(),
+            'pembetulan'        => Permohonan::query()->whereIn('status', ['Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
+            'menunggu_tawaran'  => Permohonan::query()->where('status', 'Diluluskan')->count(),
         ];
 
         $latestPermohonan = Permohonan::query()
-            ->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Dokumen Perjanjian', 'Ditolak (Pembetulan)', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)'])
+            ->whereIn('status', ['Baru', 'Sedang Diproses', 'Diluluskan', 'Menunggu Dokumen Perjanjian', 'Ditolak (Pembetulan)', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)'])
             ->latest()
             ->limit(10)
             ->get();

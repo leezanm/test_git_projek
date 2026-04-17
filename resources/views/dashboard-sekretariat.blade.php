@@ -12,6 +12,7 @@
     $statusClasses = [
         'Baru' => 'bg-blue-100 text-blue-800',
         'Sedang Diproses' => 'bg-amber-100 text-amber-800',
+        'Diluluskan' => 'bg-green-100 text-green-800',
         'Menunggu Dokumen Perjanjian' => 'bg-indigo-100 text-indigo-800',
         'Semakan Perjanjian' => 'bg-orange-100 text-orange-800',
         'Ditolak (Pembetulan)' => 'bg-rose-100 text-rose-800',
@@ -55,7 +56,17 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-5">
+        @if($stats['menunggu_tawaran'] > 0)
+        <div class="dashboard-stat-card rounded-[24px] border-2 border-green-400 bg-green-50 p-5 shadow-sm col-span-full md:col-span-2 2xl:col-span-1">
+            <div class="flex items-start justify-between">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-green-700">Perlu Upload Surat Tawaran</p>
+                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-green-600 text-xs font-bold text-white">{{ $stats['menunggu_tawaran'] }}</span>
+            </div>
+            <p class="mt-3 text-3xl font-bold text-green-900">{{ $stats['menunggu_tawaran'] }}</p>
+            <p class="mt-2 text-sm text-green-700">Permohonan diluluskan Ketua PMO — muat naik surat tawaran untuk aktifkan fasa perjanjian.</p>
+        </div>
+        @endif
         <div class="dashboard-stat-card rounded-[24px] border border-cyan-100 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-700">Permohonan Baru</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['baru'] }}</p>
@@ -93,7 +104,9 @@
                         <p class="text-base font-semibold text-slate-900">{{ $item->tajuk_cadangan }}</p>
                         <p class="mt-1 text-sm text-slate-500">{{ $item->nama_syarikat }}</p>
                         <div class="mt-3 flex flex-wrap items-center gap-4 text-xs font-semibold">
-                            <a href="{{ route('permohonan.show', $item->id) }}" class="text-teal-700 transition hover:text-teal-800">Lihat Butiran</a>
+                            <a href="{{ route('permohonan.show', $item->id) }}" class="text-teal-700 transition hover:text-teal-800">
+                                @if($item->status === 'Diluluskan') Muat Naik Surat Tawaran @else Lihat Butiran @endif
+                            </a>
                             @if(in_array($item->status, $serahanViewableStatuses, true))
                                 <a href="{{ route('serahan.index', $item->id) }}" class="text-indigo-700 transition hover:text-indigo-800">Lihat Serahan</a>
                             @endif

@@ -114,6 +114,8 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         Route::patch('permohonan/{permohonan}/hantar-balik', [PermohonanController::class, 'hantarBalik'])->name('permohonan.hantar-balik');
         Route::patch('permohonan/{permohonan}/pengesahan', [PermohonanController::class, 'pengesahan'])->name('permohonan.pengesahan');
         Route::patch('permohonan/{permohonan}/aktif-perjanjian', [PermohonanController::class, 'aktifPerjanjian'])->name('permohonan.aktif-perjanjian');
+        Route::post('permohonan/{permohonan}/upload-surat-tawaran', [PermohonanController::class, 'uploadSuratTawaranPenawaran'])->name('permohonan.upload-surat-tawaran');
+        Route::get('permohonan/{permohonan}/surat-tawaran/download', [PermohonanController::class, 'downloadSuratTawaranPenawaran'])->name('permohonan.surat-tawaran.download');
         Route::patch('permohonan/{permohonan}/aktif-serahan', [PermohonanController::class, 'aktifSerahan'])->name('permohonan.aktif-serahan');
         Route::patch('permohonan/{permohonan}/revert', [PermohonanController::class, 'revert'])->name('permohonan.revert');
 

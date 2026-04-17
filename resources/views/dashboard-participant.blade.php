@@ -3,6 +3,63 @@
 @section('title', 'Dashboard - SP3-POC PQC')
 @section('page_title', 'Dashboard')
 
+@section('extra_css')
+<style>
+    body[data-theme='dark'] .participant-phase-overview {
+        border-color: #334155 !important;
+        background: linear-gradient(180deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98)) !important;
+    }
+
+    body[data-theme='dark'] .participant-phase-progress-track {
+        background-color: #334155 !important;
+    }
+
+    body[data-theme='dark'] .participant-phase-progress-fill {
+        background: linear-gradient(90deg, #60a5fa, #818cf8) !important;
+    }
+
+    body[data-theme='dark'] .participant-phase-card {
+        border-color: #334155 !important;
+        background-color: #1e293b !important;
+    }
+
+    body[data-theme='dark'] .participant-phase-card-active {
+        border-color: rgba(99, 102, 241, 0.55) !important;
+        background: linear-gradient(180deg, #1e293b, #172554) !important;
+        box-shadow: 0 10px 24px rgba(30, 64, 175, 0.22);
+    }
+
+    body[data-theme='dark'] .participant-phase-pill {
+        background-color: rgba(255, 255, 255, 0.14) !important;
+        color: #dbeafe !important;
+    }
+
+    body[data-theme='dark'] .participant-phase-card .text-gray-400 {
+        color: #94a3b8 !important;
+    }
+
+    body[data-theme='dark'] .participant-phase-card .text-gray-500 {
+        color: #cbd5e1 !important;
+    }
+
+    body[data-theme='dark'] .participant-phase-card .text-indigo-600 {
+        color: #a5b4fc !important;
+    }
+
+    body[data-theme='dark'] .participant-phase-card .text-green-600 {
+        color: #4ade80 !important;
+    }
+
+    body[data-theme='dark'] .participant-phase-card .text-amber-600 {
+        color: #fbbf24 !important;
+    }
+
+    body[data-theme='dark'] .participant-phase-card .text-red-600 {
+        color: #f87171 !important;
+    }
+</style>
+@endsection
+
 @section('content')
 <!-- Welcome Section -->
 <div class="mb-8">
@@ -64,7 +121,6 @@
         ];
 
         $canAccessPerjanjian = in_array($application->status, [
-            'Diluluskan',
             'Menunggu Dokumen Perjanjian',
             'Menunggu Surat Tawaran',
             'Menunggu Surat Tawaran MKN',
@@ -190,7 +246,7 @@
             'Baru' => 'Permohonan telah dihantar',
             'Sedang Diproses' => 'Permohonan sedang disemak',
             'Menunggu Pengesahan' => 'Menunggu keputusan permohonan',
-            'Diluluskan' => 'Permohonan telah diluluskan',
+            'Diluluskan' => 'Menunggu sekretariat aktifkan fasa perjanjian',
             'Ditolak' => 'Permohonan tidak diluluskan',
             'Menunggu Dokumen Perjanjian' => 'Fasa perjanjian telah diaktifkan',
             'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN' => 'Menunggu surat tawaran',
@@ -202,7 +258,7 @@
             'Menunggu Dokumen Serahan 100%' => 'Serahan dokumen 100% sedang dibuka',
             'Semakan Serahan 100%' => 'Dokumen serahan 100% sedang disemak',
             'Ditolak (Pembetulan Serahan 100%)' => 'Pembetulan serahan 100% diperlukan',
-            'Selesai Serahan Dokumen' => 'Semua fasa program telah selesai',
+            'Selesai Serahan Dokumen' => 'Semua fasa permohonan telah selesai',
             default => $isPerjanjianCorrection ? 'Pembetulan dokumen perjanjian diperlukan' : 'Pembetulan permohonan diperlukan',
         };
 
@@ -211,7 +267,7 @@
             'Baru' => 'Permohonan telah direkodkan dan sedang menunggu tindakan urus setia untuk semakan awal.',
             'Sedang Diproses' => 'Tiada tindakan diperlukan buat masa ini sementara semakan teknikal berjalan.',
             'Menunggu Pengesahan' => 'Permohonan anda telah melepasi semakan awal dan sedang menunggu keputusan akhir.',
-            'Diluluskan' => 'Permohonan telah lulus. Fasa perjanjian akan menjadi langkah seterusnya.',
+            'Diluluskan' => 'Permohonan telah lulus oleh Ketua PMO. Menunggu sekretariat muat naik surat tawaran dan mengaktifkan fasa perjanjian.',
             'Ditolak' => 'Permohonan ini ditutup kerana tidak diluluskan.',
             'Menunggu Dokumen Perjanjian' => 'Sila muat naik semua dokumen peserta dalam modul perjanjian dan hantar untuk semakan.',
             'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN' => 'Semua dokumen peserta telah lulus dan sistem kini menunggu tindakan surat tawaran.',
@@ -243,7 +299,7 @@
             'Draf' => 'Belum dihantar',
             'Diluluskan', 'Selesai Perjanjian', 'Selesai Serahan Dokumen' => 'Fasa berjaya dicapai',
             'Ditolak' => 'Permohonan ditutup',
-            default => 'Status semasa program',
+            default => 'Status semasa permohonan',
         };
 
         $phaseIndicator = function (string $phaseKey) use ($phaseSequence, $currentPhaseIndex, $currentStatus, $isInitialApplicationRework, $isPerjanjianCorrection) {
@@ -338,9 +394,9 @@
 
                 <!-- Status Timeline -->
                 <div class="px-6 py-8">
-                    <div class="mb-6 flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">
+                    <div class="participant-phase-overview mb-6 flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">
                         <div>
-                            <h3 class="text-lg font-semibold text-gray-900">Status Program</h3>
+                            <h3 class="text-lg font-semibold text-gray-900">Status Permohonan</h3>
                             <p class="mt-1 text-sm text-gray-600">Fasa semasa: <span class="font-semibold text-gray-900">{{ $currentPhaseTitle }}</span></p>
                         </div>
                         <div class="w-full md:max-w-xs">
@@ -348,8 +404,8 @@
                                 <span>Progress</span>
                                 <span>{{ $phaseProgressPercent }}%</span>
                             </div>
-                            <div class="h-2 w-full rounded-full bg-slate-200">
-                                <div class="h-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-700" style="width: {{ $phaseProgressPercent }}%"></div>
+                            <div class="participant-phase-progress-track h-2 w-full rounded-full bg-slate-200">
+                                <div class="participant-phase-progress-fill h-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-700" style="width: {{ $phaseProgressPercent }}%"></div>
                             </div>
                         </div>
                     </div>
@@ -360,7 +416,7 @@
                                 $indicator = $phaseIndicator($phase['key']);
                                 $isCurrentPhaseCard = $phase['key'] === $currentPhaseKey;
                             @endphp
-                            <div class="rounded-xl border p-4 transition {{ $isCurrentPhaseCard ? 'border-indigo-200 bg-indigo-50 shadow-sm' : 'border-slate-200 bg-white' }}">
+                            <div class="participant-phase-card rounded-xl border p-4 transition {{ $isCurrentPhaseCard ? 'participant-phase-card-active border-indigo-200 bg-indigo-50 shadow-sm' : 'border-slate-200 bg-white' }}">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="flex items-center gap-3">
                                         <div class="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold {{ $indicator['circle'] }}">
@@ -372,7 +428,7 @@
                                         </div>
                                     </div>
                                     @if($isCurrentPhaseCard)
-                                        <span class="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700">Semasa</span>
+                                        <span class="participant-phase-pill rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700">Semasa</span>
                                     @endif
                                 </div>
 
@@ -602,7 +658,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
         </svg>
         <h2 class="text-2xl font-bold text-gray-900 mb-2">Tiada Permohonan</h2>
-        <p class="text-gray-600 mb-6 max-w-md mx-auto">Anda belum membuat sebarang permohonan. Mulakan dengan membuat permohonan baru untuk program POC PQC.</p>
+        <p class="text-gray-600 mb-6 max-w-md mx-auto">Anda belum membuat sebarang permohonan. Mulakan dengan membuat permohonan baharu POC PQC.</p>
         <a href="{{ route('permohonan.create') }}" class="inline-block px-6 py-3 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition font-semibold">
             Buat Permohonan Baru
         </a>
