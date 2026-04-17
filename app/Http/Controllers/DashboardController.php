@@ -68,13 +68,37 @@ class DashboardController extends Controller
             'pembetulan'  => Permohonan::query()->whereIn('status', ['Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
         ];
 
-        $latestPermohonan = Permohonan::query()
-            ->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Dokumen Perjanjian', 'Ditolak (Pembetulan)', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)'])
-            ->latest()
-            ->limit(10)
-            ->get();
+        $statusBreakdown = Permohonan::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->toArray();
 
-        return view('dashboard-sekretariat', compact('stats', 'latestPermohonan'));
+        $monthlyTrend = Permohonan::query()
+            ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month, COUNT(*) as total")
+            ->where('created_at', '>=', now()->subMonths(11)->startOfMonth())
+            ->groupByRaw("DATE_FORMAT(created_at, '%Y-%m')")
+            ->orderByRaw("DATE_FORMAT(created_at, '%Y-%m')")
+            ->pluck('total', 'month')
+            ->toArray();
+
+        $trendLabels = [];
+        $trendData = [];
+        for ($i = 11; $i >= 0; $i--) {
+            $key = now()->subMonths($i)->format('Y-m');
+            $trendLabels[] = now()->subMonths($i)->format('M Y');
+            $trendData[] = $monthlyTrend[$key] ?? 0;
+        }
+
+        $pipeline = [
+            'Baru' => Permohonan::query()->where('status', 'Baru')->count(),
+            'Diproses' => Permohonan::query()->whereIn('status', ['Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'])->count(),
+            'Perjanjian' => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'])->count(),
+            'Serahan' => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'])->count(),
+            'Pembetulan' => Permohonan::query()->whereIn('status', ['Ditolak', 'Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
+        ];
+
+        return view('dashboard-sekretariat', compact('stats', 'statusBreakdown', 'trendLabels', 'trendData', 'pipeline'));
     }
 
     private function ketuaPmoDashboard(): View
@@ -85,29 +109,37 @@ class DashboardController extends Controller
             'selesai' => Permohonan::query()->whereIn('status', ['Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
         ];
 
-        $latestPermohonan = Permohonan::query()
-            ->whereIn('status', [
-                'Menunggu Pengesahan',
-                'Menunggu Surat Tawaran',
-                'Menunggu Surat Tawaran MKN',
-                'Diluluskan',
-                'Menunggu Dokumen Perjanjian',
-                'Semakan Perjanjian',
-                'Ditolak (Pembetulan)',
-                'Selesai Perjanjian',
-                'Menunggu Dokumen Serahan 50%',
-                'Semakan Serahan 50%',
-                'Ditolak (Pembetulan Serahan 50%)',
-                'Menunggu Dokumen Serahan 100%',
-                'Semakan Serahan 100%',
-                'Ditolak (Pembetulan Serahan 100%)',
-                'Selesai Serahan Dokumen',
-            ])
-            ->latest()
-            ->limit(10)
-            ->get();
+        $statusBreakdown = Permohonan::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->toArray();
 
-        return view('dashboard-ketua-pmo', compact('stats', 'latestPermohonan'));
+        $monthlyTrend = Permohonan::query()
+            ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month, COUNT(*) as total")
+            ->where('created_at', '>=', now()->subMonths(11)->startOfMonth())
+            ->groupByRaw("DATE_FORMAT(created_at, '%Y-%m')")
+            ->orderByRaw("DATE_FORMAT(created_at, '%Y-%m')")
+            ->pluck('total', 'month')
+            ->toArray();
+
+        $trendLabels = [];
+        $trendData = [];
+        for ($i = 11; $i >= 0; $i--) {
+            $key = now()->subMonths($i)->format('Y-m');
+            $trendLabels[] = now()->subMonths($i)->format('M Y');
+            $trendData[] = $monthlyTrend[$key] ?? 0;
+        }
+
+        $pipeline = [
+            'Keputusan PMO' => Permohonan::query()->whereIn('status', ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
+            'Surat Tawaran' => Permohonan::query()->where('status', 'Menunggu Surat Tawaran')->count(),
+            'Perjanjian' => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'])->count(),
+            'Serahan' => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'])->count(),
+            'Selesai' => Permohonan::query()->whereIn('status', ['Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
+        ];
+
+        return view('dashboard-ketua-pmo', compact('stats', 'statusBreakdown', 'trendLabels', 'trendData', 'pipeline'));
     }
 
     private function pengarahDashboard(): View
@@ -119,9 +151,42 @@ class DashboardController extends Controller
             'selesai'     => Permohonan::query()->whereIn('status', ['Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
         ];
 
-        $latestPermohonan = $this->latestPermohonan();
+        // Chart: status distribution donut
+        $statusBreakdown = Permohonan::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->toArray();
 
-        return view('dashboard-pengarah', compact('stats', 'latestPermohonan'));
+        // Chart: monthly submission trend (last 12 months)
+        $monthlyTrend = Permohonan::query()
+            ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month, COUNT(*) as total")
+            ->where('created_at', '>=', now()->subMonths(11)->startOfMonth())
+            ->groupByRaw("DATE_FORMAT(created_at, '%Y-%m')")
+            ->orderByRaw("DATE_FORMAT(created_at, '%Y-%m')")
+            ->pluck('total', 'month')
+            ->toArray();
+
+        // Fill missing months with 0
+        $trendLabels = [];
+        $trendData = [];
+        for ($i = 11; $i >= 0; $i--) {
+            $key = now()->subMonths($i)->format('Y-m');
+            $label = now()->subMonths($i)->translatedFormat('M Y');
+            $trendLabels[] = now()->subMonths($i)->format('M Y');
+            $trendData[] = $monthlyTrend[$key] ?? 0;
+        }
+
+        // Chart: pipeline funnel
+        $pipeline = [
+            'Permohonan'   => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'])->count(),
+            'Diluluskan'   => Permohonan::query()->where('status', 'Diluluskan')->count(),
+            'Perjanjian'   => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'])->count(),
+            'Serahan 50%'  => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)'])->count(),
+            'Serahan 100%' => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'])->count(),
+        ];
+
+        return view('dashboard-pengarah', compact('stats', 'statusBreakdown', 'trendLabels', 'trendData', 'pipeline'));
     }
 
     private function panelPenilaiDashboard(): View
