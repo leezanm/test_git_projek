@@ -16,7 +16,7 @@
                 <h1 class="mt-3 text-3xl font-bold lg:text-4xl">Dashboard Ketua PMO</h1>
                 <p class="mt-3 max-w-3xl text-sm leading-7 text-rose-100">Pengesahan keputusan semakan, pemantauan kes menunggu surat tawaran, dan gambaran ringkas outcome perjanjian.</p>
             </div>
-            <a href="{{ route('permohonan.index', ['status_group' => 'fasa_permohonan']) }}" class="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-rose-900 transition hover:bg-rose-50">
+            <a href="{{ route('permohonan.index', ['status_group' => 'fasa_permohonan']) }}" class="dashboard-hero-action text-rose-900 hover:bg-rose-50">
                 Buka Kes Untuk Pengesahan
             </a>
         </div>

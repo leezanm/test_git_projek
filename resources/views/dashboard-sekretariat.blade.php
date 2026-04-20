@@ -19,15 +19,14 @@
                 <h1 class="mt-3 text-3xl font-bold lg:text-4xl">Dashboard Sekretariat</h1>
                 <p class="mt-3 max-w-3xl text-sm leading-7 text-teal-100">Semakan awal, pengurusan dokumen, dan tindakan pembetulan permohonan dikumpulkan dalam satu paparan kerja yang lebih jelas.</p>
             </div>
-            <a href="{{ route('permohonan.index', ['status_group' => 'fasa_permohonan']) }}" class="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-teal-900 transition hover:bg-teal-50">
+            <a href="{{ route('permohonan.index', ['status_group' => 'fasa_permohonan']) }}" class="dashboard-hero-action text-teal-900 hover:bg-teal-50">
                 Buka Kes Untuk Tindakan
             </a>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-5">
-        @if($stats['menunggu_tawaran'] > 0)
-        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_perjanjian']) }}" class="dashboard-stat-card block rounded-[24px] border-2 border-green-400 bg-green-50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md col-span-full md:col-span-2 2xl:col-span-1">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_perjanjian']) }}" class="dashboard-stat-card block rounded-[24px] border-2 border-green-400 bg-green-50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md col-span-full md:col-span-2 xl:col-span-1">
             <div class="flex items-start justify-between">
                 <p class="text-xs font-semibold uppercase tracking-[0.2em] text-green-700">Perlu Upload Surat Tawaran</p>
                 <span class="flex h-6 w-6 items-center justify-center rounded-full bg-green-600 text-xs font-bold text-white">{{ $stats['menunggu_tawaran'] }}</span>
@@ -35,7 +34,6 @@
             <p class="mt-3 text-3xl font-bold text-green-900">{{ $stats['menunggu_tawaran'] }}</p>
             <p class="mt-2 text-sm text-green-700">Permohonan diluluskan Ketua PMO — muat naik surat tawaran untuk aktifkan fasa perjanjian.</p>
         </a>
-        @endif
         <a href="{{ route('permohonan.index', ['status_group' => 'fasa_permohonan']) }}" class="dashboard-stat-card block rounded-[24px] border border-cyan-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-700">Permohonan Baru</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['baru'] }}</p>

@@ -36,14 +36,19 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    public function normalizedRole(): string
+    {
+        return strtolower(trim((string) $this->role));
+    }
+
     public function isAdmin(): bool
     {
-        return $this->role === self::ROLE_ADMIN;
+        return $this->normalizedRole() === self::ROLE_ADMIN;
     }
 
     public function isParticipant(): bool
     {
-        return $this->role === self::ROLE_PARTICIPANT;
+        return $this->normalizedRole() === self::ROLE_PARTICIPANT;
     }
 
     public function isStaff(): bool
@@ -53,6 +58,8 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public static function roleLabel(string $role): string
     {
+        $role = strtolower(trim($role));
+
         return match ($role) {
             self::ROLE_ADMIN => 'Admin',
             self::ROLE_SEKRETARIAT => 'Sekretariat',

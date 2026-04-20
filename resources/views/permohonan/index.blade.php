@@ -51,8 +51,17 @@
     }
 
     .permohonan-staff-action {
+        display: inline-flex;
+        align-items: center;
         justify-content: center;
-        min-width: 5rem;
+        min-width: 5.5rem;
+        min-height: 2.5rem;
+        padding: 0.62rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1;
+        text-align: center;
+        white-space: nowrap;
     }
 
     .permohonan-staff-table th,
@@ -97,14 +106,20 @@
     .permohonan-staff-module-summary {
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
+        justify-content: center;
         border-radius: 0.75rem;
         border: 1px solid #e2e8f0;
         background: #f8fafc;
         color: #334155;
-        padding: 0.62rem 0.85rem;
+        min-width: 5.5rem;
+        min-height: 2.5rem;
+        padding: 0.62rem 1rem;
         font-size: 0.875rem;
         font-weight: 600;
+        line-height: 1;
+        text-align: center;
+        white-space: nowrap;
+        position: relative;
         cursor: pointer;
         transition: background-color 0.2s ease, border-color 0.2s ease;
     }
@@ -116,22 +131,30 @@
 
     .permohonan-staff-module-count {
         display: inline-flex;
-        min-width: 1.35rem;
+        min-width: 1.1rem;
+        height: 1.1rem;
         justify-content: center;
+        align-items: center;
+        position: absolute;
+        right: -0.25rem;
+        top: -0.25rem;
         border-radius: 999px;
         background: #e2e8f0;
         color: #334155;
-        padding: 0 0.35rem;
-        font-size: 0.75rem;
-        line-height: 1.2rem;
+        padding: 0 0.25rem;
+        font-size: 0.68rem;
+        line-height: 1;
     }
 
     .permohonan-staff-module-list {
         position: absolute;
         right: 0;
         top: calc(100% + 0.4rem);
-        z-index: 20;
+        bottom: auto;
+        z-index: 40;
         width: 9.5rem;
+        max-height: 12rem;
+        overflow-y: auto;
         border-radius: 0.85rem;
         border: 1px solid #e2e8f0;
         background: #ffffff;
@@ -420,7 +443,7 @@
 
     @if ($permohonan->count() > 0)
         @if ($isStaffTableRole)
-            <div class="permohonan-staff-panel overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
+            <div class="permohonan-staff-panel overflow-visible rounded-3xl border border-gray-200/80 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
                 <div class="permohonan-staff-toolbar flex flex-col gap-4 border-b border-gray-100 bg-gradient-to-r from-white via-gray-50 to-white px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
                     <div>
                         <p class="text-sm font-semibold text-gray-900">Paparan Rekod</p>
@@ -580,4 +603,38 @@
     @endif
 
 </div>
+@endsection
+
+@section('extra_js')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const moduleMenus = Array.from(document.querySelectorAll('.permohonan-staff-module-menu'));
+
+    if (moduleMenus.length === 0) {
+        return;
+    }
+
+    const closeAllMenus = function () {
+        moduleMenus.forEach(function (menu) {
+            menu.removeAttribute('open');
+        });
+    };
+
+    document.addEventListener('click', function (event) {
+        const clickedInsideMenu = moduleMenus.some(function (menu) {
+            return menu.contains(event.target);
+        });
+
+        if (!clickedInsideMenu) {
+            closeAllMenus();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeAllMenus();
+        }
+    });
+});
+</script>
 @endsection

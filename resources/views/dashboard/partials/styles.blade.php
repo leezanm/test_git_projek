@@ -17,6 +17,25 @@
         box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
     }
 
+    .dashboard-hero-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        border-radius: 1rem;
+        padding: 0.7rem 1.3rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        line-height: 1;
+        background: #ffffff;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .dashboard-hero-action:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+    }
+
     .dashboard-record-table-wrap {
         overflow-x: auto;
         background: linear-gradient(180deg, rgba(248, 250, 252, 0.92), rgba(255, 255, 255, 1));
@@ -65,10 +84,15 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        min-width: 6.5rem;
+        min-height: 2.1rem;
         border-radius: 9999px;
         padding: 0.55rem 0.9rem;
+        line-height: 1;
+        text-align: center;
         font-size: 0.75rem;
         font-weight: 700;
+        white-space: nowrap;
         transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
     }
 
@@ -85,10 +109,15 @@
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
+        min-width: 6.5rem;
+        min-height: 2.1rem;
         border-radius: 9999px;
         padding: 0.55rem 0.9rem;
+        line-height: 1;
+        text-align: center;
         font-size: 0.75rem;
         font-weight: 700;
+        white-space: nowrap;
         border: 1px solid #e2e8f0;
         background: #f8fafc;
         color: #334155;
@@ -215,6 +244,11 @@
         background: #1e293b;
     }
 
+    body[data-theme='dark'] .dashboard-hero-action {
+        background: #e2e8f0;
+        box-shadow: none;
+    }
+
     body[data-theme='dark'] .dashboard-record-title {
         color: #f8fafc;
     }
@@ -222,5 +256,5 @@
     body[data-theme='dark'] .dashboard-record-meta {
         color: #94a3b8;
     }
-    
+
 </style>
