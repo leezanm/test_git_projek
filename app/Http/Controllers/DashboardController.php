@@ -90,12 +90,6 @@ class DashboardController extends Controller
             $trendLabels[] = now()->subMonths($i)->format('M Y');
             $trendData[] = $monthlyTrend[$key] ?? 0;
         }
-        $latestPermohonan = Permohonan::query()
-            ->whereIn('status', ['Baru', 'Sedang Diproses', 'Diluluskan', 'Menunggu Dokumen Perjanjian', 'Ditolak (Pembetulan)', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)'])
-            ->latest()
-            ->limit(10)
-            ->get();
-
         $pipeline = [
             'Baru' => Permohonan::query()->where('status', 'Baru')->count(),
             'Diproses' => Permohonan::query()->whereIn('status', ['Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'])->count(),
@@ -104,7 +98,7 @@ class DashboardController extends Controller
             'Pembetulan' => Permohonan::query()->whereIn('status', ['Ditolak', 'Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
         ];
 
-        return view('dashboard-sekretariat', compact('stats', 'statusBreakdown', 'trendLabels', 'trendData', 'latestPermohonan', 'pipeline'));
+        return view('dashboard-sekretariat', compact('stats', 'statusBreakdown', 'trendLabels', 'trendData', 'pipeline'));
     }
 
     private function ketuaPmoDashboard(): View

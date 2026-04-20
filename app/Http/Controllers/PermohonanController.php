@@ -42,13 +42,83 @@ class PermohonanController extends Controller
     {
         $query = Permohonan::query();
 
+        $filterGroups = [
+            'fasa_permohonan' => [
+                'label' => 'Fasa Permohonan',
+                'statuses' => ['Draf', 'Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan', 'Diluluskan', 'Ditolak'],
+            ],
+            'fasa_perjanjian' => [
+                'label' => 'Fasa Perjanjian',
+                'statuses' => ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'],
+            ],
+            'fasa_serahan_50' => [
+                'label' => 'Fasa Serahan Dokumen 50% Milestone',
+                'statuses' => ['Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)'],
+            ],
+            'fasa_serahan_100' => [
+                'label' => 'Fasa Serahan Dokumen 100% Milestone',
+                'statuses' => ['Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'],
+            ],
+            'baru' => [
+                'label' => 'Permohonan Baru',
+                'statuses' => ['Baru'],
+            ],
+            'sedang_diproses' => [
+                'label' => 'Sedang Diproses',
+                'statuses' => ['Sedang Diproses'],
+            ],
+            'dokumen_perjanjian' => [
+                'label' => 'Dokumen Menunggu Tindakan Peserta',
+                'statuses' => ['Menunggu Dokumen Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Menunggu Dokumen Serahan 100%'],
+            ],
+            'submitted' => [
+                'label' => 'Peserta Submit Permohonan',
+                'statuses' => ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'],
+            ],
+            'surat_tawaran' => [
+                'label' => 'Bersedia Terima Surat Tawaran',
+                'statuses' => ['Diluluskan', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran'],
+            ],
+            'ketua_pmo_pengesahan' => [
+                'label' => 'Fasa Menunggu Pengesahan Ketua PMO',
+                'statuses' => ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'],
+            ],
+            'menunggu_surat_tawaran' => [
+                'label' => 'Kes Menunggu Surat Tawaran',
+                'statuses' => ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'],
+            ],
+            'selesai_fasa' => [
+                'label' => 'Kes Selesai Fasa',
+                'statuses' => ['Selesai Perjanjian', 'Selesai Serahan Dokumen'],
+            ],
+            'perjanjian_semakan' => [
+                'label' => 'Fasa Perjanjian Untuk Semakan',
+                'statuses' => ['Semakan Perjanjian'],
+            ],
+            'serahan_semakan' => [
+                'label' => 'Fasa Serahan Dokumen Untuk Semakan',
+                'statuses' => ['Semakan Serahan 50%', 'Semakan Serahan 100%'],
+            ],
+            'perlu_pembetulan' => [
+                'label' => 'Kes Perlu Pembetulan',
+                'statuses' => ['Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'],
+            ],
+        ];
+
         if (Auth::user()?->role === 'participant') {
             $query->where('user_id', Auth::id());
         }
 
-        $permohonan = $query->latest()->paginate(10);
+        $activeFilterKey = request()->string('status_group')->toString();
+        if ($activeFilterKey !== '' && isset($filterGroups[$activeFilterKey])) {
+            $query->whereIn('status', $filterGroups[$activeFilterKey]['statuses']);
+        }
 
-        return view('permohonan.index', compact('permohonan'));
+        $permohonan = $query->latest()->paginate(10)->withQueryString();
+
+        $activeFilterLabel = $filterGroups[$activeFilterKey]['label'] ?? null;
+
+        return view('permohonan.index', compact('permohonan', 'filterGroups', 'activeFilterKey', 'activeFilterLabel'));
     }
 
     /**

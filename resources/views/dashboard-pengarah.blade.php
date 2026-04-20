@@ -16,7 +16,7 @@
                 <h1 class="mt-3 text-3xl font-bold lg:text-4xl">Dashboard Pengarah</h1>
                 <p class="mt-3 max-w-3xl text-sm leading-7 text-emerald-100">Gambaran menyeluruh terhadap beban kerja aktif, kelulusan, dan kemajuan outcome program dalam satu paparan ringkas.</p>
             </div>
-            <a href="{{ route('permohonan.index') }}" class="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-50">
+            <a href="{{ route('permohonan.index', ['status_group' => 'fasa_permohonan']) }}" class="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-50">
                 Buka Senarai Permohonan
             </a>
         </div>

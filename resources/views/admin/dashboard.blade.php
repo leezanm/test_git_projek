@@ -9,6 +9,21 @@
 
 @section('content')
 @php
+    $perjanjianViewableStatuses = [
+        'Menunggu Dokumen Perjanjian',
+        'Menunggu Surat Tawaran',
+        'Menunggu Surat Tawaran MKN',
+        'Semakan Perjanjian',
+        'Ditolak (Pembetulan)',
+        'Selesai Perjanjian',
+        'Menunggu Dokumen Serahan 50%',
+        'Semakan Serahan 50%',
+        'Ditolak (Pembetulan Serahan 50%)',
+        'Menunggu Dokumen Serahan 100%',
+        'Semakan Serahan 100%',
+        'Ditolak (Pembetulan Serahan 100%)',
+        'Selesai Serahan Dokumen',
+    ];
     $serahanViewableStatuses = [
         'Diluluskan',
         'Menunggu Dokumen Perjanjian',
@@ -162,9 +177,34 @@
                                 <td class="px-6 py-4">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <a href="{{ route('permohonan.show', $item->id) }}" class="dashboard-record-button bg-slate-100 text-slate-700 hover:bg-slate-200">Butiran</a>
-                                        @if(in_array($item->status, $serahanViewableStatuses, true))
-                                            <a href="{{ route('serahan.index', $item->id) }}" class="dashboard-record-button bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Serahan</a>
-                                        @endif
+
+                                        @php
+                                            $moduleActions = [
+                                                ['label' => 'Permohonan', 'url' => route('permohonan.show', $item->id)],
+                                            ];
+
+                                            if (in_array($item->status, $perjanjianViewableStatuses, true)) {
+                                                $moduleActions[] = ['label' => 'Perjanjian', 'url' => route('perjanjian.index', $item->id)];
+                                            }
+
+                                            if (in_array($item->status, $serahanViewableStatuses, true)) {
+                                                $moduleActions[] = ['label' => 'Serahan', 'url' => route('serahan.index', $item->id)];
+                                            }
+                                        @endphp
+
+                                        <details class="dashboard-module-menu">
+                                            <summary class="dashboard-module-summary">
+                                                Modul
+                                                <span class="dashboard-module-count">{{ count($moduleActions) }}</span>
+                                            </summary>
+                                            <div class="dashboard-module-list">
+                                                @foreach($moduleActions as $moduleAction)
+                                                    <a href="{{ $moduleAction['url'] }}" class="dashboard-module-link">
+                                                        {{ $moduleAction['label'] }}
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        </details>
                                     </div>
                                 </td>
                             </tr>

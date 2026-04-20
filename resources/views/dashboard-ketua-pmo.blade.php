@@ -16,28 +16,28 @@
                 <h1 class="mt-3 text-3xl font-bold lg:text-4xl">Dashboard Ketua PMO</h1>
                 <p class="mt-3 max-w-3xl text-sm leading-7 text-rose-100">Pengesahan keputusan semakan, pemantauan kes menunggu surat tawaran, dan gambaran ringkas outcome perjanjian.</p>
             </div>
-            <a href="{{ route('permohonan.index') }}" class="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-rose-900 transition hover:bg-rose-50">
-                Buka Senarai Permohonan
+            <a href="{{ route('permohonan.index', ['status_group' => 'fasa_permohonan']) }}" class="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-rose-900 transition hover:bg-rose-50">
+                Buka Kes Untuk Pengesahan
             </a>
         </div>
     </div>
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div class="dashboard-stat-card rounded-[24px] border border-rose-100 bg-white p-5 shadow-sm">
+        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_permohonan']) }}" class="dashboard-stat-card block rounded-[24px] border-2 border-rose-300 bg-rose-50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-700">Menunggu Keputusan</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['untuk_disahkan'] }}</p>
             <p class="mt-2 text-sm text-slate-500">Permohonan dan perjanjian yang sedang menunggu keputusan peringkat anda.</p>
-        </div>
-        <div class="dashboard-stat-card rounded-[24px] border border-fuchsia-100 bg-white p-5 shadow-sm">
+        </a>
+        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_perjanjian']) }}" class="dashboard-stat-card block rounded-[24px] border border-fuchsia-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-fuchsia-700">Surat Tawaran</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['menunggu_surat'] }}</p>
             <p class="mt-2 text-sm text-slate-500">Kes yang telah sampai ke peringkat menunggu surat tawaran.</p>
-        </div>
-        <div class="dashboard-stat-card rounded-[24px] border border-emerald-100 bg-white p-5 shadow-sm">
+        </a>
+        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_serahan_100']) }}" class="dashboard-stat-card block rounded-[24px] border border-emerald-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Selesai Perjanjian</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['selesai'] }}</p>
             <p class="mt-2 text-sm text-slate-500">Kes yang telah lengkap sehingga fasa perjanjian selesai.</p>
-        </div>
+        </a>
     </div>
 
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-5">

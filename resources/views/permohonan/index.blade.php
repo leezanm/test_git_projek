@@ -3,42 +3,13 @@
 @section('extra_css')
 <style>
     .permohonan-staff-table-wrap {
-        overflow-x: auto;
+        overflow-x: visible;
         background: linear-gradient(180deg, rgba(248, 250, 252, 0.92), rgba(255, 255, 255, 1));
     }
 
     .permohonan-staff-table {
-        table-layout: fixed;
-    }
-
-    .permohonan-staff-table th:nth-child(1),
-    .permohonan-staff-table td:nth-child(1) {
-        width: 13rem;
-    }
-
-    .permohonan-staff-table th:nth-child(2),
-    .permohonan-staff-table td:nth-child(2) {
-        width: 9.5rem;
-    }
-
-    .permohonan-staff-table th:nth-child(3),
-    .permohonan-staff-table td:nth-child(3) {
-        width: 11rem;
-    }
-
-    .permohonan-staff-table th:nth-child(4),
-    .permohonan-staff-table td:nth-child(4) {
-        width: 9rem;
-    }
-
-    .permohonan-staff-table th:nth-child(5),
-    .permohonan-staff-table td:nth-child(5) {
-        width: 11rem;
-    }
-
-    .permohonan-staff-table th:nth-child(6),
-    .permohonan-staff-table td:nth-child(6) {
-        width: 7rem;
+        table-layout: auto;
+        width: 100%;
     }
 
     .permohonan-staff-title,
@@ -66,14 +37,120 @@
     }
 
     .permohonan-staff-status-pill {
+        display: inline-flex;
+        align-items: center;
         justify-content: center;
-        min-width: 0;
-        max-width: 100%;
+        width: 8.5rem;
+        min-height: 3rem;
+        max-width: 8.5rem;
+        padding: 0.55rem 0.9rem;
+        text-align: center;
+        line-height: 1.2rem;
+        white-space: normal;
+        word-break: break-word;
     }
 
     .permohonan-staff-action {
         justify-content: center;
         min-width: 5rem;
+    }
+
+    .permohonan-staff-table th,
+    .permohonan-staff-table td {
+        vertical-align: top;
+    }
+
+    .permohonan-staff-table th:nth-child(1),
+    .permohonan-staff-table td:nth-child(1) {
+        white-space: nowrap;
+    }
+
+    .permohonan-staff-table th:nth-child(4),
+    .permohonan-staff-table td:nth-child(4) {
+        white-space: nowrap;
+    }
+
+    .permohonan-staff-table th:nth-child(5),
+    .permohonan-staff-table td:nth-child(5) {
+        width: 10rem;
+        min-width: 10rem;
+    }
+
+    .permohonan-staff-table th:nth-child(6),
+    .permohonan-staff-table td:nth-child(6) {
+        width: 1%;
+        white-space: nowrap;
+    }
+
+    .permohonan-staff-module-menu {
+        position: relative;
+    }
+
+    .permohonan-staff-module-summary {
+        list-style: none;
+    }
+
+    .permohonan-staff-module-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .permohonan-staff-module-summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        border-radius: 0.75rem;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #334155;
+        padding: 0.62rem 0.85rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .permohonan-staff-module-summary:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+    }
+
+    .permohonan-staff-module-count {
+        display: inline-flex;
+        min-width: 1.35rem;
+        justify-content: center;
+        border-radius: 999px;
+        background: #e2e8f0;
+        color: #334155;
+        padding: 0 0.35rem;
+        font-size: 0.75rem;
+        line-height: 1.2rem;
+    }
+
+    .permohonan-staff-module-list {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 0.4rem);
+        z-index: 20;
+        width: 9.5rem;
+        border-radius: 0.85rem;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+        padding: 0.35rem;
+    }
+
+    .permohonan-staff-module-link {
+        display: block;
+        border-radius: 0.6rem;
+        padding: 0.48rem 0.6rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #334155;
+        transition: background-color 0.2s ease;
+    }
+
+    .permohonan-staff-module-link:hover {
+        background: #f1f5f9;
     }
 
     body[data-theme='dark'] .permohonan-staff-panel {
@@ -125,6 +202,36 @@
         border-color: #334155 !important;
         background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.92)) !important;
     }
+
+    body[data-theme='dark'] .permohonan-staff-module-summary {
+        border-color: #475569;
+        background: #1e293b;
+        color: #e2e8f0;
+    }
+
+    body[data-theme='dark'] .permohonan-staff-module-summary:hover {
+        border-color: #64748b;
+        background: #334155;
+    }
+
+    body[data-theme='dark'] .permohonan-staff-module-count {
+        background: #475569;
+        color: #f8fafc;
+    }
+
+    body[data-theme='dark'] .permohonan-staff-module-list {
+        border-color: #334155;
+        background: #0f172a;
+        box-shadow: 0 16px 32px rgba(2, 6, 23, 0.45);
+    }
+
+    body[data-theme='dark'] .permohonan-staff-module-link {
+        color: #cbd5e1;
+    }
+
+    body[data-theme='dark'] .permohonan-staff-module-link:hover {
+        background: #1e293b;
+    }
 </style>
 @endsection
 
@@ -132,6 +239,41 @@
 @php
     $user = auth()->user();
     $isStaffTableRole = in_array($user->role, ['sekretariat', 'ketua_pmo', 'pengarah', 'admin'], true);
+    $filterGroups = $filterGroups ?? [];
+    $activeFilterKey = $activeFilterKey ?? null;
+    $activeFilterLabel = $activeFilterLabel ?? null;
+    $phaseFilterGroups = [
+        'fasa_permohonan' => [
+            'label' => 'Fasa Permohonan',
+            'statuses' => ['Draf', 'Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan', 'Diluluskan', 'Ditolak'],
+        ],
+        'fasa_perjanjian' => [
+            'label' => 'Fasa Perjanjian',
+            'statuses' => ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'],
+        ],
+        'fasa_serahan_50' => [
+            'label' => 'Fasa Serahan Dokumen 50% Milestone',
+            'statuses' => ['Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)'],
+        ],
+        'fasa_serahan_100' => [
+            'label' => 'Fasa Serahan Dokumen 100% Milestone',
+            'statuses' => ['Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'],
+        ],
+    ];
+    $displayFilterGroups = $phaseFilterGroups;
+
+    if ($activeFilterKey && isset($filterGroups[$activeFilterKey]) && !isset($displayFilterGroups[$activeFilterKey])) {
+        $displayFilterGroups[$activeFilterKey] = $filterGroups[$activeFilterKey];
+    }
+
+    $ketuaPmoFilterKeys = ['ketua_pmo_pengesahan', 'menunggu_surat_tawaran', 'selesai_fasa', 'serahan_semakan'];
+    $isKetuaPmoFilterActive = in_array($activeFilterKey, $ketuaPmoFilterKeys, true);
+    $activeFilterBadgeClass = $isKetuaPmoFilterActive
+        ? 'bg-rose-100 text-rose-700'
+        : 'bg-teal-100 text-teal-700';
+    $activeFilterChipClass = $isKetuaPmoFilterActive
+        ? 'bg-rose-600 text-white'
+        : 'bg-teal-600 text-white';
     $staffTheme = match ($user->role) {
         'admin' => [
             'header' => 'from-slate-700 via-slate-800 to-slate-900',
@@ -211,6 +353,35 @@
     $pageCollection = $permohonan->getCollection();
     $urgentStatuses = ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan'];
     $activeStatuses = ['Diluluskan', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Selesai Perjanjian'];
+    $perjanjianViewableStatuses = [
+        'Menunggu Dokumen Perjanjian',
+        'Menunggu Surat Tawaran',
+        'Menunggu Surat Tawaran MKN',
+        'Semakan Perjanjian',
+        'Ditolak (Pembetulan)',
+        'Selesai Perjanjian',
+        'Menunggu Dokumen Serahan 50%',
+        'Semakan Serahan 50%',
+        'Ditolak (Pembetulan Serahan 50%)',
+        'Menunggu Dokumen Serahan 100%',
+        'Semakan Serahan 100%',
+        'Ditolak (Pembetulan Serahan 100%)',
+        'Selesai Serahan Dokumen',
+    ];
+    $serahanViewableStatuses = [
+        'Diluluskan',
+        'Menunggu Dokumen Perjanjian',
+        'Semakan Perjanjian',
+        'Ditolak (Pembetulan)',
+        'Selesai Perjanjian',
+        'Menunggu Dokumen Serahan 50%',
+        'Semakan Serahan 50%',
+        'Ditolak (Pembetulan Serahan 50%)',
+        'Menunggu Dokumen Serahan 100%',
+        'Semakan Serahan 100%',
+        'Ditolak (Pembetulan Serahan 100%)',
+        'Selesai Serahan Dokumen',
+    ];
 @endphp
 
 <div class="container mx-auto px-4 py-6">
@@ -254,11 +425,25 @@
                     <div>
                         <p class="text-sm font-semibold text-gray-900">Paparan Rekod</p>
                         <p class="mt-1 text-sm text-gray-500">{{ $permohonan->firstItem() }} - {{ $permohonan->lastItem() }} / {{ $permohonan->total() }} rekod</p>
+                        @if($activeFilterLabel)
+                            <p class="mt-2 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold {{ $activeFilterBadgeClass }}">Tapisan aktif: {{ $activeFilterLabel }}</p>
+                        @endif
                     </div>
                     <div class="flex flex-wrap gap-2 text-xs font-medium">
                         <span class="inline-flex items-center rounded-full {{ $staffTheme['soft'] }} px-3 py-1">{{ $user->role_label }}</span>
+                        @if($activeFilterLabel)
+                            <a href="{{ route('permohonan.index') }}" class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-slate-700 transition hover:bg-slate-200">Buang tapisan</a>
+                        @endif
                     </div>
                 </div>
+                @if(!empty($displayFilterGroups))
+                    <div class="flex flex-wrap gap-2 border-b border-gray-100 bg-white px-6 py-4 text-xs font-semibold">
+                        <a href="{{ route('permohonan.index') }}" class="inline-flex items-center rounded-full px-3 py-1.5 transition {{ $activeFilterKey ? 'bg-slate-100 text-slate-600 hover:bg-slate-200' : $activeFilterChipClass }}">Semua</a>
+                        @foreach($displayFilterGroups as $key => $group)
+                            <a href="{{ route('permohonan.index', ['status_group' => $key]) }}" class="inline-flex items-center rounded-full px-3 py-1.5 transition {{ $activeFilterKey === $key ? $activeFilterChipClass : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">{{ $group['label'] }}</a>
+                        @endforeach
+                    </div>
+                @endif
                 <div class="permohonan-staff-table-wrap">
                     <table class="permohonan-staff-table min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-50/80">
@@ -295,9 +480,41 @@
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 text-right">
-                                        <a href="{{ route('permohonan.show', $item->id) }}" class="permohonan-staff-action inline-flex whitespace-nowrap items-center rounded-xl {{ $staffTheme['button'] }} px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition group-hover:translate-x-0.5">
-                                            Lihat
-                                        </a>
+                                        <div class="flex flex-wrap items-center justify-end gap-2">
+                                            <a href="{{ route('permohonan.show', $item->id) }}" class="permohonan-staff-action inline-flex whitespace-nowrap items-center rounded-xl {{ $staffTheme['button'] }} px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition group-hover:translate-x-0.5">
+                                                Lihat
+                                            </a>
+
+                                            @php
+                                                $moduleActions = [
+                                                    ['label' => 'Permohonan', 'url' => route('permohonan.show', $item->id)],
+                                                ];
+
+                                                if (in_array($item->status, $perjanjianViewableStatuses, true)) {
+                                                    $moduleActions[] = ['label' => 'Perjanjian', 'url' => route('perjanjian.index', $item->id)];
+                                                }
+
+                                                if (in_array($item->status, $serahanViewableStatuses, true)) {
+                                                    $moduleActions[] = ['label' => 'Serahan', 'url' => route('serahan.index', $item->id)];
+                                                }
+                                            @endphp
+
+                                            @if(count($moduleActions) > 0)
+                                                <details class="permohonan-staff-module-menu">
+                                                    <summary class="permohonan-staff-module-summary">
+                                                        Modul
+                                                        <span class="permohonan-staff-module-count">{{ count($moduleActions) }}</span>
+                                                    </summary>
+                                                    <div class="permohonan-staff-module-list">
+                                                        @foreach($moduleActions as $moduleAction)
+                                                            <a href="{{ $moduleAction['url'] }}" class="permohonan-staff-module-link">
+                                                                {{ $moduleAction['label'] }}
+                                                            </a>
+                                                        @endforeach
+                                                    </div>
+                                                </details>
+                                            @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach

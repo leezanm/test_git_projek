@@ -3,6 +3,37 @@
 @section('content')
 @php
     $currentUser = auth()->user();
+    $perjanjianViewableStatuses = [
+        'Menunggu Dokumen Perjanjian',
+        'Menunggu Surat Tawaran',
+        'Menunggu Surat Tawaran MKN',
+        'Semakan Perjanjian',
+        'Ditolak (Pembetulan)',
+        'Selesai Perjanjian',
+        'Menunggu Dokumen Serahan 50%',
+        'Semakan Serahan 50%',
+        'Ditolak (Pembetulan Serahan 50%)',
+        'Menunggu Dokumen Serahan 100%',
+        'Semakan Serahan 100%',
+        'Ditolak (Pembetulan Serahan 100%)',
+        'Selesai Serahan Dokumen',
+    ];
+    $serahanViewableStatuses = [
+        'Diluluskan',
+        'Menunggu Dokumen Perjanjian',
+        'Semakan Perjanjian',
+        'Ditolak (Pembetulan)',
+        'Selesai Perjanjian',
+        'Menunggu Dokumen Serahan 50%',
+        'Semakan Serahan 50%',
+        'Ditolak (Pembetulan Serahan 50%)',
+        'Menunggu Dokumen Serahan 100%',
+        'Semakan Serahan 100%',
+        'Ditolak (Pembetulan Serahan 100%)',
+        'Selesai Serahan Dokumen',
+    ];
+    $canViewWorkflowModules = in_array($currentUser->role, ['sekretariat', 'ketua_pmo', 'pengarah', 'admin'], true);
+
     $detailTheme = match ($currentUser->role) {
         'admin' => [
             'header' => 'from-slate-700 to-slate-900',
@@ -564,9 +595,15 @@
                         </form>
                     @endif
 
-                    @if(auth()->user()->role === 'sekretariat' && in_array($permohonan->status, ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'], true))
+                    @if($canViewWorkflowModules && in_array($permohonan->status, $perjanjianViewableStatuses, true))
                         <a href="{{ route('perjanjian.index', $permohonan->id) }}" class="px-5 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 font-medium text-sm inline-block">
                             Fasa Perjanjian
+                        </a>
+                    @endif
+
+                    @if($canViewWorkflowModules && in_array($permohonan->status, $serahanViewableStatuses, true))
+                        <a href="{{ route('serahan.index', $permohonan->id) }}" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium text-sm inline-block">
+                            Fasa Serahan Dokumen
                         </a>
                     @endif
 
@@ -577,12 +614,6 @@
                                 Aktifkan Fasa Serahan Dokumen
                             </button>
                         </form>
-                    @endif
-
-                    @if(auth()->user()->role === 'ketua_pmo' && in_array($permohonan->status, ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'], true))
-                        <a href="{{ route('perjanjian.index', $permohonan->id) }}" class="px-5 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 font-medium text-sm inline-block">
-                            Fasa Perjanjian
-                        </a>
                     @endif
 
                 </div>

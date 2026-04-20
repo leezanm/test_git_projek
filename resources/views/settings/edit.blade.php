@@ -5,6 +5,12 @@
 
 @section('extra_css')
     @include('permohonan._form_wizard_styles')
+    <style>
+        #account-section,
+        #security-section {
+            scroll-margin-top: 7rem;
+        }
+    </style>
 @endsection
 
 @section('content')
@@ -91,6 +97,7 @@
     $preferencesNote = app()->getLocale() === 'ms'
         ? 'Tema paparan dan bahasa antaramuka masih diurus terus daripada navbar seperti dalam aliran sistem semasa.'
         : 'Theme and language preferences are still managed directly from the navbar in the current system flow.';
+    $hasPasswordErrors = $errors->has('current_password') || $errors->has('new_password') || $errors->has('new_password_confirmation');
 @endphp
 
 <div class="container mx-auto px-4 py-6 permohonan-form-page">
@@ -117,10 +124,7 @@
         </div>
     @endif
 
-    <form action="{{ route('settings.password.update') }}" method="POST" class="permohonan-form-wizard overflow-hidden rounded-lg bg-white shadow-lg">
-        @csrf
-        @method('PATCH')
-
+    <div class="permohonan-form-wizard overflow-hidden rounded-lg bg-white shadow-lg" data-settings-tabs data-initial-panel="{{ $hasPasswordErrors ? 'security' : 'account' }}">
         <div class="bg-gradient-to-r {{ $settingsTheme['header'] }} px-6 py-4">
             <div class="mb-3 flex items-center justify-between gap-4">
                 <div>
@@ -138,17 +142,17 @@
 
         <div class="overflow-x-auto border-b border-gray-200 bg-gray-50">
             <div class="flex min-w-min gap-2 px-4 py-2" role="tablist" aria-label="Settings sections">
-                <div class="rounded-t-lg px-4 py-3 text-sm font-medium {{ $settingsTheme['tab'] }}">
+                <button type="button" class="rounded-t-lg px-4 py-3 text-sm font-medium transition" data-settings-tab="account" role="tab" aria-controls="account-section" aria-selected="false" data-active-class="{{ $settingsTheme['tab'] }}" data-inactive-class="{{ $settingsTheme['softTab'] }}">
                     {{ $accountSectionTitle }}
-                </div>
-                <div class="rounded-t-lg px-4 py-3 text-sm font-medium {{ $settingsTheme['softTab'] }}">
+                </button>
+                <button type="button" class="rounded-t-lg px-4 py-3 text-sm font-medium transition" data-settings-tab="security" role="tab" aria-controls="security-section" aria-selected="false" data-active-class="{{ $settingsTheme['tab'] }}" data-inactive-class="{{ $settingsTheme['softTab'] }}">
                     {{ $securitySectionTitle }}
-                </div>
+                </button>
             </div>
         </div>
 
         <div class="p-8">
-            <div class="tab-content block">
+            <section id="account-section" data-settings-panel="account">
                 <h2 class="mb-6 text-2xl font-bold text-gray-900">{{ $accountSectionTitle }}</h2>
 
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -190,11 +194,15 @@
                     </div>
                     <p class="mt-4 text-sm text-gray-600">{{ $preferencesNote }}</p>
                 </div>
+            </section>
 
-                <div class="mt-8 border-t-2 pt-8">
-                    <h3 class="mb-2 text-lg font-bold text-gray-900">{{ $securitySectionTitle }}</h3>
-                    <p class="mb-6 text-sm text-gray-600">{{ $securitySectionSubtitle }}</p>
+            <section id="security-section" data-settings-panel="security" class="hidden">
+                <h2 class="mb-2 text-2xl font-bold text-gray-900">{{ $securitySectionTitle }}</h2>
+                <p class="mb-6 text-sm text-gray-600">{{ $securitySectionSubtitle }}</p>
 
+                <form action="{{ route('settings.password.update') }}" method="POST">
+                    @csrf
+                    @method('PATCH')
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div class="md:col-span-2">
                             <label for="current_password" class="mb-2 block text-sm font-medium text-gray-700">{{ __('ui.current_password') }}</label>
@@ -217,18 +225,63 @@
                             <input id="new_password_confirmation" name="new_password_confirmation" type="password" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 {{ $settingsTheme['focus'] }}">
                         </div>
                     </div>
-                </div>
-            </div>
+                    <div class="mt-8 flex flex-col gap-3 border-t border-gray-200 bg-gray-50 px-8 py-5 sm:flex-row sm:items-center sm:justify-between">
+                        <p class="text-sm text-gray-500">
+                            {{ app()->getLocale() === 'ms' ? 'Gunakan susunan ini seperti modul permohonan lama: semak maklumat akaun dahulu, kemudian simpan perubahan keselamatan.' : 'Use this flow like the old application module: review account information first, then save security changes.' }}
+                        </p>
+                        <button type="submit" class="rounded-lg px-6 py-2.5 font-medium text-white transition {{ $settingsTheme['button'] }}">
+                            {{ __('ui.save_password') }}
+                        </button>
+                    </div>
+                </form>
+            </section>
         </div>
-
-        <div class="flex flex-col gap-3 border-t border-gray-200 bg-gray-50 px-8 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-sm text-gray-500">
-                {{ app()->getLocale() === 'ms' ? 'Gunakan susunan ini seperti modul permohonan lama: semak maklumat akaun dahulu, kemudian simpan perubahan keselamatan.' : 'Use this flow like the old application module: review account information first, then save security changes.' }}
-            </p>
-            <button type="submit" class="rounded-lg px-6 py-2.5 font-medium text-white transition {{ $settingsTheme['button'] }}">
-                {{ __('ui.save_password') }}
-            </button>
-        </div>
-    </form>
+    </div>
 </div>
+@endsection
+
+@section('extra_js')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const root = document.querySelector('[data-settings-tabs]');
+    if (!root) {
+        return;
+    }
+
+    const tabs = Array.from(root.querySelectorAll('[data-settings-tab]'));
+    const panels = Array.from(root.querySelectorAll('[data-settings-panel]'));
+
+    const showPanel = function (panelName, updateHash = true) {
+        tabs.forEach(function (tab) {
+            const isActive = tab.dataset.settingsTab === panelName;
+            const activeClass = tab.dataset.activeClass || '';
+            const inactiveClass = tab.dataset.inactiveClass || '';
+            tab.className = 'rounded-t-lg px-4 py-3 text-sm font-medium transition ' + (isActive ? activeClass : inactiveClass);
+            tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+
+        panels.forEach(function (panel) {
+            const isActive = panel.dataset.settingsPanel === panelName;
+            panel.classList.toggle('hidden', !isActive);
+        });
+
+        if (updateHash) {
+            const hash = panelName === 'security' ? '#security-section' : '#account-section';
+            history.replaceState(null, '', hash);
+        }
+    };
+
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            showPanel(tab.dataset.settingsTab);
+        });
+    });
+
+    const hashPanel = window.location.hash === '#security-section'
+        ? 'security'
+        : (window.location.hash === '#account-section' ? 'account' : null);
+
+    showPanel(hashPanel || root.dataset.initialPanel || 'account', false);
+});
+</script>
 @endsection

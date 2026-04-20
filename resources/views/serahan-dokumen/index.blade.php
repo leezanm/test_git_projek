@@ -73,6 +73,31 @@
         background: linear-gradient(90deg, rgba(var(--serahan-accent-rgb), 0.9), var(--serahan-accent), var(--serahan-end));
     }
 
+    .serahan-document-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    .serahan-view-button {
+        border: 1px solid #cbd5e1;
+        background-color: #ffffff;
+        color: #334155;
+    }
+
+    .serahan-view-button:hover {
+        background-color: #f8fafc;
+    }
+
+    .serahan-download-button {
+        background: linear-gradient(135deg, var(--serahan-start), var(--serahan-end));
+        color: #ffffff;
+    }
+
+    .serahan-download-button:hover {
+        filter: brightness(1.03);
+    }
+
     .serahan-stat-card,
     .serahan-document-card,
     .serahan-progress-card,
@@ -191,6 +216,16 @@
 
     body[data-theme='dark'] .serahan-file-name {
         color: #cbd5e1;
+    }
+
+    body[data-theme='dark'] .serahan-view-button {
+        border-color: #475569;
+        background-color: rgba(15, 23, 42, 0.7);
+        color: #e2e8f0;
+    }
+
+    body[data-theme='dark'] .serahan-view-button:hover {
+        background-color: rgba(30, 41, 59, 0.9);
     }
 </style>
 @endsection
@@ -437,59 +472,59 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                <div class="serahan-document-list">
                     @foreach ($participantDocs as $doc)
-                        <div class="serahan-document-card serahan-accent-card relative overflow-hidden rounded-[26px] border bg-white p-6 shadow-sm" data-document-card data-document-id="{{ $doc->id }}">
-                            <div class="serahan-document-stripe absolute inset-x-0 top-0 h-1"></div>
-
-                            <div class="flex items-start justify-between gap-4">
-                                <div class="space-y-3">
-                                    <div class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600">
-                                        Dokumen {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}
+                        <div class="serahan-document-card serahan-accent-card overflow-hidden rounded-[22px] border bg-white p-4 shadow-sm" data-document-card data-document-id="{{ $doc->id }}">
+                            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h3 class="text-lg font-bold text-slate-900">{{ $doc->document_name }}</h3>
+                                        <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600">PDF sahaja</span>
                                     </div>
-                                    <div>
-                                        <h3 class="text-xl font-bold text-slate-900">{{ $doc->document_name }}</h3>
-                                    </div>
+                                    <p data-role="uploaded-name" class="mt-1 truncate text-sm text-slate-500">{{ $doc->uploaded_original_name ?: ($doc->uploaded_file_path ? basename($doc->uploaded_file_path) : 'Belum ada fail dimuat naik') }}</p>
+                                    <p data-role="uploaded-at" class="mt-1 text-sm text-slate-500 {{ $doc->uploaded_at ? '' : 'hidden' }}">
+                                        @if ($doc->uploaded_at)
+                                            Dimuat naik: {{ $doc->uploaded_at->format('d/m/Y H:i') }}
+                                        @endif
+                                    </p>
                                 </div>
-                                <div data-role="status-badge" class="shrink-0">
-                                    @if (!$doc->uploaded_file_path)
-                                        <span class="inline-flex rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">Belum Muat Naik</span>
-                                    @elseif ($doc->verification_status === 'lulus')
-                                        <span class="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Lulus</span>
-                                    @elseif ($doc->verification_status === 'tolak')
-                                        <span class="inline-flex rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700">Ditolak</span>
-                                    @else
-                                        <span class="inline-flex rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-700">Dalam Semakan</span>
+
+                                <div class="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
+                                    <div data-role="status-badge" class="shrink-0">
+                                        @if (!$doc->uploaded_file_path)
+                                            <span class="inline-flex rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">Belum Muat Naik</span>
+                                        @elseif ($doc->verification_status === 'lulus')
+                                            <span class="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Lulus</span>
+                                        @elseif ($doc->verification_status === 'tolak')
+                                            <span class="inline-flex rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700">Ditolak</span>
+                                        @else
+                                            <span class="inline-flex rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-700">Dalam Semakan</span>
+                                        @endif
+                                    </div>
+
+                                    @if ($doc->template_filename && !in_array(auth()->user()?->role, ['sekretariat', 'ketua_pmo'], true))
+                                        <a href="{{ route('serahan.template.download', [$permohonan->id, $doc->id]) }}" class="serahan-role-outline inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">
+                                            Template
+                                        </a>
                                     @endif
+
+                                    <div data-role="uploaded-actions" class="contents">
+                                        @if ($doc->uploaded_file_path)
+                                            <a target="_blank" href="{{ route('serahan.document.preview', [$permohonan->id, $doc->id]) }}" class="serahan-view-button inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">
+                                                Lihat
+                                            </a>
+                                            <a href="{{ route('serahan.document.download', [$permohonan->id, $doc->id]) }}" class="serahan-download-button inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">
+                                                Muat Turun
+                                            </a>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
-
-                            <p data-role="uploaded-at" class="mt-4 text-sm text-slate-500 {{ $doc->uploaded_at ? '' : 'hidden' }}">
-                                @if ($doc->uploaded_at)
-                                    Dimuat naik: {{ $doc->uploaded_at->format('d/m/Y H:i') }}
-                                @endif
-                            </p>
 
                             <div data-role="verification-note" class="mt-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700 {{ $doc->verification_note ? '' : 'hidden' }}">
                                 @if ($doc->verification_note)
                                     Catatan semakan: {{ $doc->verification_note }}
                                 @endif
-                            </div>
-
-                            <div class="mt-5 flex flex-wrap gap-3">
-                                @if ($doc->template_filename && !in_array(auth()->user()?->role, ['sekretariat', 'ketua_pmo'], true))
-                                    <a href="{{ route('serahan.template.download', [$permohonan->id, $doc->id]) }}" class="serahan-role-action inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition">
-                                        Muat Turun Template
-                                    </a>
-                                @endif
-
-                                <div data-role="uploaded-actions" class="contents">
-                                    @if ($doc->uploaded_file_path)
-                                        <a target="_blank" href="{{ route('serahan.document.preview', [$permohonan->id, $doc->id]) }}" class="serahan-role-outline inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">
-                                            Preview
-                                        </a>
-                                    @endif
-                                </div>
                             </div>
 
                             @if (!$isStaff && $isInteractiveMilestone)
@@ -638,11 +673,21 @@
         }
 
         function renderUploadedActions(documentData) {
-            if (!documentData.preview_url) {
+            if (!documentData.preview_url && !documentData.download_url) {
                 return '';
             }
 
-            return '<a target="_blank" href="' + escapeHtml(documentData.preview_url) + '" class="serahan-role-outline inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">Preview</a>';
+            const links = [];
+
+            if (documentData.preview_url) {
+                links.push('<a target="_blank" href="' + escapeHtml(documentData.preview_url) + '" class="serahan-view-button inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">Lihat</a>');
+            }
+
+            if (documentData.download_url) {
+                links.push('<a href="' + escapeHtml(documentData.download_url) + '" class="serahan-download-button inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">Muat Turun</a>');
+            }
+
+            return links.join('');
         }
 
         function updateStats(stats) {
@@ -703,6 +748,7 @@
             const feedback = card.querySelector('[data-role="upload-feedback"]');
             const uploadPanel = card.querySelector('[data-role="upload-panel"]');
             const fileName = card.querySelector('[data-role="file-name"]');
+            const uploadedName = card.querySelector('[data-role="uploaded-name"]');
 
             if (badge) {
                 badge.innerHTML = renderStatusBadge(documentData.status_key, documentData.status_label);
@@ -716,6 +762,10 @@
                     uploadedAt.textContent = '';
                     uploadedAt.classList.add('hidden');
                 }
+            }
+
+            if (uploadedName) {
+                uploadedName.textContent = documentData.uploaded_original_name || 'Belum ada fail dimuat naik';
             }
 
             if (verificationNote) {
