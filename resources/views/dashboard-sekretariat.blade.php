@@ -178,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 tooltip: {
                     callbacks: {
                         label: function (ctx) {
-                            return ' ' + ctx.parsed.y + ' permohonan';
+                            return ' ' + ctx.parsed.x + ' permohonan';
                         },
                     },
                 },

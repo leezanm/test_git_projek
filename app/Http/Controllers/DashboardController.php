@@ -88,6 +88,7 @@ class DashboardController extends Controller
             $agencyLabels[] = $agencyType;
             $agencyData[] = $agencyCounts[$agencyType] ?? 0;
         }
+
         $pipeline = [
             'Baru' => Permohonan::query()->where('status', 'Baru')->count(),
             'Diproses' => Permohonan::query()->whereIn('status', ['Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'])->count(),
@@ -154,23 +155,19 @@ class DashboardController extends Controller
             ->pluck('total', 'status')
             ->toArray();
 
-        // Chart: monthly submission trend (last 12 months)
-        $monthlyTrend = Permohonan::query()
-            ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month, COUNT(*) as total")
-            ->where('created_at', '>=', now()->subMonths(11)->startOfMonth())
-            ->groupByRaw("DATE_FORMAT(created_at, '%Y-%m')")
-            ->orderByRaw("DATE_FORMAT(created_at, '%Y-%m')")
-            ->pluck('total', 'month')
+        // Chart: agency distribution
+        $agencyOrder = ['Bumiputera', 'GLC', 'Akademik', 'Badan Berkanun', 'Agensi Kerajaan', 'Lain-lain'];
+        $agencyCounts = Permohonan::query()
+            ->selectRaw('kategori_syarikat, COUNT(*) as total')
+            ->groupBy('kategori_syarikat')
+            ->pluck('total', 'kategori_syarikat')
             ->toArray();
 
-        // Fill missing months with 0
-        $trendLabels = [];
-        $trendData = [];
-        for ($i = 11; $i >= 0; $i--) {
-            $key = now()->subMonths($i)->format('Y-m');
-            $label = now()->subMonths($i)->translatedFormat('M Y');
-            $trendLabels[] = now()->subMonths($i)->format('M Y');
-            $trendData[] = $monthlyTrend[$key] ?? 0;
+        $agencyLabels = [];
+        $agencyData = [];
+        foreach ($agencyOrder as $agencyType) {
+            $agencyLabels[] = $agencyType;
+            $agencyData[] = $agencyCounts[$agencyType] ?? 0;
         }
 
         // Chart: pipeline funnel
@@ -182,7 +179,7 @@ class DashboardController extends Controller
             'Serahan 100%' => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'])->count(),
         ];
 
-        return view('dashboard-pengarah', compact('stats', 'statusBreakdown', 'trendLabels', 'trendData', 'pipeline'));
+        return view('dashboard-pengarah', compact('stats', 'statusBreakdown', 'agencyLabels', 'agencyData', 'pipeline'));
     }
 
     private function panelPenilaiDashboard(): View

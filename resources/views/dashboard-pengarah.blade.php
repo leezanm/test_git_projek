@@ -64,12 +64,12 @@
             <div id="donut-legend" class="mt-5 space-y-2"></div>
         </div>
 
-        {{-- Line: Monthly Trend --}}
+        {{-- Bar: Agency Distribution --}}
         <div class="xl:col-span-3 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Trend Bulanan</p>
-            <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Diterima (12 Bulan)</h3>
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Taburan Permohonan</p>
+            <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Mengikut Jenis Agensi</h3>
             <div class="mt-6 h-56">
-                <canvas id="chart-trend"></canvas>
+                <canvas id="chart-agency"></canvas>
             </div>
         </div>
 
@@ -147,51 +147,35 @@ document.addEventListener('DOMContentLoaded', function () {
         legendEl.appendChild(row);
     });
 
-    // ── Line: Monthly Trend ─────────────────────────────────────────
-    const trendLabels = @json($trendLabels);
-    const trendData   = @json($trendData);
-
-    new Chart(document.getElementById('chart-trend'), {
-        type: 'line',
+    // ── Bar: Agency Distribution ────────────────────────────────────
+    new Chart(document.getElementById('chart-agency'), {
+        type: 'bar',
         data: {
-            labels: trendLabels,
+            labels: @json($agencyLabels),
             datasets: [{
                 label: 'Permohonan',
-                data: trendData,
-                borderColor: '#059669',
-                backgroundColor: 'rgba(5, 150, 105, 0.08)',
-                borderWidth: 2.5,
-                pointRadius: 4,
-                pointBackgroundColor: '#059669',
-                pointBorderColor: '#ffffff',
-                pointBorderWidth: 2,
-                fill: true,
-                tension: 0.4,
+                data: @json($agencyData),
+                backgroundColor: ['#6366f1', '#14b8a6', '#8b5cf6', '#f59e0b', '#059669', '#f43f5e'],
+                borderRadius: 10,
+                borderSkipped: false,
+                barThickness: 22,
             }],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            indexAxis: 'y',
             plugins: {
                 legend: { display: false },
                 tooltip: {
                     callbacks: {
-                        label: ctx => ' ' + ctx.parsed.y + ' permohonan',
+                        label: ctx => ' ' + ctx.parsed.x + ' permohonan',
                     },
                 },
             },
             scales: {
-                x: {
-                    grid: { display: false },
-                    border: { display: false },
-                    ticks: { font: { size: 11 } },
-                },
-                y: {
-                    beginAtZero: true,
-                    ticks: { precision: 0, font: { size: 11 } },
-                    grid: { color: 'rgba(148,163,184,0.15)' },
-                    border: { display: false },
-                },
+                x: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.15)' }, border: { display: false } },
+                y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11, weight: '500' } } },
             },
         },
     });
