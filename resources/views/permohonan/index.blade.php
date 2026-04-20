@@ -474,7 +474,7 @@
                                 <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">No. Pendaftaran</th>
                                 <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Syarikat</th>
                                 <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Permohonan</th>
-                                <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Tarikh</th>
+                                <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Aktiviti Terkini</th>
                                 <th scope="col" class="px-6 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Status</th>
                                 <th scope="col" class="px-6 py-4 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Tindakan</th>
                             </tr>
@@ -494,8 +494,8 @@
                                         </div>
                                     </td>
                                     <td class="px-6 py-4">
-                                        <div class="text-sm font-semibold text-gray-800">{{ $item->created_at->format('d/m/Y') }}</div>
-                                        <div class="permohonan-staff-meta mt-1 text-xs text-gray-400">{{ $item->created_at->diffForHumans() }}</div>
+                                        <div class="text-sm font-semibold text-gray-800">{{ $item->updated_at->format('d/m/Y H:i') }}</div>
+                                        <div class="permohonan-staff-meta mt-1 text-xs text-gray-400">{{ $item->updated_at->diffForHumans() }}</div>
                                     </td>
                                     <td class="px-6 py-4">
                                         <span class="permohonan-staff-status-pill inline-flex rounded-full px-4 py-2 text-sm font-semibold shadow-sm {{ $statusClasses[$item->status] ?? 'bg-gray-100 text-gray-800' }}">

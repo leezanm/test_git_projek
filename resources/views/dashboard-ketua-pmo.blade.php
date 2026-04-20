@@ -57,10 +57,10 @@
         </div>
 
         <div class="xl:col-span-3 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Trend Bulanan</p>
-            <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Diterima (12 Bulan)</h3>
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Taburan Permohonan</p>
+            <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Mengikut Jenis Agensi</h3>
             <div class="mt-6 h-56">
-                <canvas id="chart-trend-kpmo"></canvas>
+                <canvas id="chart-agency-kpmo"></canvas>
             </div>
         </div>
     </div>
@@ -140,27 +140,23 @@ document.addEventListener('DOMContentLoaded', function () {
         legendEl.appendChild(row);
     });
 
-    new Chart(document.getElementById('chart-trend-kpmo'), {
-        type: 'line',
+    new Chart(document.getElementById('chart-agency-kpmo'), {
+        type: 'bar',
         data: {
-            labels: @json($trendLabels),
+            labels: @json($agencyLabels),
             datasets: [{
                 label: 'Permohonan',
-                data: @json($trendData),
-                borderColor: '#e11d48',
-                backgroundColor: 'rgba(225, 29, 72, 0.08)',
-                borderWidth: 2.5,
-                pointRadius: 4,
-                pointBackgroundColor: '#e11d48',
-                pointBorderColor: '#ffffff',
-                pointBorderWidth: 2,
-                fill: true,
-                tension: 0.4,
+                data: @json($agencyData),
+                backgroundColor: ['#e11d48', '#d946ef', '#a855f7', '#fb923c', '#10b981', '#6366f1'],
+                borderRadius: 10,
+                borderSkipped: false,
+                barThickness: 22,
             }],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            indexAxis: 'y',
             plugins: {
                 legend: { display: false },
                 tooltip: {
@@ -172,8 +168,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
             },
             scales: {
-                x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11 } } },
-                y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.15)' }, border: { display: false } },
+                x: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.15)' }, border: { display: false } },
+                y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11, weight: '500' } } },
             },
         },
     });

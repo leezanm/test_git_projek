@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Permohonan;
 use App\Models\AhliProjek;
 use App\Models\KategoriCadangan;
+use App\Models\PerjanjianDocument;
 use App\Models\StatusHistory;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
@@ -114,7 +115,13 @@ class PermohonanController extends Controller
             $query->whereIn('status', $filterGroups[$activeFilterKey]['statuses']);
         }
 
-        $permohonan = $query->latest()->paginate(10)->withQueryString();
+        if (Auth::user()?->role === 'participant') {
+            $query->latest();
+        } else {
+            $query->orderByLatestActivity();
+        }
+
+        $permohonan = $query->paginate(10)->withQueryString();
 
         $activeFilterLabel = $filterGroups[$activeFilterKey]['label'] ?? null;
 
@@ -765,6 +772,28 @@ class PermohonanController extends Controller
 
         $old = $permohonan->status;
         $permohonan->update(['status' => 'Menunggu Dokumen Perjanjian']);
+
+        // Sync the already-uploaded surat tawaran into the perjanjian_documents table
+        // so participants can see and download it from the Fasa Perjanjian page.
+        $suratTawaranDoc = PerjanjianDocument::firstOrCreate(
+            ['permohonan_id' => $permohonan->id, 'document_key' => 'surat_tawaran_mkn'],
+            [
+                'document_name'     => 'Surat Tawaran',
+                'template_filename' => null,
+                'required_uploader' => 'secretariat',
+            ]
+        );
+
+        if (empty($suratTawaranDoc->uploaded_file_path) && !empty($permohonan->surat_tawaran_penawaran_path)) {
+            $suratTawaranDoc->update([
+                'uploaded_file_path'     => $permohonan->surat_tawaran_penawaran_path,
+                'uploaded_original_name' => $permohonan->surat_tawaran_penawaran_nama,
+                'uploaded_mime'          => 'application/pdf',
+                'uploaded_at'            => $permohonan->surat_tawaran_penawaran_uploaded_at ?? now(),
+                'uploaded_by'            => Auth::id(),
+                'verification_status'    => 'menunggu',
+            ]);
+        }
 
         StatusHistory::create([
             'permohonan_id' => $permohonan->id,

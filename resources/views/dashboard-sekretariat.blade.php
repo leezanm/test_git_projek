@@ -26,7 +26,7 @@
     </div>
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
-        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_perjanjian']) }}" class="dashboard-stat-card block rounded-[24px] border-2 border-green-400 bg-green-50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md col-span-full md:col-span-2 xl:col-span-1">
+        <a href="{{ route('permohonan.index', ['status_group' => 'surat_tawaran']) }}" class="dashboard-stat-card block rounded-[24px] border-2 border-green-400 bg-green-50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md col-span-full md:col-span-2 xl:col-span-1">
             <div class="flex items-start justify-between">
                 <p class="text-xs font-semibold uppercase tracking-[0.2em] text-green-700">Perlu Upload Surat Tawaran</p>
                 <span class="flex h-6 w-6 items-center justify-center rounded-full bg-green-600 text-xs font-bold text-white">{{ $stats['menunggu_tawaran'] }}</span>
@@ -34,29 +34,29 @@
             <p class="mt-3 text-3xl font-bold text-green-900">{{ $stats['menunggu_tawaran'] }}</p>
             <p class="mt-2 text-sm text-green-700">Permohonan diluluskan Ketua PMO — muat naik surat tawaran untuk aktifkan fasa perjanjian.</p>
         </a>
-        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_permohonan']) }}" class="dashboard-stat-card block rounded-[24px] border border-cyan-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <a href="{{ route('permohonan.index', ['status_group' => 'baru']) }}" class="dashboard-stat-card block rounded-[24px] border border-cyan-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-700">Permohonan Baru</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['baru'] }}</p>
             <p class="mt-2 text-sm text-slate-500">Rekod yang baru masuk dan perlukan semakan awal.</p>
         </a>
-        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_permohonan']) }}" class="dashboard-stat-card block rounded-[24px] border border-amber-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <a href="{{ route('permohonan.index', ['status_group' => 'sedang_diproses']) }}" class="dashboard-stat-card block rounded-[24px] border border-amber-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Sedang Diproses</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['diproses'] }}</p>
             <p class="mt-2 text-sm text-slate-500">Permohonan yang sedang bergerak dalam aliran semakan.</p>
         </a>
-        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_perjanjian']) }}" class="dashboard-stat-card block rounded-[24px] border border-indigo-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <a href="{{ route('permohonan.index', ['status_group' => 'dokumen_perjanjian']) }}" class="dashboard-stat-card block rounded-[24px] border border-indigo-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-700">Dokumen Perjanjian</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['perjanjian'] }}</p>
             <p class="mt-2 text-sm text-slate-500">Permohonan menunggu tindakan dokumen perjanjian daripada peserta.</p>
         </a>
-        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_perjanjian']) }}" class="dashboard-stat-card block rounded-[24px] border border-rose-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <a href="{{ route('permohonan.index', ['status_group' => 'perlu_pembetulan']) }}" class="dashboard-stat-card block rounded-[24px] border border-rose-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-700">Perlu Pembetulan</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['pembetulan'] }}</p>
             <p class="mt-2 text-sm text-slate-500">Kes yang telah dipulangkan untuk pembetulan dan susulan.</p>
         </a>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 xl:grid-cols-5">
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-7">
         <div class="xl:col-span-2 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Taburan Status</p>
             <h3 class="mt-1 text-lg font-bold text-slate-900">Beban Kerja Semasa</h3>
@@ -72,11 +72,11 @@
             <div id="donut-legend-sek" class="mt-5 space-y-2"></div>
         </div>
 
-        <div class="xl:col-span-3 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Trend Bulanan</p>
-            <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Diterima (12 Bulan)</h3>
+        <div class="xl:col-span-5 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Taburan Permohonan</p>
+            <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Mengikut Jenis Agensi</h3>
             <div class="mt-6 h-56">
-                <canvas id="chart-trend-sek"></canvas>
+                <canvas id="chart-agency-sek"></canvas>
             </div>
         </div>
     </div>
@@ -156,27 +156,23 @@ document.addEventListener('DOMContentLoaded', function () {
         legendEl.appendChild(row);
     });
 
-    new Chart(document.getElementById('chart-trend-sek'), {
-        type: 'line',
+    new Chart(document.getElementById('chart-agency-sek'), {
+        type: 'bar',
         data: {
-            labels: @json($trendLabels),
+            labels: @json($agencyLabels),
             datasets: [{
                 label: 'Permohonan',
-                data: @json($trendData),
-                borderColor: '#0f766e',
-                backgroundColor: 'rgba(15, 118, 110, 0.08)',
-                borderWidth: 2.5,
-                pointRadius: 4,
-                pointBackgroundColor: '#0f766e',
-                pointBorderColor: '#ffffff',
-                pointBorderWidth: 2,
-                fill: true,
-                tension: 0.4,
+                data: @json($agencyData),
+                backgroundColor: ['#0ea5e9', '#22d3ee', '#14b8a6', '#6366f1', '#f59e0b', '#f43f5e'],
+                borderRadius: 10,
+                borderSkipped: false,
+                barThickness: 22,
             }],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            indexAxis: 'y',
             plugins: {
                 legend: { display: false },
                 tooltip: {
@@ -188,8 +184,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
             },
             scales: {
-                x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11 } } },
-                y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.15)' }, border: { display: false } },
+                x: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.15)' }, border: { display: false } },
+                y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11, weight: '500' } } },
             },
         },
     });

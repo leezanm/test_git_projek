@@ -46,9 +46,6 @@
                             <h3 class="text-xl font-bold text-slate-900">{{ $doc['label'] }}</h3>
                             <div class="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
                                 <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1">PDF sahaja</span>
-                                @if (!empty($doc['required']))
-                                    <span class="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-amber-700">Wajib</span>
-                                @endif
                                 @if ($hasCurrentFile)
                                     <span class="supporting-doc-soft-pill inline-flex items-center rounded-full px-3 py-1" data-role="file-status-pill">Telah dimuat naik</span>
                                 @else

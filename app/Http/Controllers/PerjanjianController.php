@@ -20,6 +20,7 @@ class PerjanjianController extends Controller
         $this->ensureModuleAccessAllowed($permohonan);
 
         $this->ensureDocumentsInitialized($permohonan);
+        $this->syncSuratTawaranFromPermohonan($permohonan);
 
         $documents = $permohonan->perjanjianDocuments()
             ->whereIn('document_key', $this->definitionKeys())
@@ -123,22 +124,22 @@ class PerjanjianController extends Controller
         return back()->with('success', 'Dokumen berjaya dimuat naik.');
     }
 
-    public function verifyDocument(Request $request, Permohonan $permohonan, PerjanjianDocument $document): RedirectResponse
+    public function verifyDocument(Request $request, Permohonan $permohonan, PerjanjianDocument $document): RedirectResponse|JsonResponse
     {
         $this->authorize('view', $permohonan);
         $this->ensureModuleAccessAllowed($permohonan);
         $this->ensureDocumentOwnership($permohonan, $document);
 
         if (Auth::user()?->role !== 'sekretariat') {
-            return back()->with('error', 'Hanya sekretariat boleh mengesahkan dokumen.');
+            return $this->uploadErrorResponse($request, 'Hanya sekretariat boleh mengesahkan dokumen.', 403);
         }
 
         if (!$document->hasUpload()) {
-            return back()->with('error', 'Dokumen belum dimuat naik.');
+            return $this->uploadErrorResponse($request, 'Dokumen belum dimuat naik.');
         }
 
         if (is_null($permohonan->perjanjian_submitted_at)) {
-            return back()->with('error', 'Dokumen belum dihantar secara rasmi oleh peserta.');
+            return $this->uploadErrorResponse($request, 'Dokumen belum dihantar secara rasmi oleh peserta.');
         }
 
         $validated = $request->validate([
@@ -147,7 +148,7 @@ class PerjanjianController extends Controller
         ]);
 
         if ($validated['action'] === 'tolak' && empty(trim((string) ($validated['verification_note'] ?? '')))) {
-            return back()->with('error', 'Catatan penolakan wajib diisi apabila dokumen ditolak.');
+            return $this->uploadErrorResponse($request, 'Catatan penolakan wajib diisi apabila dokumen ditolak.');
         }
 
         $document->update([
@@ -157,7 +158,20 @@ class PerjanjianController extends Controller
             'verified_by' => Auth::id(),
         ]);
 
-        $this->syncPermohonanStatus($permohonan->fresh('perjanjianDocuments'));
+        $permohonan = $permohonan->fresh('perjanjianDocuments');
+
+        $this->syncPermohonanStatus($permohonan);
+
+        if ($request->expectsJson()) {
+            $document = $document->fresh();
+            $permohonan = $permohonan->fresh('perjanjianDocuments');
+
+            return response()->json([
+                'message' => 'Status dokumen berjaya dikemaskini.',
+                'document' => $this->documentPayload($permohonan, $document),
+                'stats' => $this->statsPayload($permohonan),
+            ]);
+        }
 
         return back()->with('success', 'Status dokumen berjaya dikemaskini.');
     }
@@ -282,6 +296,28 @@ class PerjanjianController extends Controller
         $this->syncPermohonanStatus($permohonan->fresh('perjanjianDocuments'));
 
         return back()->with('success', 'Dokumen perjanjian berjaya dihantar untuk semakan.');
+    }
+
+    private function syncSuratTawaranFromPermohonan(Permohonan $permohonan): void
+    {
+        if (empty($permohonan->surat_tawaran_penawaran_path)) {
+            return;
+        }
+
+        $doc = PerjanjianDocument::where('permohonan_id', $permohonan->id)
+            ->where('document_key', 'surat_tawaran_mkn')
+            ->first();
+
+        if ($doc && empty($doc->uploaded_file_path)) {
+            $doc->update([
+                'uploaded_file_path'     => $permohonan->surat_tawaran_penawaran_path,
+                'uploaded_original_name' => $permohonan->surat_tawaran_penawaran_nama,
+                'uploaded_mime'          => 'application/pdf',
+                'uploaded_at'            => $permohonan->surat_tawaran_penawaran_uploaded_at ?? now(),
+                'uploaded_by'            => null,
+                'verification_status'    => 'menunggu',
+            ]);
+        }
     }
 
     private function ensureDocumentsInitialized(Permohonan $permohonan): void

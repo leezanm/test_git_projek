@@ -74,9 +74,16 @@
     }
 
     .perjanjian-document-list {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0.9rem;
+    }
+
+    @media (min-width: 1280px) {
+        .perjanjian-document-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+        }
     }
 
     .perjanjian-view-button {
@@ -639,100 +646,153 @@
 
                 <div class="perjanjian-document-list">
                 @foreach ($participantDocs as $doc)
-                    <div class="perjanjian-document-card perjanjian-accent-card overflow-hidden rounded-[22px] border bg-white p-4 shadow-sm" data-document-card data-document-id="{{ $doc->id }}">
-                        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="text-lg font-bold text-slate-900">{{ $doc->document_name }}</h3>
-                                    <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600">PDF sahaja</span>
-                                </div>
-                                <p data-role="uploaded-name" class="mt-1 truncate text-sm text-slate-500">{{ $doc->uploaded_original_name ?: ($doc->uploaded_file_path ? basename($doc->uploaded_file_path) : 'Belum ada fail dimuat naik') }}</p>
-                                <p data-role="uploaded-at" class="mt-1 text-sm text-slate-500 {{ $doc->uploaded_at ? '' : 'hidden' }}">
-                                    @if ($doc->uploaded_at)
-                                        Dimuat naik: {{ $doc->uploaded_at->format('d/m/Y H:i') }}
-                                    @endif
-                                </p>
-                            </div>
+                    @php
+                        $isUploaded = !empty($doc->uploaded_file_path);
+                        $statusKey = !$isUploaded ? 'empty' : ($doc->verification_status === 'lulus' ? 'lulus' : ($doc->verification_status === 'tolak' ? 'tolak' : 'menunggu'));
+                        $stripeColor = match($statusKey) {
+                            'lulus'    => 'bg-emerald-400',
+                            'tolak'    => 'bg-red-400',
+                            'menunggu' => 'bg-amber-400',
+                            default    => 'bg-slate-200',
+                        };
+                    @endphp
+                    <div class="perjanjian-document-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-document-card data-document-id="{{ $doc->id }}">
+                        {{-- Colored left stripe based on status --}}
+                        <div class="flex">
+                            <div class="w-1 shrink-0 {{ $stripeColor }} rounded-l-2xl"></div>
+                            <div class="min-w-0 flex-1 p-5">
 
-                            <div class="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
-                                <div data-role="status-badge" class="shrink-0">
-                                    @if (!$doc->uploaded_file_path)
-                                        <span class="inline-flex rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">Belum Muat Naik</span>
-                                    @elseif ($doc->verification_status === 'lulus')
-                                        <span class="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Lulus</span>
-                                    @elseif ($doc->verification_status === 'tolak')
-                                        <span class="inline-flex rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700">Ditolak</span>
-                                    @else
-                                        <span class="inline-flex rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-700">Dalam Semakan</span>
-                                    @endif
-                                </div>
-
-                                @if ($doc->template_filename && !in_array(auth()->user()?->role, ['sekretariat', 'ketua_pmo'], true))
-                                    <a href="{{ route('perjanjian.template.download', [$permohonan->id, $doc->id]) }}" class="perjanjian-role-outline inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">
-                                        Template
-                                    </a>
-                                @endif
-
-                                <div data-role="uploaded-actions" class="contents">
-                                    @if ($doc->uploaded_file_path)
-                                        <a target="_blank" href="{{ route('perjanjian.document.preview', [$permohonan->id, $doc->id]) }}" class="perjanjian-view-button inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">
-                                            Lihat
-                                        </a>
-                                        <a href="{{ route('perjanjian.document.download', [$permohonan->id, $doc->id]) }}" class="perjanjian-download-button inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">
-                                            Muat Turun
-                                        </a>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <div data-role="verification-note" class="mt-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700 {{ $doc->verification_note ? '' : 'hidden' }}">
-                            @if ($doc->verification_note)
-                                Catatan semakan: {{ $doc->verification_note }}
-                            @endif
-                        </div>
-
-                        @if (!$isStaff)
-                            <form action="{{ route('perjanjian.upload', [$permohonan->id, $doc->id]) }}" method="POST" enctype="multipart/form-data" class="js-auto-upload-form mt-6 border-t border-slate-200 pt-5" data-document-id="{{ $doc->id }}">
-                                @csrf
-                                <div data-role="upload-panel" class="perjanjian-upload-panel rounded-[24px] border border-dashed border-slate-300 bg-slate-50 p-4">
-                                    <div class="flex items-start gap-4">
-                                        <div class="rounded-2xl bg-white p-3 text-slate-700 shadow-sm">
-                                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 16V4m0 0l-4 4m4-4l4 4M5 16v2a2 2 0 002 2h10a2 2 0 002-2v-2"></path>
-                                            </svg>
+                                {{-- Top row: name + badges + actions --}}
+                                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h3 class="text-base font-bold text-slate-900">{{ $doc->document_name }}</h3>
+                                            <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">PDF</span>
                                         </div>
-                                        <div class="min-w-0 flex-1">
-                                            <label for="perjanjian-file-{{ $doc->id }}" class="block text-sm font-semibold text-slate-900">{{ $doc->uploaded_file_path ? 'Muat naik semula dokumen' : 'Pilih fail untuk dimuat naik' }}</label>
-                                            <p class="mt-1 text-xs leading-5 text-slate-500">{{ $doc->uploaded_file_path ? 'Pilih fail PDF baharu untuk menggantikan dokumen sedia ada. Status akan dikemas kini secara automatik.' : 'Dokumen akan terus dimuat naik selepas anda memilih fail PDF yang sah.' }}</p>
-                                            <div class="perjanjian-file-picker">
+                                        <p data-role="uploaded-name" class="mt-1 truncate text-sm text-slate-400">
+                                            {{ $doc->uploaded_original_name ?: ($doc->uploaded_file_path ? basename($doc->uploaded_file_path) : 'Belum ada fail dimuat naik') }}
+                                        </p>
+                                        <p data-role="uploaded-at" class="mt-0.5 text-xs text-slate-400 {{ $doc->uploaded_at ? '' : 'hidden' }}">
+                                            @if ($doc->uploaded_at)
+                                                Dimuat naik: {{ $doc->uploaded_at->format('d/m/Y H:i') }}
+                                            @endif
+                                        </p>
+                                    </div>
+
+                                    <div class="flex shrink-0 flex-wrap items-center gap-2">
+                                        {{-- Status badge --}}
+                                        <div data-role="status-badge">
+                                            @if ($statusKey === 'empty')
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                                                    <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span> Belum Muat Naik
+                                                </span>
+                                            @elseif ($statusKey === 'lulus')
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Lulus
+                                                </span>
+                                            @elseif ($statusKey === 'tolak')
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 ring-1 ring-red-200">
+                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg> Ditolak
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
+                                                    <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span> Dalam Semakan
+                                                </span>
+                                            @endif
+                                        </div>
+
+                                        {{-- Template button --}}
+                                        @if ($doc->template_filename && !in_array(auth()->user()?->role, ['sekretariat', 'ketua_pmo'], true))
+                                            <a href="{{ route('perjanjian.template.download', [$permohonan->id, $doc->id]) }}"
+                                               class="perjanjian-role-outline inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition">
+                                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                                                Template
+                                            </a>
+                                        @endif
+
+                                        {{-- View / Download --}}
+                                        <div data-role="uploaded-actions" class="contents">
+                                            @if ($isUploaded)
+                                                <a target="_blank" href="{{ route('perjanjian.document.preview', [$permohonan->id, $doc->id]) }}"
+                                                   class="perjanjian-view-button inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition">
+                                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                    Lihat
+                                                </a>
+                                                <a href="{{ route('perjanjian.document.download', [$permohonan->id, $doc->id]) }}"
+                                                   class="perjanjian-download-button inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition">
+                                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                                    Muat Turun
+                                                </a>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Rejection note --}}
+                                <div data-role="verification-note" class="mt-3 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700 {{ $doc->verification_note ? '' : 'hidden' }}">
+                                    <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                                    <span>@if ($doc->verification_note) Catatan semakan: {{ $doc->verification_note }} @endif</span>
+                                </div>
+
+                                {{-- Upload panel (participant only) --}}
+                                @if (!$isStaff)
+                                    <form action="{{ route('perjanjian.upload', [$permohonan->id, $doc->id]) }}" method="POST" enctype="multipart/form-data"
+                                          class="js-auto-upload-form mt-4 border-t border-slate-100 pt-4" data-document-id="{{ $doc->id }}">
+                                        @csrf
+                                        <div data-role="upload-panel" class="perjanjian-upload-panel rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-3">
+                                            <div class="flex items-center gap-3">
+                                                <div class="shrink-0 rounded-lg bg-white p-2 text-slate-500 shadow-sm">
+                                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 16V4m0 0l-4 4m4-4l4 4M5 16v2a2 2 0 002 2h10a2 2 0 002-2v-2"></path>
+                                                    </svg>
+                                                </div>
+                                                <div class="min-w-0 flex-1">
+                                                    <label for="perjanjian-file-{{ $doc->id }}" class="block text-sm font-semibold text-slate-800">
+                                                        {{ $isUploaded ? 'Muat naik semula dokumen' : 'Pilih fail untuk dimuat naik' }}
+                                                    </label>
+                                                    <p class="text-xs text-slate-400">{{ $isUploaded ? 'Pilih fail PDF baharu untuk menggantikan dokumen sedia ada.' : 'Dokumen akan terus dimuat naik selepas anda memilih fail PDF yang sah.' }}</p>
+                                                </div>
+                                            </div>
+                                            <div class="perjanjian-file-picker mt-3">
                                                 <label class="perjanjian-file-trigger" for="perjanjian-file-{{ $doc->id }}">Choose File</label>
                                                 <span data-role="file-name" class="perjanjian-file-name truncate text-sm">{{ $doc->uploaded_original_name ?: ($doc->uploaded_file_path ? basename($doc->uploaded_file_path) : 'No file chosen') }}</span>
                                             </div>
+                                            <input id="perjanjian-file-{{ $doc->id }}" type="file" name="file" accept="application/pdf" required class="perjanjian-upload-input sr-only" data-role="file-input">
                                         </div>
-                                    </div>
-                                    <input id="perjanjian-file-{{ $doc->id }}" type="file" name="file" accept="application/pdf" required class="perjanjian-upload-input sr-only" data-role="file-input">
-                                </div>
-                                <p data-role="upload-feedback" class="mt-3 hidden text-sm font-medium"></p>
-                                <noscript>
-                                    <button type="submit" class="mt-3 w-full rounded-2xl bg-gray-900 px-3 py-2.5 text-sm font-medium text-white hover:bg-black">
-                                        {{ $doc->uploaded_file_path ? 'Muat Naik Semula PDF' : 'Muat Naik PDF' }}
-                                    </button>
-                                </noscript>
-                            </form>
-                        @endif
+                                        <p data-role="upload-feedback" class="mt-2 hidden text-sm font-medium"></p>
+                                        <noscript>
+                                            <button type="submit" class="mt-2 w-full rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-black">
+                                                {{ $isUploaded ? 'Muat Naik Semula PDF' : 'Muat Naik PDF' }}
+                                            </button>
+                                        </noscript>
+                                    </form>
+                                @endif
 
-                        @if ($canVerifyDocuments && $doc->uploaded_file_path && in_array($doc->verification_status, [null, 'menunggu'], true))
-                            <form action="{{ route('perjanjian.verify', [$permohonan->id, $doc->id]) }}" method="POST" class="js-verification-form mt-4 space-y-2 border-t pt-4">
-                                @csrf
-                                @method('PATCH')
-                                <textarea name="verification_note" rows="2" placeholder="Catatan (wajib jika tolak)" class="w-full text-xs border border-gray-300 rounded p-2"></textarea>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <button type="submit" name="action" value="lulus" class="px-2 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 text-xs">Lulus</button>
-                                    <button type="submit" name="action" value="tolak" class="px-2 py-2 bg-red-600 text-white rounded hover:bg-red-700 text-xs">Tolak</button>
-                                </div>
-                            </form>
-                        @endif
+                                {{-- Verify panel (sekretariat only) --}}
+                                @if ($canVerifyDocuments && $isUploaded && in_array($doc->verification_status, [null, 'menunggu'], true))
+                                    <form action="{{ route('perjanjian.verify', [$permohonan->id, $doc->id]) }}" method="POST"
+                                          class="js-verification-form mt-4 space-y-3 border-t border-slate-100 pt-4">
+                                        @csrf
+                                        @method('PATCH')
+                                        <textarea name="verification_note" rows="2"
+                                            placeholder="Catatan semakan (wajib diisi jika tolak)"
+                                            class="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 placeholder-slate-400 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200"></textarea>
+                                        <div class="flex gap-2">
+                                            <button type="submit" name="action" value="lulus"
+                                                class="flex-1 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition">
+                                                ✓ Lulus
+                                            </button>
+                                            <button type="submit" name="action" value="tolak"
+                                                class="flex-1 rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700 transition">
+                                                ✕ Tolak
+                                            </button>
+                                        </div>
+                                        <p data-role="verification-feedback" class="hidden text-sm font-medium"></p>
+                                    </form>
+                                @endif
+
+                            </div>
+                        </div>
                     </div>
                 @endforeach
             </div>
@@ -919,6 +979,7 @@
         }
 
         function updateDocumentCard(card, documentData) {
+            const stripe = card.querySelector(':scope > .flex > div:first-child');
             const badge = card.querySelector('[data-role="status-badge"]');
             const uploadedAt = card.querySelector('[data-role="uploaded-at"]');
             const verificationNote = card.querySelector('[data-role="verification-note"]');
@@ -927,6 +988,22 @@
             const uploadPanel = card.querySelector('[data-role="upload-panel"]');
             const fileName = card.querySelector('[data-role="file-name"]');
             const uploadedName = card.querySelector('[data-role="uploaded-name"]');
+            const verificationForm = card.querySelector('.js-verification-form');
+            const verificationNoteText = verificationNote ? verificationNote.querySelector('span') : null;
+
+            if (stripe) {
+                stripe.classList.remove('bg-emerald-400', 'bg-red-400', 'bg-amber-400', 'bg-slate-200');
+
+                if (documentData.status_key === 'lulus') {
+                    stripe.classList.add('bg-emerald-400');
+                } else if (documentData.status_key === 'tolak') {
+                    stripe.classList.add('bg-red-400');
+                } else if (documentData.status_key === 'menunggu') {
+                    stripe.classList.add('bg-amber-400');
+                } else {
+                    stripe.classList.add('bg-slate-200');
+                }
+            }
 
             if (badge) {
                 badge.innerHTML = renderStatusBadge(documentData.status_key, documentData.status_label);
@@ -948,10 +1025,14 @@
 
             if (verificationNote) {
                 if (documentData.verification_note) {
-                    verificationNote.textContent = 'Catatan semakan: ' + documentData.verification_note;
+                    if (verificationNoteText) {
+                        verificationNoteText.textContent = 'Catatan semakan: ' + documentData.verification_note;
+                    }
                     verificationNote.classList.remove('hidden');
                 } else {
-                    verificationNote.textContent = '';
+                    if (verificationNoteText) {
+                        verificationNoteText.textContent = '';
+                    }
                     verificationNote.classList.add('hidden');
                 }
             }
@@ -973,6 +1054,71 @@
             if (feedback) {
                 feedback.textContent = 'Muat naik selesai.';
                 feedback.className = 'mt-3 text-sm font-medium text-emerald-700';
+            }
+
+            if (verificationForm && ['lulus', 'tolak'].includes(documentData.status_key)) {
+                verificationForm.remove();
+            }
+        }
+
+        async function verifyDocument(form, submitter) {
+            const card = form.closest('[data-document-card]');
+            const feedback = form.querySelector('[data-role="verification-feedback"]');
+            const buttons = Array.from(form.querySelectorAll('button[type="submit"]'));
+            const formData = new FormData(form);
+
+            if (!card || !submitter) {
+                return;
+            }
+
+            formData.set('action', submitter.value);
+
+            buttons.forEach(function (button) {
+                button.disabled = true;
+            });
+
+            if (feedback) {
+                feedback.textContent = 'Sedang menyimpan semakan...';
+                feedback.className = 'text-sm font-medium text-sky-700';
+                feedback.classList.remove('hidden');
+            }
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+
+                const payload = await response.json().catch(function () {
+                    return {};
+                });
+
+                if (!response.ok) {
+                    const validationError = payload.errors
+                        ? Object.values(payload.errors).flat().join(' ')
+                        : null;
+                    throw new Error(validationError || payload.message || 'Semakan dokumen gagal disimpan.');
+                }
+
+                updateDocumentCard(card, payload.document);
+                updateStats(payload.stats);
+                showAlert('success', payload.message || 'Status dokumen berjaya dikemaskini.');
+            } catch (error) {
+                if (feedback) {
+                    feedback.textContent = error.message || 'Semakan dokumen gagal disimpan.';
+                    feedback.className = 'text-sm font-medium text-red-700';
+                    feedback.classList.remove('hidden');
+                }
+
+                showAlert('error', error.message || 'Semakan dokumen gagal disimpan.');
+            } finally {
+                buttons.forEach(function (button) {
+                    button.disabled = false;
+                });
             }
         }
 
@@ -1075,8 +1221,9 @@
         });
 
         document.querySelectorAll('.js-verification-form').forEach(function (form) {
-            form.addEventListener('submit', function () {
-                sessionStorage.setItem(verificationScrollKey, String(window.scrollY || window.pageYOffset || 0));
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                verifyDocument(form, event.submitter);
             });
         });
     });

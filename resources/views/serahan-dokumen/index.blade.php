@@ -74,9 +74,16 @@
     }
 
     .serahan-document-list {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0.9rem;
+    }
+
+    @media (min-width: 1280px) {
+        .serahan-document-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+        }
     }
 
     .serahan-view-button {

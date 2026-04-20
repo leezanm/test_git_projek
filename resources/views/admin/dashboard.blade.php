@@ -111,6 +111,39 @@
         </div>
     </div>
 
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-5">
+        <div class="xl:col-span-2 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Taburan Pengguna</p>
+            <h3 class="mt-1 text-lg font-bold text-slate-900">Akaun Mengikut Peranan</h3>
+            <div class="mt-6 flex items-center justify-center">
+                <div class="relative h-52 w-52">
+                    <canvas id="chart-donut-admin"></canvas>
+                    <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                        <span class="text-3xl font-bold text-slate-900">{{ array_sum($userCounts->toArray()) }}</span>
+                        <span class="text-xs text-slate-500 mt-1">Jumlah Akaun</span>
+                    </div>
+                </div>
+            </div>
+            <div id="donut-legend-admin" class="mt-5 space-y-2"></div>
+        </div>
+
+        <div class="xl:col-span-3 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Taburan Permohonan</p>
+            <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Mengikut Jenis Agensi</h3>
+            <div class="mt-6 h-56">
+                <canvas id="chart-agency-admin"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Aliran Proses</p>
+        <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Mengikut Fasa</h3>
+        <div class="mt-6 h-56">
+            <canvas id="chart-pipeline-admin"></canvas>
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div class="dashboard-surface-card overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-sm">
             <div class="flex flex-col gap-3 border-b border-slate-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
@@ -215,4 +248,140 @@
         </div>
     </div>
 </div>
+@endsection
+
+@section('extra_js')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    Chart.defaults.font.family = "'Inter', 'ui-sans-serif', system-ui, sans-serif";
+    Chart.defaults.color = '#64748b';
+
+    const roleCounts = @json($userCounts);
+    const roleMap = [
+        { key: 'admin', label: 'Admin', color: '#334155' },
+        { key: 'sekretariat', label: 'Sekretariat', color: '#2563eb' },
+        { key: 'ketua_pmo', label: 'Ketua PMO', color: '#e11d48' },
+        { key: 'pengarah', label: 'Pengarah', color: '#059669' },
+        { key: 'panel_penilai', label: 'Panel Penilai', color: '#f59e0b' },
+        { key: 'participant', label: 'Peserta', color: '#7c3aed' },
+    ];
+
+    const donutData = roleMap
+        .map(function (item) {
+            return {
+                label: item.label,
+                value: roleCounts[item.key] || 0,
+                color: item.color,
+            };
+        })
+        .filter(function (item) {
+            return item.value > 0;
+        });
+
+    new Chart(document.getElementById('chart-donut-admin'), {
+        type: 'doughnut',
+        data: {
+            labels: donutData.map(function (item) { return item.label; }),
+            datasets: [{
+                data: donutData.map(function (item) { return item.value; }),
+                backgroundColor: donutData.map(function (item) { return item.color; }),
+                borderWidth: 3,
+                borderColor: '#ffffff',
+                hoverBorderWidth: 4,
+            }],
+        },
+        options: {
+            cutout: '72%',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function (ctx) {
+                            return ' ' + ctx.label + ': ' + ctx.parsed + ' akaun';
+                        },
+                    },
+                },
+            },
+        },
+    });
+
+    const legendEl = document.getElementById('donut-legend-admin');
+    donutData.forEach(function (item) {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between text-sm';
+        row.innerHTML = '<span class="flex items-center gap-2"><span style="background:' + item.color + '" class="inline-block h-2.5 w-2.5 rounded-full shrink-0"></span><span class="text-slate-600">' + item.label + '</span></span><span class="font-semibold text-slate-900">' + item.value + '</span>';
+        legendEl.appendChild(row);
+    });
+
+    new Chart(document.getElementById('chart-agency-admin'), {
+        type: 'bar',
+        data: {
+            labels: @json($agencyLabels),
+            datasets: [{
+                label: 'Permohonan',
+                data: @json($agencyData),
+                backgroundColor: ['#2563eb', '#0ea5e9', '#14b8a6', '#6366f1', '#f59e0b', '#f43f5e'],
+                borderRadius: 10,
+                borderSkipped: false,
+                barThickness: 22,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function (ctx) {
+                            return ' ' + ctx.parsed.y + ' permohonan';
+                        },
+                    },
+                },
+            },
+            scales: {
+                x: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.15)' }, border: { display: false } },
+                y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11, weight: '500' } } },
+            },
+        },
+    });
+
+    new Chart(document.getElementById('chart-pipeline-admin'), {
+        type: 'bar',
+        data: {
+            labels: @json(array_keys($pipeline)),
+            datasets: [{
+                label: 'Permohonan',
+                data: @json(array_values($pipeline)),
+                backgroundColor: ['#94a3b8', '#f59e0b', '#10b981', '#f43f5e'],
+                borderRadius: 10,
+                borderSkipped: false,
+                barThickness: 44,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function (ctx) {
+                            return ' ' + ctx.parsed.y + ' permohonan';
+                        },
+                    },
+                },
+            },
+            scales: {
+                x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 12, weight: '500' } } },
+                y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.15)' }, border: { display: false } },
+            },
+        },
+    });
+});
+</script>
 @endsection
