@@ -8,6 +8,11 @@
 @endsection
 
 @section('content')
+@php
+    $requiresKetuaAction = [
+        'untuk_disahkan' => $stats['untuk_disahkan'] > 0,
+    ];
+@endphp
 <div class="dashboard-shell space-y-8">
     <div class="dashboard-hero rounded-[28px] border border-rose-500/20 bg-gradient-to-r from-rose-700 to-fuchsia-800 p-8 text-white shadow-lg">
         <div class="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
@@ -22,21 +27,12 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_permohonan']) }}" class="dashboard-stat-card block rounded-[24px] border-2 border-rose-300 bg-rose-50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-700">Menunggu Keputusan</p>
-            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['untuk_disahkan'] }}</p>
-            <p class="mt-2 text-sm text-slate-500">Permohonan dan perjanjian yang sedang menunggu keputusan peringkat anda.</p>
-        </a>
-        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_perjanjian']) }}" class="dashboard-stat-card block rounded-[24px] border border-fuchsia-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-fuchsia-700">Surat Tawaran</p>
-            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['menunggu_surat'] }}</p>
-            <p class="mt-2 text-sm text-slate-500">Kes yang telah sampai ke peringkat menunggu surat tawaran.</p>
-        </a>
-        <a href="{{ route('permohonan.index', ['status_group' => 'fasa_serahan_100']) }}" class="dashboard-stat-card block rounded-[24px] border border-emerald-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Selesai Perjanjian</p>
-            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['selesai'] }}</p>
-            <p class="mt-2 text-sm text-slate-500">Kes yang telah lengkap sehingga fasa perjanjian selesai.</p>
+    <div class="grid grid-cols-1 gap-4">
+        <a href="{{ $requiresKetuaAction['untuk_disahkan'] ? route('permohonan.index', ['status_group' => 'fasa_permohonan']) : '#' }}" aria-disabled="{{ $requiresKetuaAction['untuk_disahkan'] ? 'false' : 'true' }}" data-action-state="{{ $requiresKetuaAction['untuk_disahkan'] ? 'active' : 'idle' }}" data-action-tone="rose" class="dashboard-stat-card sek-action-card block rounded-[24px] border-2 p-5 shadow-sm transition md:max-w-xl {{ $requiresKetuaAction['untuk_disahkan'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer border-rose-300 bg-rose-50' : 'cursor-not-allowed opacity-80 border-slate-200 bg-white' }}">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresKetuaAction['untuk_disahkan'] ? 'text-rose-700' : 'text-slate-500' }}">Menunggu Keputusan</p>
+            <p class="mt-3 text-3xl font-bold {{ $requiresKetuaAction['untuk_disahkan'] ? 'text-rose-900' : 'text-slate-900' }}">{{ $stats['untuk_disahkan'] }}</p>
+            <p class="mt-2 text-sm {{ $requiresKetuaAction['untuk_disahkan'] ? 'text-rose-700' : 'text-slate-500' }}">Permohonan dan perjanjian yang sedang menunggu keputusan peringkat anda.</p>
+            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresKetuaAction['untuk_disahkan'] ? 'text-rose-700' : 'text-slate-400' }}">{{ $requiresKetuaAction['untuk_disahkan'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
         </a>
     </div>
 

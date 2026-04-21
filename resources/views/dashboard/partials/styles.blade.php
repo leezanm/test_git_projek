@@ -197,13 +197,13 @@
         box-shadow: none;
     }
 
-    /* Keep dashboard KPI cards readable in dark mode, including pastel-highlight cards. */
-    body[data-theme='dark'] .dashboard-stat-card[class*='bg-green-50'],
-    body[data-theme='dark'] .dashboard-stat-card[class*='bg-rose-50'],
-    body[data-theme='dark'] .dashboard-stat-card[class*='bg-cyan-50'],
-    body[data-theme='dark'] .dashboard-stat-card[class*='bg-amber-50'],
-    body[data-theme='dark'] .dashboard-stat-card[class*='bg-indigo-50'],
-    body[data-theme='dark'] .dashboard-stat-card[class*='bg-emerald-50'] {
+    /* Keep general KPI cards readable in dark mode, excluding explicit action cards. */
+    body[data-theme='dark'] .dashboard-stat-card:not(.sek-action-card)[class*='bg-green-50'],
+    body[data-theme='dark'] .dashboard-stat-card:not(.sek-action-card)[class*='bg-rose-50'],
+    body[data-theme='dark'] .dashboard-stat-card:not(.sek-action-card)[class*='bg-cyan-50'],
+    body[data-theme='dark'] .dashboard-stat-card:not(.sek-action-card)[class*='bg-amber-50'],
+    body[data-theme='dark'] .dashboard-stat-card:not(.sek-action-card)[class*='bg-indigo-50'],
+    body[data-theme='dark'] .dashboard-stat-card:not(.sek-action-card)[class*='bg-emerald-50'] {
         background-color: #1e293b !important;
     }
 
@@ -229,6 +229,42 @@
     body[data-theme='dark'] .dashboard-stat-card .text-rose-900,
     body[data-theme='dark'] .dashboard-stat-card .text-fuchsia-900 {
         color: #f8fafc !important;
+    }
+
+    /* Preserve alert contrast for sekretariat action cards in dark mode. */
+    body[data-theme='dark'] .sek-action-card[data-action-state='active'][data-action-tone='rose'] {
+        background-color: rgba(127, 29, 29, 0.3) !important;
+        border-color: rgba(251, 113, 133, 0.55) !important;
+    }
+
+    body[data-theme='dark'] .sek-action-card[data-action-state='active'][data-action-tone='amber'] {
+        background-color: rgba(120, 53, 15, 0.3) !important;
+        border-color: rgba(251, 191, 36, 0.5) !important;
+    }
+
+    body[data-theme='dark'] .sek-action-card[data-action-state='active'] .text-rose-700,
+    body[data-theme='dark'] .sek-action-card[data-action-state='active'] .text-amber-700 {
+        color: #fecdd3 !important;
+    }
+
+    body[data-theme='dark'] .sek-action-card[data-action-state='active'] .text-rose-900,
+    body[data-theme='dark'] .sek-action-card[data-action-state='active'] .text-amber-900 {
+        color: #fff1f2 !important;
+    }
+
+    body[data-theme='dark'] .sek-action-card[data-action-state='active'] .bg-rose-600,
+    body[data-theme='dark'] .sek-action-card[data-action-state='active'] .bg-amber-600 {
+        filter: brightness(1.05);
+    }
+
+    body[data-theme='dark'] .sek-action-card[data-action-state='idle'] {
+        background-color: #1e293b !important;
+        border-color: #334155 !important;
+    }
+
+    body[data-theme='dark'] .sek-action-card[data-action-state='idle'] .text-slate-500,
+    body[data-theme='dark'] .sek-action-card[data-action-state='idle'] .text-slate-400 {
+        color: #94a3b8 !important;
     }
 
     body[data-theme='dark'] .dashboard-table-head {

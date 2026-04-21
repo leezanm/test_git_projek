@@ -73,7 +73,6 @@
                         </a>
                     @endif
                 </div>
-
                 <div class="mt-6 border-t border-slate-200 pt-5">
                     @if ($isEditable)
                         <div data-role="upload-panel" class="supporting-doc-upload-panel rounded-[24px] border border-dashed border-slate-300 bg-slate-50 p-4">

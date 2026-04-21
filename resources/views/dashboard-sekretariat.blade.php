@@ -9,6 +9,11 @@
 
 @section('content')
 @php
+    $requiresSekretariatAction = [
+        'menunggu_tawaran' => $stats['menunggu_tawaran'] > 0,
+        'baru' => $stats['baru'] > 0,
+        'diproses' => $stats['diproses'] > 0,
+    ];
 @endphp
 
 <div class="dashboard-shell space-y-8">
@@ -25,34 +30,27 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
-        <a href="{{ route('permohonan.index', ['status_group' => 'surat_tawaran']) }}" class="dashboard-stat-card block rounded-[24px] border-2 border-green-400 bg-green-50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md col-span-full md:col-span-2 xl:col-span-1">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-3">
+        <a href="{{ $requiresSekretariatAction['menunggu_tawaran'] ? route('permohonan.index', ['status_group' => 'surat_tawaran']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['menunggu_tawaran'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['menunggu_tawaran'] ? 'active' : 'idle' }}" data-action-tone="rose" class="dashboard-stat-card sek-action-card block rounded-[24px] border-2 p-5 shadow-sm transition {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-white' }}">
             <div class="flex items-start justify-between">
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-green-700">Perlu Upload Surat Tawaran</p>
-                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-green-600 text-xs font-bold text-white">{{ $stats['menunggu_tawaran'] }}</span>
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'text-rose-700' : 'text-slate-500' }}">Perlu Upload Surat Tawaran</p>
+                <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700' }}">{{ $stats['menunggu_tawaran'] }}</span>
             </div>
-            <p class="mt-3 text-3xl font-bold text-green-900">{{ $stats['menunggu_tawaran'] }}</p>
-            <p class="mt-2 text-sm text-green-700">Permohonan diluluskan Ketua PMO — muat naik surat tawaran untuk aktifkan fasa perjanjian.</p>
+            <p class="mt-3 text-3xl font-bold {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'text-rose-900' : 'text-slate-900' }}">{{ $stats['menunggu_tawaran'] }}</p>
+            <p class="mt-2 text-sm {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'text-rose-700' : 'text-slate-500' }}">Permohonan diluluskan Ketua PMO — muat naik surat tawaran untuk aktifkan fasa perjanjian.</p>
+            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'text-rose-700' : 'text-slate-400' }}">{{ $requiresSekretariatAction['menunggu_tawaran'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
         </a>
-        <a href="{{ route('permohonan.index', ['status_group' => 'baru']) }}" class="dashboard-stat-card block rounded-[24px] border border-cyan-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-700">Permohonan Baru</p>
-            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['baru'] }}</p>
-            <p class="mt-2 text-sm text-slate-500">Rekod yang baru masuk dan perlukan semakan awal.</p>
+        <a href="{{ $requiresSekretariatAction['baru'] ? route('permohonan.index', ['status_group' => 'baru']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['baru'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['baru'] ? 'active' : 'idle' }}" data-action-tone="amber" class="dashboard-stat-card sek-action-card block rounded-[24px] border p-5 shadow-sm transition {{ $requiresSekretariatAction['baru'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['baru'] ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white' }}">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresSekretariatAction['baru'] ? 'text-amber-700' : 'text-slate-500' }}">Permohonan Baru</p>
+            <p class="mt-3 text-3xl font-bold {{ $requiresSekretariatAction['baru'] ? 'text-amber-900' : 'text-slate-900' }}">{{ $stats['baru'] }}</p>
+            <p class="mt-2 text-sm {{ $requiresSekretariatAction['baru'] ? 'text-amber-700' : 'text-slate-500' }}">Rekod yang baru masuk dan perlukan semakan awal.</p>
+            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresSekretariatAction['baru'] ? 'text-amber-700' : 'text-slate-400' }}">{{ $requiresSekretariatAction['baru'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
         </a>
-        <a href="{{ route('permohonan.index', ['status_group' => 'sedang_diproses']) }}" class="dashboard-stat-card block rounded-[24px] border border-amber-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Sedang Diproses</p>
-            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['diproses'] }}</p>
-            <p class="mt-2 text-sm text-slate-500">Permohonan yang sedang bergerak dalam aliran semakan.</p>
-        </a>
-        <a href="{{ route('permohonan.index', ['status_group' => 'dokumen_perjanjian']) }}" class="dashboard-stat-card block rounded-[24px] border border-indigo-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-700">Dokumen Perjanjian</p>
-            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['perjanjian'] }}</p>
-            <p class="mt-2 text-sm text-slate-500">Permohonan menunggu tindakan dokumen perjanjian daripada peserta.</p>
-        </a>
-        <a href="{{ route('permohonan.index', ['status_group' => 'perlu_pembetulan']) }}" class="dashboard-stat-card block rounded-[24px] border border-rose-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-700">Perlu Pembetulan</p>
-            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['pembetulan'] }}</p>
-            <p class="mt-2 text-sm text-slate-500">Kes yang telah dipulangkan untuk pembetulan dan susulan.</p>
+        <a href="{{ $requiresSekretariatAction['diproses'] ? route('permohonan.index', ['status_group' => 'sedang_diproses']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['diproses'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['diproses'] ? 'active' : 'idle' }}" data-action-tone="amber" class="dashboard-stat-card sek-action-card block rounded-[24px] border p-5 shadow-sm transition {{ $requiresSekretariatAction['diproses'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['diproses'] ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white' }}">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresSekretariatAction['diproses'] ? 'text-amber-700' : 'text-slate-500' }}">Sedang Diproses</p>
+            <p class="mt-3 text-3xl font-bold {{ $requiresSekretariatAction['diproses'] ? 'text-amber-900' : 'text-slate-900' }}">{{ $stats['diproses'] }}</p>
+            <p class="mt-2 text-sm {{ $requiresSekretariatAction['diproses'] ? 'text-amber-700' : 'text-slate-500' }}">Permohonan yang sedang bergerak dalam aliran semakan.</p>
+            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresSekretariatAction['diproses'] ? 'text-amber-700' : 'text-slate-400' }}">{{ $requiresSekretariatAction['diproses'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
         </a>
     </div>
 
