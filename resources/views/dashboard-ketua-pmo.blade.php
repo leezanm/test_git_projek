@@ -39,7 +39,7 @@
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-5">
         <div class="xl:col-span-2 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Taburan Status</p>
-            <h3 class="mt-1 text-lg font-bold text-slate-900">Fokus Tindakan PMO</h3>
+            <h3 class="mt-1 text-lg font-bold text-slate-900">Tindakan PMO</h3>
             <div class="mt-6 flex items-center justify-center">
                 <div class="relative h-52 w-52">
                     <canvas id="chart-donut-kpmo"></canvas>

@@ -264,12 +264,12 @@
 
         $currentPhaseMessage = match ($currentStatus) {
             'Draf' => 'Semak maklumat permohonan dan hantar apabila semuanya lengkap.',
-            'Baru' => 'Permohonan telah direkodkan dan sedang menunggu tindakan urus setia untuk semakan awal.',
-            'Sedang Diproses' => 'Tiada tindakan diperlukan buat masa ini sementara semakan teknikal berjalan.',
+            'Baru' => 'Permohonan berjaya direkodkan.',
+            'Sedang Diproses' => 'Tiada tindakan diperlukan buat masa ini.',
             'Menunggu Pengesahan' => 'Permohonan anda telah melepasi semakan awal dan sedang menunggu keputusan akhir.',
-            'Diluluskan' => 'Permohonan telah lulus oleh Ketua PMO. Menunggu sekretariat muat naik surat tawaran dan mengaktifkan fasa perjanjian.',
-            'Ditolak' => 'Permohonan ini ditutup kerana tidak diluluskan.',
-            'Menunggu Dokumen Perjanjian' => 'Sila muat naik semua dokumen peserta dalam modul perjanjian dan hantar untuk semakan.',
+            'Diluluskan' => 'Permohonan diluluskan.',
+            'Ditolak' => 'Permohonan ini ditolak. Sila buat pembetulan semula.',
+            'Menunggu Dokumen Perjanjian' => 'Sila muat naik semua dokumen peserta dalam fasa perjanjian dan hantar untuk semakan.',
             'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN' => 'Semua dokumen peserta telah lulus dan sistem kini menunggu tindakan surat tawaran.',
             'Semakan Perjanjian' => 'Dokumen perjanjian telah dihantar dan kini menunggu pengesahan sekretariat.',
             'Selesai Perjanjian' => 'Fasa perjanjian selesai. Teruskan ke serahan dokumen milestone 50%.',
