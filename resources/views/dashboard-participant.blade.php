@@ -103,8 +103,6 @@
         $applicationReviewStatuses = ['Sedang Diproses', 'Menunggu Pengesahan'];
         $perjanjianPhaseStatuses = [
             'Menunggu Dokumen Perjanjian',
-            'Menunggu Surat Tawaran',
-            'Menunggu Surat Tawaran MKN',
             'Semakan Perjanjian',
             'Selesai Perjanjian',
         ];
@@ -122,8 +120,6 @@
 
         $canAccessPerjanjian = in_array($application->status, [
             'Menunggu Dokumen Perjanjian',
-            'Menunggu Surat Tawaran',
-            'Menunggu Surat Tawaran MKN',
             'Semakan Perjanjian',
             'Selesai Perjanjian',
             'Menunggu Dokumen Serahan 50%',
@@ -135,9 +131,19 @@
             'Selesai Serahan Dokumen',
         ], true) || $isPerjanjianCorrection;
 
-        $canAccessSerahan = in_array($application->status, array_merge([
-            'Selesai Perjanjian',
-        ], $serahan50PhaseStatuses, $serahan100PhaseStatuses), true);
+        $canClickPerjanjian = $canAccessPerjanjian;
+
+        $canAccessSerahan = in_array($application->status, array_merge(
+            $perjanjianPhaseStatuses,
+            $serahan50PhaseStatuses,
+            $serahan100PhaseStatuses
+        ), true);
+
+        $canClickSerahan = in_array($application->status, array_merge(
+            $perjanjianPhaseStatuses,
+            $serahan50PhaseStatuses,
+            $serahan100PhaseStatuses
+        ), true);
 
         $serahanMilestone = in_array($application->status, [
             'Menunggu Dokumen Serahan 100%',
@@ -368,6 +374,34 @@
         };
     @endphp
 
+    @if($application->surat_tawaran_penawaran_path && in_array($application->status, array_merge($perjanjianPhaseStatuses, $serahan50PhaseStatuses, $serahan100PhaseStatuses), true))
+    {{-- Combined dismissable amber notification --}}
+    <div x-data="{ show: true }" x-show="show" x-transition class="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4">
+        <div class="flex items-start gap-4">
+            <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-400 text-white">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="flex-1">
+                <div class="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600">{{ $currentPhaseMeta }}</p>
+                        <p class="mt-0.5 text-sm font-semibold text-amber-800">{{ $currentPhaseTitle }}</p>
+                    </div>
+                    <span class="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">{{ $currentPhaseTitle }}</span>
+                </div>
+                <p class="mt-1.5 text-sm text-amber-700">{{ $currentPhaseMessage }}</p>
+                <p class="mt-2 border-t border-amber-200 pt-2 text-sm text-amber-700">Sekretariat telah memuat naik <strong>Surat Tawaran</strong> untuk permohonan anda. Sila muat turun salinan anda melalui <strong>Fasa Perjanjian</strong>.</p>
+            </div>
+            <button @click="show = false" class="ml-1 shrink-0 rounded-full p-1 text-amber-400 hover:bg-amber-100 hover:text-amber-600 transition-colors" title="Tutup">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+    @else
     <div class="mb-6 rounded-lg border px-4 py-4 {{ $currentPhaseTone }}">
         <div class="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
             <div>
@@ -380,6 +414,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     <!-- Application Found -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
@@ -477,7 +512,7 @@
                                 @case('Menunggu Pengesahan') Menunggu Kelulusan @break
                                 @case('Diluluskan') Lulus @break
                                 @case('Ditolak') Tidak Lulus @break
-                                @case('Menunggu Dokumen Perjanjian') Menunggu Dokumen Perjanjian @break
+                                @case('Menunggu Dokumen Perjanjian') Fasa Perjanjian + Fasa Serahan Dokumen @break
                                 @case('Menunggu Surat Tawaran') Menunggu Surat Tawaran @break
                                 @case('Menunggu Surat Tawaran MKN') Menunggu Surat Tawaran @break
                                 @case('Semakan Perjanjian') Semakan Perjanjian @break
@@ -513,6 +548,10 @@
                             $historyDisplayLimit = 5;
                             $recentHistories = $sortedHistories->take($historyDisplayLimit);
                             $olderHistories = $sortedHistories->slice($historyDisplayLimit)->values();
+                            $statusLabel = fn($s) => match ($s) {
+                                'Menunggu Dokumen Perjanjian' => 'Fasa Perjanjian & Fasa Serahan Dokumen',
+                                default => $s,
+                            };
                         @endphp
 
                         <div class="space-y-2">
@@ -520,9 +559,9 @@
                                 <div class="rounded-lg border border-gray-200 bg-white px-4 py-3">
                                     <p class="text-sm font-semibold text-gray-900 leading-snug">
                                         @if($history->old_status)
-                                            {{ $history->old_status }} → {{ $history->new_status }}
+                                            {{ $statusLabel($history->old_status) }} → {{ $statusLabel($history->new_status) }}
                                         @else
-                                            Status Awal: {{ $history->new_status }}
+                                            Status Awal: {{ $statusLabel($history->new_status) }}
                                         @endif
                                     </p>
                                     <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-gray-500">
@@ -542,9 +581,9 @@
                                         <div class="rounded-lg border border-gray-200 bg-white px-4 py-3">
                                             <p class="text-sm font-semibold text-gray-900 leading-snug">
                                                 @if($history->old_status)
-                                                    {{ $history->old_status }} → {{ $history->new_status }}
+                                                    {{ $statusLabel($history->old_status) }} → {{ $statusLabel($history->new_status) }}
                                                 @else
-                                                    Status Awal: {{ $history->new_status }}
+                                                    Status Awal: {{ $statusLabel($history->new_status) }}
                                                 @endif
                                             </p>
                                             <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-gray-500">
@@ -596,22 +635,38 @@
                         Lihat Permohonan
                     </a>
 
-                    @if($canAccessPerjanjian)
+                    @if($canClickPerjanjian)
                     <a href="{{ route('perjanjian.index', $application->id) }}" class="flex items-center justify-center w-full px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition font-medium text-sm">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
                         {{ $isPerjanjianCorrection ? 'Kemaskini Dokumen Perjanjian' : 'Buka Fasa Perjanjian' }}
                     </a>
+                    @else
+                    <span class="flex items-center justify-center w-full px-4 py-2 bg-gray-400 text-gray-200 rounded-lg cursor-not-allowed opacity-75 transition font-medium text-sm" title="Fasa Perjanjian hanya boleh diakses selepas sekretariat muat naik surat tawaran dan aktifkan fasa perjanjian.">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        {{ $isPerjanjianCorrection ? 'Kemaskini Dokumen Perjanjian' : 'Buka Fasa Perjanjian' }}
+                    </span>
                     @endif
 
                     @if($canAccessSerahan)
-                    <a href="{{ route('serahan.index', [$application->id, 'milestone' => $serahanMilestone]) }}" class="flex items-center justify-center w-full px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition font-medium text-sm">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>
-                        </svg>
-                        {{ str_contains($currentStatus, 'Ditolak (Pembetulan Serahan') ? 'Kemaskini Serahan Dokumen '.$serahanMilestone.'%' : 'Buka Serahan Dokumen '.$serahanMilestone.'%' }}
-                    </a>
+                        @if($canClickSerahan)
+                        <a href="{{ route('serahan.index', [$application->id, 'milestone' => $serahanMilestone]) }}" class="flex items-center justify-center w-full px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition font-medium text-sm">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>
+                            </svg>
+                            {{ str_contains($currentStatus, 'Ditolak (Pembetulan Serahan') ? 'Kemaskini Serahan Dokumen '.$serahanMilestone.'%' : 'Buka Serahan Dokumen '.$serahanMilestone.'%' }}
+                        </a>
+                        @else
+                        <span class="flex items-center justify-center w-full px-4 py-2 bg-gray-400 text-gray-200 rounded-lg cursor-not-allowed opacity-75 transition font-medium text-sm" title="Fasa Serahan Dokumen hanya boleh diakses selepas fasa perjanjian diaktifkan.">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>
+                            </svg>
+                            {{ str_contains($currentStatus, 'Ditolak (Pembetulan Serahan') ? 'Kemaskini Serahan Dokumen '.$serahanMilestone.'%' : 'Buka Serahan Dokumen '.$serahanMilestone.'%' }}
+                        </span>
+                        @endif
                     @endif
 
                     @if($application->status === 'Draf' || $isInitialApplicationRework)

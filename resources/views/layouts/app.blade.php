@@ -227,10 +227,7 @@
                             && !is_null($myApp->perjanjian_submitted_at);
 
                         $canAccessPerjanjian = $myApp && in_array($myApp->status, [
-                            'Diluluskan',
                             'Menunggu Dokumen Perjanjian',
-                            'Menunggu Surat Tawaran',
-                            'Menunggu Surat Tawaran MKN',
                             'Semakan Perjanjian',
                             'Selesai Perjanjian',
                             'Menunggu Dokumen Serahan 50%',
@@ -247,7 +244,19 @@
                         }
 
                         $canAccessSerahan = $myApp && in_array($myApp->status, [
-                            'Diluluskan',
+                            'Menunggu Dokumen Perjanjian',
+                            'Semakan Perjanjian',
+                            'Selesai Perjanjian',
+                            'Menunggu Dokumen Serahan 50%',
+                            'Semakan Serahan 50%',
+                            'Ditolak (Pembetulan Serahan 50%)',
+                            'Menunggu Dokumen Serahan 100%',
+                            'Semakan Serahan 100%',
+                            'Ditolak (Pembetulan Serahan 100%)',
+                            'Selesai Serahan Dokumen',
+                        ], true);
+
+                        $canClickSerahanMilestones = $myApp && in_array($myApp->status, [
                             'Menunggu Dokumen Perjanjian',
                             'Semakan Perjanjian',
                             'Selesai Perjanjian',
@@ -322,6 +331,7 @@
                             </button>
 
                             <div x-cloak x-show="open" x-transition.origin.top.left class="mt-1 space-y-1">
+                                @if($canClickSerahanMilestones)
                                 <a href="{{ route('serahan.index', [$myApp->id, 'milestone' => 50]) }}" class="flex items-center px-4 py-2 rounded-lg ml-4 {{ request()->routeIs('serahan.*') && (string) $requestedSerahanMilestone === '50' ? $theme['activeBg'].' text-white' : $theme['subText'].' hover:text-white '.$theme['hoverBg'] }} transition text-sm">
                                     <span>50% Milestone</span>
                                 </a>
@@ -329,6 +339,15 @@
                                 <a href="{{ route('serahan.index', [$myApp->id, 'milestone' => 100]) }}" class="flex items-center px-4 py-2 rounded-lg ml-4 {{ request()->routeIs('serahan.*') && (string) $requestedSerahanMilestone === '100' ? $theme['activeBg'].' text-white' : $theme['subText'].' hover:text-white '.$theme['hoverBg'] }} transition text-sm">
                                     <span>100% Milestone</span>
                                 </a>
+                                @else
+                                <span class="flex items-center px-4 py-2 rounded-lg ml-4 {{ $theme['mutedSubText'] }} transition text-sm cursor-not-allowed opacity-75" title="Fasa serahan dokumen hanya boleh diakses selepas fasa perjanjian diaktifkan.">
+                                    <span>50% Milestone</span>
+                                </span>
+
+                                <span class="flex items-center px-4 py-2 rounded-lg ml-4 {{ $theme['mutedSubText'] }} transition text-sm cursor-not-allowed opacity-75" title="Fasa serahan dokumen hanya boleh diakses selepas fasa perjanjian diaktifkan.">
+                                    <span>100% Milestone</span>
+                                </span>
+                                @endif
                             </div>
                         </div>
                     @else

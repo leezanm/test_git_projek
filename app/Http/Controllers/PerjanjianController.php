@@ -437,8 +437,6 @@ class PerjanjianController extends Controller
 
         abort_unless(in_array($permohonan->status, [
             'Menunggu Dokumen Perjanjian',
-            'Menunggu Surat Tawaran',
-            'Menunggu Surat Tawaran MKN',
             'Semakan Perjanjian',
             'Selesai Perjanjian',
             'Menunggu Dokumen Serahan 50%',

@@ -376,26 +376,27 @@
     $pageCollection = $permohonan->getCollection();
     $urgentStatuses = ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan'];
     $activeStatuses = ['Diluluskan', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Selesai Perjanjian'];
-    $perjanjianViewableStatuses = [
+    $perjanjianAccessibleStatuses = [
         'Menunggu Dokumen Perjanjian',
+        'Semakan Perjanjian',
+        'Selesai Perjanjian',
+        'Menunggu Dokumen Serahan 50%',
+        'Semakan Serahan 50%',
+        'Ditolak (Pembetulan Serahan 50%)',
+        'Menunggu Dokumen Serahan 100%',
+        'Semakan Serahan 100%',
+        'Ditolak (Pembetulan Serahan 100%)',
+        'Selesai Serahan Dokumen',
+    ];
+    $perjanjianViewableStatuses = array_merge($perjanjianAccessibleStatuses, [
+        'Diluluskan',
         'Menunggu Surat Tawaran',
         'Menunggu Surat Tawaran MKN',
-        'Semakan Perjanjian',
         'Ditolak (Pembetulan)',
-        'Selesai Perjanjian',
-        'Menunggu Dokumen Serahan 50%',
-        'Semakan Serahan 50%',
-        'Ditolak (Pembetulan Serahan 50%)',
-        'Menunggu Dokumen Serahan 100%',
-        'Semakan Serahan 100%',
-        'Ditolak (Pembetulan Serahan 100%)',
-        'Selesai Serahan Dokumen',
-    ];
-    $serahanViewableStatuses = [
-        'Diluluskan',
+    ]);
+    $serahanAccessibleStatuses = [
         'Menunggu Dokumen Perjanjian',
         'Semakan Perjanjian',
-        'Ditolak (Pembetulan)',
         'Selesai Perjanjian',
         'Menunggu Dokumen Serahan 50%',
         'Semakan Serahan 50%',
@@ -405,6 +406,10 @@
         'Ditolak (Pembetulan Serahan 100%)',
         'Selesai Serahan Dokumen',
     ];
+    $serahanViewableStatuses = array_merge($serahanAccessibleStatuses, [
+        'Diluluskan',
+        'Ditolak (Pembetulan)',
+    ]);
 @endphp
 
 <div class="container mx-auto px-4 py-6">
@@ -510,15 +515,25 @@
 
                                             @php
                                                 $moduleActions = [
-                                                    ['label' => 'Permohonan', 'url' => route('permohonan.show', $item->id)],
+                                                    ['label' => 'Permohonan', 'url' => route('permohonan.show', $item->id), 'accessible' => true],
                                                 ];
 
                                                 if (in_array($item->status, $perjanjianViewableStatuses, true)) {
-                                                    $moduleActions[] = ['label' => 'Perjanjian', 'url' => route('perjanjian.index', $item->id)];
+                                                    $moduleActions[] = [
+                                                        'label' => 'Perjanjian',
+                                                        'url' => route('perjanjian.index', $item->id),
+                                                        'accessible' => in_array($item->status, $perjanjianAccessibleStatuses, true),
+                                                        'disabledTitle' => 'Fasa Perjanjian hanya boleh diakses selepas sekretariat muat naik surat tawaran dan aktifkan fasa perjanjian.'
+                                                    ];
                                                 }
 
                                                 if (in_array($item->status, $serahanViewableStatuses, true)) {
-                                                    $moduleActions[] = ['label' => 'Serahan', 'url' => route('serahan.index', $item->id)];
+                                                    $moduleActions[] = [
+                                                        'label' => 'Serahan',
+                                                        'url' => route('serahan.index', $item->id),
+                                                        'accessible' => in_array($item->status, $serahanAccessibleStatuses, true),
+                                                        'disabledTitle' => 'Fasa Serahan Dokumen hanya boleh diakses selepas Fasa Perjanjian diaktifkan.'
+                                                    ];
                                                 }
                                             @endphp
 
@@ -530,9 +545,15 @@
                                                     </summary>
                                                     <div class="permohonan-staff-module-list">
                                                         @foreach($moduleActions as $moduleAction)
-                                                            <a href="{{ $moduleAction['url'] }}" class="permohonan-staff-module-link">
-                                                                {{ $moduleAction['label'] }}
-                                                            </a>
+                                                            @if($moduleAction['accessible'])
+                                                                <a href="{{ $moduleAction['url'] }}" class="permohonan-staff-module-link">
+                                                                    {{ $moduleAction['label'] }}
+                                                                </a>
+                                                            @else
+                                                                <span class="permohonan-staff-module-link opacity-60 cursor-not-allowed bg-gray-100 text-gray-500" title="{{ $moduleAction['disabledTitle'] ?? '' }}">
+                                                                    {{ $moduleAction['label'] }}
+                                                                </span>
+                                                            @endif
                                                         @endforeach
                                                     </div>
                                                 </details>

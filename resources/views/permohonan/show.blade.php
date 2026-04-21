@@ -3,26 +3,27 @@
 @section('content')
 @php
     $currentUser = auth()->user();
-    $perjanjianViewableStatuses = [
+    $perjanjianAccessibleStatuses = [
         'Menunggu Dokumen Perjanjian',
+        'Semakan Perjanjian',
+        'Selesai Perjanjian',
+        'Menunggu Dokumen Serahan 50%',
+        'Semakan Serahan 50%',
+        'Ditolak (Pembetulan Serahan 50%)',
+        'Menunggu Dokumen Serahan 100%',
+        'Semakan Serahan 100%',
+        'Ditolak (Pembetulan Serahan 100%)',
+        'Selesai Serahan Dokumen',
+    ];
+    $perjanjianViewableStatuses = array_merge($perjanjianAccessibleStatuses, [
+        'Diluluskan',
         'Menunggu Surat Tawaran',
         'Menunggu Surat Tawaran MKN',
-        'Semakan Perjanjian',
         'Ditolak (Pembetulan)',
-        'Selesai Perjanjian',
-        'Menunggu Dokumen Serahan 50%',
-        'Semakan Serahan 50%',
-        'Ditolak (Pembetulan Serahan 50%)',
-        'Menunggu Dokumen Serahan 100%',
-        'Semakan Serahan 100%',
-        'Ditolak (Pembetulan Serahan 100%)',
-        'Selesai Serahan Dokumen',
-    ];
-    $serahanViewableStatuses = [
-        'Diluluskan',
+    ]);
+    $serahanAccessibleStatuses = [
         'Menunggu Dokumen Perjanjian',
         'Semakan Perjanjian',
-        'Ditolak (Pembetulan)',
         'Selesai Perjanjian',
         'Menunggu Dokumen Serahan 50%',
         'Semakan Serahan 50%',
@@ -32,6 +33,10 @@
         'Ditolak (Pembetulan Serahan 100%)',
         'Selesai Serahan Dokumen',
     ];
+    $serahanViewableStatuses = array_merge($serahanAccessibleStatuses, [
+        'Diluluskan',
+        'Ditolak (Pembetulan)',
+    ]);
     $canViewWorkflowModules = in_array($currentUser->role, ['sekretariat', 'ketua_pmo', 'pengarah', 'admin'], true);
 
     $detailTheme = match ($currentUser->role) {
@@ -597,9 +602,15 @@
                     @endif
 
                     @if($canViewWorkflowModules && in_array($permohonan->status, $perjanjianViewableStatuses, true))
-                        <a href="{{ route('perjanjian.index', $permohonan->id) }}" class="px-5 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 font-medium text-sm inline-block">
-                            Fasa Perjanjian
-                        </a>
+                        @if(in_array($permohonan->status, $perjanjianAccessibleStatuses, true))
+                            <a href="{{ route('perjanjian.index', $permohonan->id) }}" class="px-5 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 font-medium text-sm inline-block transition">
+                                Fasa Perjanjian
+                            </a>
+                        @else
+                            <span class="px-5 py-2 bg-gray-400 text-gray-200 rounded-lg font-medium text-sm inline-block cursor-not-allowed opacity-75 transition" title="Fasa Perjanjian hanya boleh diakses selepas sekretariat muat naik surat tawaran dan aktifkan fasa perjanjian.">
+                                Fasa Perjanjian
+                            </span>
+                        @endif
                     @endif
 
                     @if(auth()->user()->role === 'sekretariat' && $permohonan->status === 'Selesai Perjanjian')

@@ -402,7 +402,6 @@ class SerahanDokumenController extends Controller
         }
 
         abort_unless(in_array($permohonan->status, [
-            'Diluluskan',
             'Menunggu Dokumen Perjanjian',
             'Semakan Perjanjian',
             'Selesai Perjanjian',
