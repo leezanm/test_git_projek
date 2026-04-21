@@ -450,7 +450,6 @@
                     <div>
                         <p class="perjanjian-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Jumlah Dokumen</p>
                         <p class="mt-3 text-3xl font-bold text-slate-900">{{ $documents->count() }}</p>
-                        <p class="mt-2 text-sm text-slate-500">Semua dokumen yang perlu diurus dalam fasa ini.</p>
                     </div>
                     <div class="perjanjian-accent-icon rounded-2xl p-3">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -465,7 +464,6 @@
                     <div>
                         <p class="perjanjian-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Dokumen Dimuat Naik</p>
                         <p id="uploaded-count" class="mt-3 text-3xl font-bold text-slate-900">{{ $uploadedCount }}/{{ $documents->count() }}</p>
-                        <p class="mt-2 text-sm text-slate-500">Dikemas kini automatik selepas fail dipilih.</p>
                     </div>
                     <div class="perjanjian-accent-icon rounded-2xl p-3">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -480,7 +478,6 @@
                     <div>
                         <p class="perjanjian-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Lulus Semakan</p>
                         <p id="verified-count" class="mt-3 text-3xl font-bold text-slate-900">{{ $verifiedCount }}</p>
-                        <p class="mt-2 text-sm text-slate-500">Bilangan dokumen yang telah diluluskan.</p>
                     </div>
                     <div class="perjanjian-accent-icon rounded-2xl p-3">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -495,7 +492,6 @@
                     <div>
                         <p class="perjanjian-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Ditolak</p>
                         <p id="rejected-count" class="mt-3 text-3xl font-bold text-slate-900">{{ $rejectedCount }}</p>
-                        <p class="mt-2 text-sm text-slate-500">Dokumen yang perlukan pembetulan atau muat naik semula.</p>
                     </div>
                     <div class="perjanjian-accent-icon rounded-2xl p-3">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -669,9 +665,6 @@
                                             <h3 class="text-base font-bold text-slate-900">{{ $doc->document_name }}</h3>
                                             <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">PDF</span>
                                         </div>
-                                        <p data-role="uploaded-name" class="mt-1 truncate text-sm text-slate-400">
-                                            {{ $doc->uploaded_original_name ?: ($doc->uploaded_file_path ? basename($doc->uploaded_file_path) : 'Belum ada fail dimuat naik') }}
-                                        </p>
                                         <p data-role="uploaded-at" class="mt-0.5 text-xs text-slate-400 {{ $doc->uploaded_at ? '' : 'hidden' }}">
                                             @if ($doc->uploaded_at)
                                                 Dimuat naik: {{ $doc->uploaded_at->format('d/m/Y H:i') }}
@@ -695,9 +688,6 @@
                                                     <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg> Ditolak
                                                 </span>
                                             @else
-                                                <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
-                                                    <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span> Dalam Semakan
-                                                </span>
                                             @endif
                                         </div>
 
@@ -750,7 +740,6 @@
                                                     <label for="perjanjian-file-{{ $doc->id }}" class="block text-sm font-semibold text-slate-800">
                                                         {{ $isUploaded ? 'Muat naik semula dokumen' : 'Pilih fail untuk dimuat naik' }}
                                                     </label>
-                                                    <p class="text-xs text-slate-400">{{ $isUploaded ? 'Pilih fail PDF baharu untuk menggantikan dokumen sedia ada.' : 'Dokumen akan terus dimuat naik selepas anda memilih fail PDF yang sah.' }}</p>
                                                 </div>
                                             </div>
                                             <div class="perjanjian-file-picker mt-3">
@@ -1066,6 +1055,7 @@
             const feedback = form.querySelector('[data-role="verification-feedback"]');
             const buttons = Array.from(form.querySelectorAll('button[type="submit"]'));
             const formData = new FormData(form);
+            const requestUrl = form.getAttribute('action') || form.action;
 
             if (!card || !submitter) {
                 return;
@@ -1084,7 +1074,7 @@
             }
 
             try {
-                const response = await fetch(form.action, {
+                const response = await fetch(requestUrl, {
                     method: 'POST',
                     body: formData,
                     headers: {
@@ -1128,6 +1118,7 @@
             const uploadPanel = form.querySelector('[data-role="upload-panel"]');
             const fileName = form.querySelector('[data-role="file-name"]');
             const formData = new FormData(form);
+            const requestUrl = form.getAttribute('action') || form.action;
 
             if (!card || !fileInput.files || fileInput.files.length === 0) {
                 return;
@@ -1151,7 +1142,7 @@
             }
 
             try {
-                const response = await fetch(form.action, {
+                const response = await fetch(requestUrl, {
                     method: 'POST',
                     body: formData,
                     headers: {

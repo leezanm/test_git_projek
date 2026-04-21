@@ -638,7 +638,7 @@
             @csrf @method('PATCH')
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Sebab Pembetulan <span class="text-red-500">*</span></label>
-                <textarea name="catatan" rows="4" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-400 outline-none" placeholder="Cth: Dokumen SSM tidak lengkap, maklumat penandatangan tidak tepat..."></textarea>
+                <textarea name="catatan" rows="4" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-400 outline-none" placeholder="Cth: Dokumen tidak lengkap, maklumat penandatangan tidak tepat..."></textarea>
             </div>
             <div class="flex gap-3 justify-end">
                 <button type="button" onclick="document.getElementById('modal-hantar-balik').classList.add('hidden')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">Batal</button>

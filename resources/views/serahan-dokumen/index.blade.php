@@ -488,7 +488,6 @@
                                         <h3 class="text-lg font-bold text-slate-900">{{ $doc->document_name }}</h3>
                                         <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600">PDF sahaja</span>
                                     </div>
-                                    <p data-role="uploaded-name" class="mt-1 truncate text-sm text-slate-500">{{ $doc->uploaded_original_name ?: ($doc->uploaded_file_path ? basename($doc->uploaded_file_path) : 'Belum ada fail dimuat naik') }}</p>
                                     <p data-role="uploaded-at" class="mt-1 text-sm text-slate-500 {{ $doc->uploaded_at ? '' : 'hidden' }}">
                                         @if ($doc->uploaded_at)
                                             Dimuat naik: {{ $doc->uploaded_at->format('d/m/Y H:i') }}
