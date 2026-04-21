@@ -222,17 +222,55 @@
                 </div>
 
                 <label class="block text-sm font-medium text-gray-700 mb-4">Tempoh penglibatan syarikat dalam Kriptografi / Keselamatan Siber</label>
-                <input type="hidden" id="tahun_bulan_penglibatan" name="tahun_bulan_penglibatan" value="{{ old('tahun_bulan_penglibatan') }}">
-                <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                     <div>
-                        <label for="tempoh_tahun_penglibatan" class="text-sm font-medium text-gray-700 mb-2">Tahun</label>
-                        <input type="text" id="tempoh_tahun_penglibatan" name="tempoh_tahun_penglibatan" value="{{ old('tempoh_tahun_penglibatan') }}" placeholder="Tahun" pattern="\d+" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-300">
+                        <label for="tarikh_penglibatan_mula" class="text-sm font-medium text-gray-700 mb-2 block">Tarikh Mula Penglibatan</label>
+                        <input type="date" id="tarikh_penglibatan_mula" name="tarikh_penglibatan_mula" value="{{ old('tarikh_penglibatan_mula') }}" required class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     </div>
                     <div>
-                        <label for="tempoh_bulan_penglibatan" class="text-sm font-medium text-gray-700 mb-2">Bulan</label>
-                        <input type="text" id="tempoh_bulan_penglibatan" name="tempoh_bulan_penglibatan" value="{{ old('tempoh_bulan_penglibatan') }}" placeholder="Bulan" pattern="\d+" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-300">
+                        <label class="text-sm font-medium text-gray-700 mb-2 block">Tempoh Penglibatan</label>
+                        <div class="flex gap-2">
+                            <div class="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg bg-gray-100 flex flex-col items-center justify-center">
+                                <span id="tempoh_tahun_display" class="text-2xl font-bold text-gray-800">0</span>
+                                <span class="text-xs font-medium text-gray-600 mt-0.5">Tahun</span>
+                            </div>
+                            <div class="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg bg-gray-100 flex flex-col items-center justify-center">
+                                <span id="tempoh_bulan_display" class="text-2xl font-bold text-gray-800">0</span>
+                                <span class="text-xs font-medium text-gray-600 mt-0.5">Bulan</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
+                <input type="hidden" id="tempoh_tahun_penglibatan" name="tempoh_tahun_penglibatan" value="{{ old('tempoh_tahun_penglibatan') }}">
+                <input type="hidden" id="tempoh_bulan_penglibatan" name="tempoh_bulan_penglibatan" value="{{ old('tempoh_bulan_penglibatan') }}">
+                <input type="hidden" id="tahun_bulan_penglibatan" name="tahun_bulan_penglibatan" value="{{ old('tahun_bulan_penglibatan') }}">
+                
+                <script>
+                    function calculateTempohPenglibatan() {
+                        const tarichMula = document.getElementById('tarikh_penglibatan_mula').value;
+                        if (!tarichMula) return;
+                        
+                        const startDate = new Date(tarichMula);
+                        const today = new Date();
+                        
+                        let tahun = today.getFullYear() - startDate.getFullYear();
+                        let bulan = today.getMonth() - startDate.getMonth();
+                        
+                        if (bulan < 0) {
+                            tahun--;
+                            bulan += 12;
+                        }
+                        
+                        document.getElementById('tempoh_tahun_display').textContent = tahun;
+                        document.getElementById('tempoh_bulan_display').textContent = bulan;
+                        document.getElementById('tempoh_tahun_penglibatan').value = tahun;
+                        document.getElementById('tempoh_bulan_penglibatan').value = bulan;
+                        document.getElementById('tahun_bulan_penglibatan').value = tahun + '/' + bulan;
+                    }
+                    
+                    document.getElementById('tarikh_penglibatan_mula').addEventListener('change', calculateTempohPenglibatan);
+                    document.addEventListener('DOMContentLoaded', calculateTempohPenglibatan);
+                </script>
 
                 <div class="mb-6">
                     <label for="pengalaman_teknologi_kuantum" class="block text-sm font-medium text-gray-700 mb-2">Pengalaman dalam Bidang Teknologi Kuantum</label>
@@ -414,18 +452,14 @@
             <div id="pengesahan" class="tab-content hidden">
                 <h2 class="text-2xl font-bold text-gray-900 mb-6">Perakuan dan Pengesahan</h2>
 
-                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                    <p class="text-sm text-blue-900">
-                        <strong>Pernyataan Kebenaran:</strong> Saya mengaku bahwa semua maklumat yang diberikan dalam borang ini adalah benar dan sah. Sekiranya terdapat sebarang maklumat yang palsu atau tidak sah, saya bersedia menanggung akibat undang-undang yang berkaitan.
-                    </p>
-                </div>
-
-                <div class="mb-6">
-                    <label class="flex items-start">
-                        <input type="checkbox" name="pernyataan_kebenaran" value="1" required class="w-4 h-4 text-blue-600 mt-1">
-                        <span class="ml-3 text-sm text-gray-700">Saya mengaku bahwa semua maklumat adalah benar dan sah *</span>
-                    </label>
-                </div>
+                <label class="block bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 cursor-pointer hover:bg-blue-100 transition">
+                    <div class="flex items-start">
+                        <input type="checkbox" name="pernyataan_kebenaran" value="1" required class="w-4 h-4 text-blue-600 mt-1 flex-shrink-0">
+                        <p class="text-sm text-blue-900 ml-3">
+                            <strong>Pernyataan Kebenaran:</strong> Saya mengakui mengesahkan bahawa semua maklumat yang diberikan adalah benar. Saya bersetuju untuk mematuhi semua syarat dan peraturan yang ditetapkan oleh pihak PTPKM ke atas penerima geran ini.
+                        </p>
+                    </div>
+                </label>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
@@ -451,7 +485,7 @@
                 <button type="button" id="prev-btn" class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium hidden">
                     ← Sebelumnya
                 </button>
-                <button type="button" id="next-btn" class="px-6 py-2 bg-gradient-to-r from-blue-700 to-indigo-900 text-white rounded-lg hover:from-blue-800 hover:to-indigo-950 font-medium shadow-sm transition-colors">
+                <button type="button" id="next-btn" class="ml-auto px-6 py-2 bg-gradient-to-r from-blue-700 to-indigo-900 text-white rounded-lg hover:from-blue-800 hover:to-indigo-950 font-medium shadow-sm transition-colors">
                     Seterusnya →
                 </button>
                 <div id="final-actions" class="hidden flex items-center gap-3">
@@ -619,6 +653,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         prevBtn.classList.toggle('hidden', index === 0);
         nextBtn.classList.toggle('hidden', index === tabContents.length - 1);
+        nextBtn.classList.toggle('ml-auto', index === 0);
         finalActions.classList.toggle('hidden', index !== tabContents.length - 1);
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -669,8 +704,10 @@ document.addEventListener('DOMContentLoaded', function() {
             <div class="ahli-item bg-gray-50 p-6 rounded-lg mb-6 border border-gray-200">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="text-lg font-semibold text-gray-900">Ahli Projek #${count}</h3>
-                    <button type="button" class="remove-ahli px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 text-sm">
-                        Buang
+                    <button type="button" class="remove-ahli p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition" title="Buang">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
                     </button>
                 </div>
 

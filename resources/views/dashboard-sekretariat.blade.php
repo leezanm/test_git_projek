@@ -31,6 +31,12 @@
     </div>
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-3">
+        <a href="{{ $requiresSekretariatAction['baru'] ? route('permohonan.index', ['status_group' => 'baru']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['baru'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['baru'] ? 'active' : 'idle' }}" data-action-tone="amber" class="dashboard-stat-card sek-action-card block rounded-[24px] border p-5 shadow-sm transition {{ $requiresSekretariatAction['baru'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['baru'] ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white' }}">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresSekretariatAction['baru'] ? 'text-amber-700' : 'text-slate-500' }}">Permohonan Baru</p>
+            <p class="mt-3 text-3xl font-bold {{ $requiresSekretariatAction['baru'] ? 'text-amber-900' : 'text-slate-900' }}">{{ $stats['baru'] }}</p>
+            <p class="mt-2 text-sm {{ $requiresSekretariatAction['baru'] ? 'text-amber-700' : 'text-slate-500' }}">Rekod yang baru masuk dan perlukan semakan awal.</p>
+            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresSekretariatAction['baru'] ? 'text-amber-700' : 'text-slate-400' }}">{{ $requiresSekretariatAction['baru'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
+        </a>
         <a href="{{ $requiresSekretariatAction['menunggu_tawaran'] ? route('permohonan.index', ['status_group' => 'surat_tawaran']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['menunggu_tawaran'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['menunggu_tawaran'] ? 'active' : 'idle' }}" data-action-tone="rose" class="dashboard-stat-card sek-action-card block rounded-[24px] border-2 p-5 shadow-sm transition {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-white' }}">
             <div class="flex items-start justify-between">
                 <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'text-rose-700' : 'text-slate-500' }}">Perlu Upload Surat Tawaran</p>

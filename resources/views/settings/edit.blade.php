@@ -102,21 +102,21 @@
 
 <div class="container mx-auto px-4 py-6 permohonan-form-page">
     <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900">{{ __('ui.settings_title') }}</h1>
-        <p class="mt-2 text-sm text-gray-600">{{ __('ui.settings_password_only_subtitle') }}</p>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100">{{ __('ui.settings_title') }}</h1>
+        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ __('ui.settings_password_only_subtitle') }}</p>
     </div>
 
     @if (session('success'))
-        <div class="mb-6 rounded-lg border border-green-200 bg-green-50 p-4">
-            <h3 class="mb-1 font-semibold text-green-800">{{ app()->getLocale() === 'ms' ? 'Tindakan berjaya' : 'Action completed' }}</h3>
-            <p class="text-sm text-green-700">{{ session('success') }}</p>
+        <div class="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-900 dark:bg-green-900/20">
+            <h3 class="mb-1 font-semibold text-green-800 dark:text-green-400">{{ app()->getLocale() === 'ms' ? 'Tindakan berjaya' : 'Action completed' }}</h3>
+            <p class="text-sm text-green-700 dark:text-green-300">{{ session('success') }}</p>
         </div>
     @endif
 
     @if ($errors->any())
-        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4">
-            <h3 class="mb-2 font-semibold text-red-800">{{ app()->getLocale() === 'ms' ? 'Sila betulkan kesilapan berikut:' : 'Please correct the following errors:' }}</h3>
-            <ul class="list-disc list-inside text-sm text-red-700">
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-900/20">
+            <h3 class="mb-2 font-semibold text-red-800 dark:text-red-400">{{ app()->getLocale() === 'ms' ? 'Sila betulkan kesilapan berikut:' : 'Please correct the following errors:' }}</h3>
+            <ul class="list-disc list-inside text-sm text-red-700 dark:text-red-300">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -124,7 +124,7 @@
         </div>
     @endif
 
-    <div class="permohonan-form-wizard overflow-hidden rounded-lg bg-white shadow-lg" data-settings-tabs data-initial-panel="{{ $hasPasswordErrors ? 'security' : 'account' }}">
+    <div class="permohonan-form-wizard overflow-hidden rounded-lg bg-white shadow-lg dark:bg-gray-900 dark:text-gray-100" data-settings-tabs data-initial-panel="{{ $hasPasswordErrors ? 'security' : 'account' }}">
         <div class="bg-gradient-to-r {{ $settingsTheme['header'] }} px-6 py-4">
             <div class="mb-3 flex items-center justify-between gap-4">
                 <div>
@@ -140,93 +140,93 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto border-b border-gray-200 bg-gray-50">
+        <div class="overflow-x-auto border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
             <div class="flex min-w-min gap-2 px-4 py-2" role="tablist" aria-label="Settings sections">
-                <button type="button" class="rounded-t-lg px-4 py-3 text-sm font-medium transition" data-settings-tab="account" role="tab" aria-controls="account-section" aria-selected="false" data-active-class="{{ $settingsTheme['tab'] }}" data-inactive-class="{{ $settingsTheme['softTab'] }}">
+                <button type="button" class="rounded-t-lg px-4 py-3 text-sm font-medium transition dark:text-gray-300" data-settings-tab="account" role="tab" aria-controls="account-section" aria-selected="false" data-active-class="{{ $settingsTheme['tab'] }}" data-inactive-class="{{ $settingsTheme['softTab'] }}">
                     {{ $accountSectionTitle }}
                 </button>
-                <button type="button" class="rounded-t-lg px-4 py-3 text-sm font-medium transition" data-settings-tab="security" role="tab" aria-controls="security-section" aria-selected="false" data-active-class="{{ $settingsTheme['tab'] }}" data-inactive-class="{{ $settingsTheme['softTab'] }}">
+                <button type="button" class="rounded-t-lg px-4 py-3 text-sm font-medium transition dark:text-gray-300" data-settings-tab="security" role="tab" aria-controls="security-section" aria-selected="false" data-active-class="{{ $settingsTheme['tab'] }}" data-inactive-class="{{ $settingsTheme['softTab'] }}">
                     {{ $securitySectionTitle }}
                 </button>
             </div>
         </div>
 
-        <div class="p-8">
+        <div class="p-8 dark:bg-gray-900">
             <section id="account-section" data-settings-panel="account">
-                <h2 class="mb-6 text-2xl font-bold text-gray-900">{{ $accountSectionTitle }}</h2>
+                <h2 class="mb-6 text-2xl font-bold text-gray-900 dark:text-gray-100">{{ $accountSectionTitle }}</h2>
 
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700">{{ app()->getLocale() === 'ms' ? 'Nama Pengguna' : 'User Name' }}</label>
-                        <input type="text" value="{{ $user->name }}" readonly class="w-full cursor-not-allowed rounded-lg border border-gray-300 bg-gray-100 px-4 py-2 text-gray-700">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ app()->getLocale() === 'ms' ? 'Nama Pengguna' : 'User Name' }}</label>
+                        <input type="text" value="{{ $user->name }}" readonly class="w-full cursor-not-allowed rounded-lg border border-gray-300 bg-gray-100 px-4 py-2 text-gray-700 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300">
                     </div>
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700">{{ app()->getLocale() === 'ms' ? 'E-mel' : 'Email' }}</label>
-                        <input type="text" value="{{ $user->email }}" readonly class="w-full cursor-not-allowed rounded-lg border border-gray-300 bg-gray-100 px-4 py-2 text-gray-700">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ app()->getLocale() === 'ms' ? 'E-mel' : 'Email' }}</label>
+                        <input type="text" value="{{ $user->email }}" readonly class="w-full cursor-not-allowed rounded-lg border border-gray-300 bg-gray-100 px-4 py-2 text-gray-700 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300">
                     </div>
                 </div>
 
                 <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700">{{ app()->getLocale() === 'ms' ? 'Syarikat / Organisasi' : 'Company / Organization' }}</label>
-                        <input type="text" value="{{ $user->company_name ?: '-' }}" readonly class="w-full cursor-not-allowed rounded-lg border border-gray-300 bg-gray-100 px-4 py-2 text-gray-700">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ app()->getLocale() === 'ms' ? 'Syarikat / Organisasi' : 'Company / Organization' }}</label>
+                        <input type="text" value="{{ $user->company_name ?: '-' }}" readonly class="w-full cursor-not-allowed rounded-lg border border-gray-300 bg-gray-100 px-4 py-2 text-gray-700 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300">
                     </div>
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700">{{ app()->getLocale() === 'ms' ? 'Peranan' : 'Role' }}</label>
-                        <input type="text" value="{{ $roleLabel }}" readonly class="w-full cursor-not-allowed rounded-lg border border-gray-300 bg-gray-100 px-4 py-2 text-gray-700">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ app()->getLocale() === 'ms' ? 'Peranan' : 'Role' }}</label>
+                        <input type="text" value="{{ $roleLabel }}" readonly class="w-full cursor-not-allowed rounded-lg border border-gray-300 bg-gray-100 px-4 py-2 text-gray-700 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300">
                     </div>
                 </div>
 
-                <div class="mt-6 rounded-lg border p-5 {{ $settingsTheme['panel'] }}">
+                <div class="mt-6 rounded-lg border p-5 {{ $settingsTheme['panel'] }} dark:bg-gray-800 dark:border-gray-700">
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">{{ app()->getLocale() === 'ms' ? 'Tema' : 'Theme' }}</p>
-                            <p class="mt-2 text-base font-semibold text-gray-900">{{ $themeLabel }}</p>
+                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gray-600 dark:text-gray-300">{{ app()->getLocale() === 'ms' ? 'Tema' : 'Theme' }}</p>
+                            <p class="mt-2 text-base font-semibold text-gray-900 dark:text-white">{{ $themeLabel }}</p>
                         </div>
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">{{ app()->getLocale() === 'ms' ? 'Bahasa' : 'Language' }}</p>
-                            <p class="mt-2 text-base font-semibold text-gray-900">{{ $languageLabel }}</p>
+                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gray-600 dark:text-gray-300">{{ app()->getLocale() === 'ms' ? 'Bahasa' : 'Language' }}</p>
+                            <p class="mt-2 text-base font-semibold text-gray-900 dark:text-white">{{ $languageLabel }}</p>
                         </div>
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">{{ app()->getLocale() === 'ms' ? 'Status Keselamatan' : 'Security Status' }}</p>
-                            <p class="mt-2 text-base font-semibold text-gray-900">{{ app()->getLocale() === 'ms' ? 'Kata laluan aktif' : 'Password active' }}</p>
+                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gray-600 dark:text-gray-300">{{ app()->getLocale() === 'ms' ? 'Status Keselamatan' : 'Security Status' }}</p>
+                            <p class="mt-2 text-base font-semibold text-gray-900 dark:text-white">{{ app()->getLocale() === 'ms' ? 'Kata laluan aktif' : 'Password active' }}</p>
                         </div>
                     </div>
-                    <p class="mt-4 text-sm text-gray-600">{{ $preferencesNote }}</p>
+                    <p class="mt-4 text-sm text-gray-600 dark:text-gray-300">{{ $preferencesNote }}</p>
                 </div>
             </section>
 
             <section id="security-section" data-settings-panel="security" class="hidden">
-                <h2 class="mb-2 text-2xl font-bold text-gray-900">{{ $securitySectionTitle }}</h2>
-                <p class="mb-6 text-sm text-gray-600">{{ $securitySectionSubtitle }}</p>
+                <h2 class="mb-2 text-2xl font-bold text-gray-900 dark:text-gray-100">{{ $securitySectionTitle }}</h2>
+                <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">{{ $securitySectionSubtitle }}</p>
 
                 <form action="{{ route('settings.password.update') }}" method="POST">
                     @csrf
                     @method('PATCH')
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div class="md:col-span-2">
-                            <label for="current_password" class="mb-2 block text-sm font-medium text-gray-700">{{ __('ui.current_password') }}</label>
-                            <input id="current_password" name="current_password" type="password" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 {{ $settingsTheme['focus'] }}">
+                            <label for="current_password" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('ui.current_password') }}</label>
+                            <input id="current_password" name="current_password" type="password" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100 {{ $settingsTheme['focus'] }}">
                             @error('current_password')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
                             @enderror
                         </div>
 
                         <div>
-                            <label for="new_password" class="mb-2 block text-sm font-medium text-gray-700">{{ __('ui.new_password') }}</label>
-                            <input id="new_password" name="new_password" type="password" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 {{ $settingsTheme['focus'] }}">
+                            <label for="new_password" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('ui.new_password') }}</label>
+                            <input id="new_password" name="new_password" type="password" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100 {{ $settingsTheme['focus'] }}">
                             @error('new_password')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
                             @enderror
                         </div>
 
                         <div>
-                            <label for="new_password_confirmation" class="mb-2 block text-sm font-medium text-gray-700">{{ __('ui.confirm_new_password') }}</label>
-                            <input id="new_password_confirmation" name="new_password_confirmation" type="password" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 {{ $settingsTheme['focus'] }}">
+                            <label for="new_password_confirmation" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('ui.confirm_new_password') }}</label>
+                            <input id="new_password_confirmation" name="new_password_confirmation" type="password" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100">
                         </div>
                     </div>
-                    <div class="mt-8 flex flex-col gap-3 border-t border-gray-200 bg-gray-50 px-8 py-5 sm:flex-row sm:items-center sm:justify-between">
-                        <p class="text-sm text-gray-500">
+                    <div class="mt-8 flex flex-col gap-3 border-t border-gray-200 bg-gray-50 px-8 py-5 dark:border-gray-700 dark:bg-gray-800 sm:flex-row sm:items-center sm:justify-between">
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
                             {{ app()->getLocale() === 'ms' ? 'Gunakan susunan ini seperti modul permohonan lama: semak maklumat akaun dahulu, kemudian simpan perubahan keselamatan.' : 'Use this flow like the old application module: review account information first, then save security changes.' }}
                         </p>
                         <button type="submit" class="rounded-lg px-6 py-2.5 font-medium text-white transition {{ $settingsTheme['button'] }}">

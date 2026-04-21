@@ -463,13 +463,24 @@ class PermohonanController extends Controller
         // Hapus ahli projek lama dan simpan yang baru (preserve existing CV paths)
         $cvFiles = $request->file('ahli_cv') ?? [];
         $cvExistingPaths = $request->input('ahli_cv_existing', []);
+        
+        // Get original ahli to check for deleted CVs
+        $originalAhlis = $permohonan->ahliProjek;
+        
+        // Delete CV files that are being removed
+        foreach ($originalAhlis as $index => $ahli) {
+            if ($ahli->cv_path && (empty($cvExistingPaths[$index]) || $cvExistingPaths[$index] !== $ahli->cv_path)) {
+                Storage::delete($ahli->cv_path);
+            }
+        }
+        
         $permohonan->ahliProjek()->delete();
         if ($request->has('ahli_nama')) {
             for ($i = 0; $i < count($request->ahli_nama); $i++) {
                 if ($request->ahli_nama[$i]) {
                     $cvPath = $cvExistingPaths[$i] ?: null;
                     if (isset($cvFiles[$i]) && $cvFiles[$i] instanceof \Illuminate\Http\UploadedFile && $cvFiles[$i]->isValid()) {
-                        // Delete old file if being replaced
+                        // Delete old file if being replaced (already handled above, but keep for safety)
                         if ($cvPath) {
                             Storage::delete($cvPath);
                         }
