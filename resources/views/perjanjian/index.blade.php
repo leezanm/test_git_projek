@@ -317,7 +317,7 @@
     $allParticipantUploaded = $participantTotal > 0 && $participantUploaded === $participantTotal;
     $participantSubmitted = !is_null($permohonan->perjanjian_submitted_at);
 
-    $uploadedCount = $documents->filter(fn ($doc) => $doc->hasUpload())->count();
+    $uploadedCount = $participantUploaded;
     $verifiedCount = $documents->where('verification_status', 'lulus')->count();
     $rejectedCount = $documents->where('verification_status', 'tolak')->count();
 
@@ -463,7 +463,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="perjanjian-accent-label text-xs font-semibold uppercase tracking-[0.2em]">Dokumen Dimuat Naik</p>
-                        <p id="uploaded-count" class="mt-3 text-3xl font-bold text-slate-900">{{ $uploadedCount }}/{{ $documents->count() }}</p>
+                        <p id="uploaded-count" class="mt-3 text-3xl font-bold text-slate-900">{{ $uploadedCount }}/{{ $participantTotal }}</p>
                     </div>
                     <div class="perjanjian-accent-icon rounded-2xl p-3">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

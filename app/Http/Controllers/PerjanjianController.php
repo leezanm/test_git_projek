@@ -485,8 +485,8 @@ class PerjanjianController extends Controller
         $participantTotal = $participantDocs->count();
 
         return [
-            'uploaded_count' => $documents->filter(fn (PerjanjianDocument $doc) => $doc->hasUpload())->count(),
-            'total_count' => $documents->count(),
+            'uploaded_count' => $participantUploaded,
+            'total_count' => $participantTotal,
             'verified_count' => $documents->where('verification_status', 'lulus')->count(),
             'rejected_count' => $documents->where('verification_status', 'tolak')->count(),
             'participant_uploaded' => $participantUploaded,

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Permohonan;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -61,6 +62,27 @@ class DashboardController extends Controller
 
     private function sekretariatDashboard(): View
     {
+        $permohonanRows = Permohonan::query()
+            ->select(['id', 'tajuk_cadangan', 'nama_syarikat', 'kategori_syarikat', 'status', 'updated_at'])
+            ->orderByLatestActivity()
+            ->get();
+
+        $statusGroups = [
+            'Permohonan Baru' => ['Baru'],
+            'Sedang Diproses' => ['Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'],
+            'Dokumen Perjanjian' => ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Selesai Perjanjian'],
+            'Fasa Serahan' => ['Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Selesai Serahan Dokumen'],
+            'Perlu Pembetulan' => ['Ditolak', 'Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'],
+        ];
+
+        $pipelineStatusMap = [
+            'Baru' => ['Baru'],
+            'Diproses' => ['Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'],
+            'Perjanjian' => ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'],
+            'Serahan' => ['Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'],
+            'Pembetulan' => ['Ditolak', 'Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'],
+        ];
+
         $stats = [
             'baru'              => Permohonan::query()->where('status', 'Baru')->count(),
             'diproses'          => Permohonan::query()->where('status', 'Sedang Diproses')->count(),
@@ -89,6 +111,13 @@ class DashboardController extends Controller
             $agencyData[] = $agencyCounts[$agencyType] ?? 0;
         }
 
+        $agencyDetails = [];
+        foreach ($agencyOrder as $agencyType) {
+            $agencyDetails[$agencyType] = $this->formatPermohonanRows(
+                $permohonanRows->filter(fn (Permohonan $permohonan) => $permohonan->kategori_syarikat === $agencyType)
+            );
+        }
+
         $pipeline = [
             'Baru' => Permohonan::query()->where('status', 'Baru')->count(),
             'Diproses' => Permohonan::query()->whereIn('status', ['Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'])->count(),
@@ -97,11 +126,46 @@ class DashboardController extends Controller
             'Pembetulan' => Permohonan::query()->whereIn('status', ['Ditolak', 'Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
         ];
 
-        return view('dashboard-sekretariat', compact('stats', 'statusBreakdown', 'agencyLabels', 'agencyData', 'pipeline'));
+        $donutDetails = [];
+        foreach ($statusGroups as $groupLabel => $statuses) {
+            $donutDetails[$groupLabel] = $this->formatPermohonanRows(
+                $permohonanRows->filter(fn (Permohonan $permohonan) => in_array($permohonan->status, $statuses, true))
+            );
+        }
+
+        $pipelineDetails = [];
+        foreach ($pipelineStatusMap as $stageLabel => $statuses) {
+            $pipelineDetails[$stageLabel] = $this->formatPermohonanRows(
+                $permohonanRows->filter(fn (Permohonan $permohonan) => in_array($permohonan->status, $statuses, true))
+            );
+        }
+
+        return view('dashboard-sekretariat', compact('stats', 'statusBreakdown', 'agencyLabels', 'agencyData', 'pipeline', 'donutDetails', 'agencyDetails', 'pipelineDetails'));
     }
 
     private function ketuaPmoDashboard(): View
     {
+        $permohonanRows = Permohonan::query()
+            ->select(['id', 'tajuk_cadangan', 'nama_syarikat', 'kategori_syarikat', 'status', 'updated_at'])
+            ->orderByLatestActivity()
+            ->get();
+
+        $statusGroups = [
+            'Menunggu Keputusan' => ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'],
+            'Surat Tawaran' => ['Menunggu Surat Tawaran'],
+            'Fasa Perjanjian' => ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'],
+            'Fasa Serahan' => ['Menunggu Dokumen Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'],
+            'Selesai' => ['Selesai Perjanjian', 'Selesai Serahan Dokumen'],
+        ];
+
+        $pipelineStatusMap = [
+            'Keputusan PMO' => ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'],
+            'Surat Tawaran' => ['Menunggu Surat Tawaran'],
+            'Perjanjian' => ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'],
+            'Serahan' => ['Menunggu Dokumen Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'],
+            'Selesai' => ['Selesai Perjanjian', 'Selesai Serahan Dokumen'],
+        ];
+
         $stats = [
             'untuk_disahkan' => Permohonan::query()->whereIn('status', ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
             'menunggu_surat' => Permohonan::query()->whereIn('status', ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'])->count(),
@@ -128,6 +192,13 @@ class DashboardController extends Controller
             $agencyData[] = $agencyCounts[$agencyType] ?? 0;
         }
 
+        $agencyDetails = [];
+        foreach ($agencyOrder as $agencyType) {
+            $agencyDetails[$agencyType] = $this->formatPermohonanRows(
+                $permohonanRows->filter(fn (Permohonan $permohonan) => $permohonan->kategori_syarikat === $agencyType)
+            );
+        }
+
         $pipeline = [
             'Keputusan PMO' => Permohonan::query()->whereIn('status', ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
             'Surat Tawaran' => Permohonan::query()->where('status', 'Menunggu Surat Tawaran')->count(),
@@ -136,11 +207,46 @@ class DashboardController extends Controller
             'Selesai' => Permohonan::query()->whereIn('status', ['Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
         ];
 
-        return view('dashboard-ketua-pmo', compact('stats', 'statusBreakdown', 'agencyLabels', 'agencyData', 'pipeline'));
+        $donutDetails = [];
+        foreach ($statusGroups as $groupLabel => $statuses) {
+            $donutDetails[$groupLabel] = $this->formatPermohonanRows(
+                $permohonanRows->filter(fn (Permohonan $permohonan) => in_array($permohonan->status, $statuses, true))
+            );
+        }
+
+        $pipelineDetails = [];
+        foreach ($pipelineStatusMap as $stageLabel => $statuses) {
+            $pipelineDetails[$stageLabel] = $this->formatPermohonanRows(
+                $permohonanRows->filter(fn (Permohonan $permohonan) => in_array($permohonan->status, $statuses, true))
+            );
+        }
+
+        return view('dashboard-ketua-pmo', compact('stats', 'statusBreakdown', 'agencyLabels', 'agencyData', 'pipeline', 'donutDetails', 'agencyDetails', 'pipelineDetails'));
     }
 
     private function pengarahDashboard(): View
     {
+        $permohonanRows = Permohonan::query()
+            ->select(['id', 'tajuk_cadangan', 'nama_syarikat', 'kategori_syarikat', 'status', 'updated_at'])
+            ->orderByLatestActivity()
+            ->get();
+
+        $statusGroups = [
+            'Dalam Semakan' => ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'],
+            'Diluluskan' => ['Diluluskan'],
+            'Fasa Perjanjian' => ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'],
+            'Fasa Serahan' => ['Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'],
+            'Ditolak' => ['Ditolak'],
+        ];
+
+        $pipelineStatusMap = [
+            'Permohonan' => ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'],
+            'Diluluskan' => ['Diluluskan'],
+            'Perjanjian' => ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'],
+            'Serahan 50%' => ['Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)'],
+            'Serahan 100%' => ['Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'],
+        ];
+
         $stats = [
             'jumlah'      => Permohonan::query()->count(),
             'aktif'       => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan', 'Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
@@ -170,6 +276,13 @@ class DashboardController extends Controller
             $agencyData[] = $agencyCounts[$agencyType] ?? 0;
         }
 
+        $agencyDetails = [];
+        foreach ($agencyOrder as $agencyType) {
+            $agencyDetails[$agencyType] = $this->formatPermohonanRows(
+                $permohonanRows->filter(fn (Permohonan $permohonan) => $permohonan->kategori_syarikat === $agencyType)
+            );
+        }
+
         // Chart: pipeline funnel
         $pipeline = [
             'Permohonan'   => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'])->count(),
@@ -179,7 +292,21 @@ class DashboardController extends Controller
             'Serahan 100%' => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'])->count(),
         ];
 
-        return view('dashboard-pengarah', compact('stats', 'statusBreakdown', 'agencyLabels', 'agencyData', 'pipeline'));
+        $donutDetails = [];
+        foreach ($statusGroups as $groupLabel => $statuses) {
+            $donutDetails[$groupLabel] = $this->formatPermohonanRows(
+                $permohonanRows->filter(fn (Permohonan $permohonan) => in_array($permohonan->status, $statuses, true))
+            );
+        }
+
+        $pipelineDetails = [];
+        foreach ($pipelineStatusMap as $stageLabel => $statuses) {
+            $pipelineDetails[$stageLabel] = $this->formatPermohonanRows(
+                $permohonanRows->filter(fn (Permohonan $permohonan) => in_array($permohonan->status, $statuses, true))
+            );
+        }
+
+        return view('dashboard-pengarah', compact('stats', 'statusBreakdown', 'agencyLabels', 'agencyData', 'pipeline', 'donutDetails', 'agencyDetails', 'pipelineDetails'));
     }
 
     private function panelPenilaiDashboard(): View
@@ -226,5 +353,20 @@ class DashboardController extends Controller
             ->orderByLatestActivity()
             ->limit(10)
             ->get();
+    }
+
+    private function formatPermohonanRows(Collection $rows): array
+    {
+        return $rows
+            ->map(fn (Permohonan $permohonan) => [
+                'id' => $permohonan->id,
+                'tajuk_cadangan' => $permohonan->tajuk_cadangan ?: '-',
+                'nama_syarikat' => $permohonan->nama_syarikat ?: '-',
+                'kategori_syarikat' => $permohonan->kategori_syarikat ?: '-',
+                'status' => $permohonan->status ?: '-',
+                'updated_at' => $permohonan->updated_at?->format('d/m/Y H:i') ?? '-',
+            ])
+            ->values()
+            ->all();
     }
 }

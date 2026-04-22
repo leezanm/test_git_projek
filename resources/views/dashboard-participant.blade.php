@@ -367,7 +367,8 @@
 
             return [
                 'circle' => 'bg-green-500 text-white',
-                'icon' => '✓',
+                'icon' => null,
+                'svg_icon' => '<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>',
                 'note' => 'Selesai',
                 'noteClass' => 'text-green-600',
             ];
@@ -392,7 +393,6 @@
                     <span class="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">{{ $currentPhaseTitle }}</span>
                 </div>
                 <p class="mt-1.5 text-sm text-amber-700">{{ $currentPhaseMessage }}</p>
-                <p class="mt-2 border-t border-amber-200 pt-2 text-sm text-amber-700">Sekretariat telah memuat naik <strong>Surat Tawaran</strong> untuk permohonan anda. Sila muat turun salinan anda melalui <strong>Fasa Perjanjian</strong>.</p>
             </div>
             <button @click="show = false" class="ml-1 shrink-0 rounded-full p-1 text-amber-400 hover:bg-amber-100 hover:text-amber-600 transition-colors" title="Tutup">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -454,8 +454,12 @@
                             <div class="participant-phase-card rounded-xl border p-4 transition {{ $isCurrentPhaseCard ? 'participant-phase-card-active border-indigo-200 bg-indigo-50 shadow-sm' : 'border-slate-200 bg-white' }}">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="flex items-center gap-3">
-                                        <div class="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold {{ $indicator['circle'] }}">
-                                            {{ $indicator['icon'] }}
+                                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold {{ $indicator['circle'] }}">
+                                            @if(!empty($indicator['svg_icon']))
+                                                {!! $indicator['svg_icon'] !!}
+                                            @else
+                                                {{ $indicator['icon'] }}
+                                            @endif
                                         </div>
                                         <div>
                                             <h4 class="text-sm font-semibold text-gray-900">{{ $phase['title'] }}</h4>

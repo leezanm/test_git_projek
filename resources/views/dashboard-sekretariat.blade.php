@@ -61,35 +61,46 @@
     </div>
 
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-7">
-        <div class="xl:col-span-2 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="xl:col-span-2 flex flex-col rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm xl:h-[32rem]">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Taburan Status</p>
             <h3 class="mt-1 text-lg font-bold text-slate-900">Kerja Semasa</h3>
-            <div class="mt-6 flex items-center justify-center">
-                <div class="relative h-52 w-52">
-                    <canvas id="chart-donut-sek"></canvas>
-                    <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                        <span class="text-3xl font-bold text-slate-900">{{ $stats['baru'] + $stats['diproses'] }}</span>
-                        <span class="text-xs text-slate-500 mt-1">Kes Aktif</span>
+            <div id="donut-chart-view-sek" class="mt-6 flex flex-1 min-h-0 flex-col">
+                <div class="flex flex-1 min-h-0 items-center justify-center">
+                    <div class="relative h-52 w-52">
+                        <canvas id="chart-donut-sek"></canvas>
+                        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                            <span class="text-3xl font-bold text-slate-900">{{ $stats['baru'] + $stats['diproses'] }}</span>
+                            <span class="text-xs text-slate-500 mt-1">Kes Aktif</span>
+                        </div>
                     </div>
                 </div>
+                <div id="donut-legend-sek" class="mt-5 space-y-2"></div>
             </div>
-            <div id="donut-legend-sek" class="mt-5 space-y-2"></div>
+            <div id="donut-detail-view-sek" class="mt-6 hidden flex-1 min-h-0 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+                <div id="donut-detail-table-sek"></div>
+            </div>
         </div>
 
-        <div class="xl:col-span-5 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="xl:col-span-5 flex flex-col rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm xl:h-[32rem]">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Taburan Permohonan</p>
             <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Mengikut Jenis Agensi</h3>
-            <div class="mt-6 h-56">
+            <div id="agency-chart-view-sek" class="mt-6 flex-1 min-h-0">
                 <canvas id="chart-agency-sek"></canvas>
+            </div>
+            <div id="agency-detail-view-sek" class="mt-6 hidden flex-1 min-h-0 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+                <div id="agency-detail-table-sek"></div>
             </div>
         </div>
     </div>
 
-    <div class="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-col rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm xl:h-[28rem]">
         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Aliran Kerja</p>
         <h3 class="mt-1 text-lg font-bold text-slate-900">Status Operasi Sekretariat</h3>
-        <div class="mt-6 h-56">
+        <div id="pipeline-chart-view-sek" class="mt-6 flex-1 min-h-0">
             <canvas id="chart-pipeline-sek"></canvas>
+        </div>
+        <div id="pipeline-detail-view-sek" class="mt-6 hidden flex-1 min-h-0 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+            <div id="pipeline-detail-table-sek"></div>
         </div>
     </div>
 </div>
@@ -103,6 +114,9 @@ document.addEventListener('DOMContentLoaded', function () {
     Chart.defaults.color = '#64748b';
 
     const statusBreakdown = @json($statusBreakdown);
+    const donutDetails = @json($donutDetails);
+    const agencyDetails = @json($agencyDetails);
+    const pipelineDetails = @json($pipelineDetails);
     const statusGroups = [
         { label: 'Permohonan Baru', color: '#0ea5e9', statuses: ['Baru'] },
         { label: 'Sedang Diproses', color: '#f59e0b', statuses: ['Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'] },
@@ -123,7 +137,99 @@ document.addEventListener('DOMContentLoaded', function () {
         return item.value > 0;
     });
 
-    new Chart(document.getElementById('chart-donut-sek'), {
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    const detailViews = {
+        donut: {
+            chartViewId: 'donut-chart-view-sek',
+            detailViewId: 'donut-detail-view-sek',
+            tableContainerId: 'donut-detail-table-sek',
+        },
+        agency: {
+            chartViewId: 'agency-chart-view-sek',
+            detailViewId: 'agency-detail-view-sek',
+            tableContainerId: 'agency-detail-table-sek',
+        },
+        pipeline: {
+            chartViewId: 'pipeline-chart-view-sek',
+            detailViewId: 'pipeline-detail-view-sek',
+            tableContainerId: 'pipeline-detail-table-sek',
+        },
+    };
+
+    function showChartView(key) {
+        const config = detailViews[key];
+        if (!config) {
+            return;
+        }
+
+        const chartView = document.getElementById(config.chartViewId);
+        const detailView = document.getElementById(config.detailViewId);
+        const tableContainer = document.getElementById(config.tableContainerId);
+
+        if (chartView) {
+            chartView.classList.remove('hidden');
+        }
+        if (detailView) {
+            detailView.classList.add('hidden');
+        }
+        if (tableContainer) {
+            tableContainer.innerHTML = '';
+        }
+    }
+
+    function renderDetailTable(key, title, rows) {
+        const config = detailViews[key];
+        if (!config) {
+            return;
+        }
+
+        const chartView = document.getElementById(config.chartViewId);
+        const detailView = document.getElementById(config.detailViewId);
+        const tableContainer = document.getElementById(config.tableContainerId);
+
+        if (!detailView || !tableContainer) {
+            return;
+        }
+
+        const safeRows = Array.isArray(rows) ? rows : [];
+        const tableRows = safeRows.map(function (row) {
+            return '<tr class="border-t border-slate-200">'
+                + '<td class="px-3 py-2 text-slate-700"><a href="/permohonan/' + encodeURIComponent(row.id) + '" class="font-semibold text-blue-700 hover:underline">#' + escapeHtml(row.id) + '</a></td>'
+                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.tajuk_cadangan) + '</td>'
+                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.nama_syarikat) + '</td>'
+                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.status) + '</td>'
+                + '<td class="px-3 py-2 text-slate-500">' + escapeHtml(row.updated_at) + '</td>'
+                + '</tr>';
+        }).join('');
+
+        const bodyContent = safeRows.length > 0
+            ? '<div class="mt-3 overflow-x-auto"><table class="min-w-full text-xs"><thead><tr class="bg-slate-100 text-left text-slate-600"><th class="px-3 py-2 font-semibold">ID</th><th class="px-3 py-2 font-semibold">Tajuk Cadangan</th><th class="px-3 py-2 font-semibold">Syarikat</th><th class="px-3 py-2 font-semibold">Status</th><th class="px-3 py-2 font-semibold">Kemaskini</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>'
+            : '<p class="mt-3 text-sm text-slate-500">Tiada rekod ditemui bagi kategori ini.</p>';
+
+        tableContainer.innerHTML = '<div class="flex items-center justify-between gap-3"><button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 text-base font-semibold text-slate-700 hover:bg-slate-100" data-role="back-to-chart" aria-label="Kembali ke carta">&#8592;</button><p class="text-sm font-semibold text-slate-900">Perincian: ' + escapeHtml(title) + ' <span class="text-slate-500">(' + safeRows.length + ')</span></p></div>' + bodyContent;
+
+        if (chartView) {
+            chartView.classList.add('hidden');
+        }
+        detailView.classList.remove('hidden');
+
+        const backButton = tableContainer.querySelector('[data-role="back-to-chart"]');
+        if (backButton) {
+            backButton.addEventListener('click', function () {
+                showChartView(key);
+            });
+        }
+    }
+
+    const donutChart = new Chart(document.getElementById('chart-donut-sek'), {
         type: 'doughnut',
         data: {
             labels: donutData.map(function (item) { return item.label; }),
@@ -149,18 +255,29 @@ document.addEventListener('DOMContentLoaded', function () {
                     },
                 },
             },
+            onClick: function (_event, elements, chart) {
+                if (!elements.length) {
+                    return;
+                }
+
+                const label = chart.data.labels[elements[0].index];
+                renderDetailTable('donut', label, donutDetails[label] || []);
+            },
         },
     });
 
     const legendEl = document.getElementById('donut-legend-sek');
     donutData.forEach(function (item) {
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between text-sm';
+        row.className = 'flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-sm hover:bg-slate-50';
         row.innerHTML = '<span class="flex items-center gap-2"><span style="background:' + item.color + '" class="inline-block h-2.5 w-2.5 rounded-full shrink-0"></span><span class="text-slate-600">' + item.label + '</span></span><span class="font-semibold text-slate-900">' + item.value + '</span>';
+        row.addEventListener('click', function () {
+            renderDetailTable('donut', item.label, donutDetails[item.label] || []);
+        });
         legendEl.appendChild(row);
     });
 
-    new Chart(document.getElementById('chart-agency-sek'), {
+    const agencyChart = new Chart(document.getElementById('chart-agency-sek'), {
         type: 'bar',
         data: {
             labels: @json($agencyLabels),
@@ -191,10 +308,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 x: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.15)' }, border: { display: false } },
                 y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11, weight: '500' } } },
             },
+            onClick: function (_event, elements, chart) {
+                if (!elements.length) {
+                    return;
+                }
+
+                const label = chart.data.labels[elements[0].index];
+                renderDetailTable('agency', label, agencyDetails[label] || []);
+            },
         },
     });
 
-    new Chart(document.getElementById('chart-pipeline-sek'), {
+    const pipelineChart = new Chart(document.getElementById('chart-pipeline-sek'), {
         type: 'bar',
         data: {
             labels: @json(array_keys($pipeline)),
@@ -224,8 +349,20 @@ document.addEventListener('DOMContentLoaded', function () {
                 x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 12, weight: '500' } } },
                 y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.15)' }, border: { display: false } },
             },
+            onClick: function (_event, elements, chart) {
+                if (!elements.length) {
+                    return;
+                }
+
+                const label = chart.data.labels[elements[0].index];
+                renderDetailTable('pipeline', label, pipelineDetails[label] || []);
+            },
         },
     });
+
+    void donutChart;
+    void agencyChart;
+    void pipelineChart;
 });
 </script>
 @endsection

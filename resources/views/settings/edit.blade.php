@@ -94,9 +94,6 @@
     $securitySectionSubtitle = app()->getLocale() === 'ms'
         ? 'Masukkan kata laluan semasa dan kata laluan baharu untuk mengemas kini akses akaun anda.'
         : 'Enter your current and new passwords to update your account access.';
-    $preferencesNote = app()->getLocale() === 'ms'
-        ? 'Tema paparan dan bahasa antaramuka masih diurus terus daripada navbar seperti dalam aliran sistem semasa.'
-        : 'Theme and language preferences are still managed directly from the navbar in the current system flow.';
     $hasPasswordErrors = $errors->has('current_password') || $errors->has('new_password') || $errors->has('new_password_confirmation');
 @endphp
 
@@ -125,20 +122,6 @@
     @endif
 
     <div class="permohonan-form-wizard overflow-hidden rounded-lg bg-white shadow-lg dark:bg-gray-900 dark:text-gray-100" data-settings-tabs data-initial-panel="{{ $hasPasswordErrors ? 'security' : 'account' }}">
-        <div class="bg-gradient-to-r {{ $settingsTheme['header'] }} px-6 py-4">
-            <div class="mb-3 flex items-center justify-between gap-4">
-                <div>
-                    <h2 class="font-semibold text-white">{{ __('ui.settings') }}</h2>
-                    <p class="mt-1 text-sm {{ $settingsTheme['subText'] }}">{{ $accountSectionSubtitle }}</p>
-                </div>
-                <span class="text-sm font-medium {{ $settingsTheme['subText'] }}">
-                    {{ app()->getLocale() === 'ms' ? 'Langkah 1 dari 2' : 'Step 1 of 2' }}
-                </span>
-            </div>
-            <div class="h-2 w-full rounded-full bg-slate-900/30">
-                <div class="h-2 w-full rounded-full bg-white"></div>
-            </div>
-        </div>
 
         <div class="overflow-x-auto border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
             <div class="flex min-w-min gap-2 px-4 py-2" role="tablist" aria-label="Settings sections">
@@ -192,7 +175,6 @@
                             <p class="mt-2 text-base font-semibold text-gray-900 dark:text-white">{{ app()->getLocale() === 'ms' ? 'Kata laluan aktif' : 'Password active' }}</p>
                         </div>
                     </div>
-                    <p class="mt-4 text-sm text-gray-600 dark:text-gray-300">{{ $preferencesNote }}</p>
                 </div>
             </section>
 
@@ -225,10 +207,7 @@
                             <input id="new_password_confirmation" name="new_password_confirmation" type="password" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100">
                         </div>
                     </div>
-                    <div class="mt-8 flex flex-col gap-3 border-t border-gray-200 bg-gray-50 px-8 py-5 dark:border-gray-700 dark:bg-gray-800 sm:flex-row sm:items-center sm:justify-between">
-                        <p class="text-sm text-gray-500 dark:text-gray-400">
-                            {{ app()->getLocale() === 'ms' ? 'Gunakan susunan ini seperti modul permohonan lama: semak maklumat akaun dahulu, kemudian simpan perubahan keselamatan.' : 'Use this flow like the old application module: review account information first, then save security changes.' }}
-                        </p>
+                    <div class="mt-8 -mx-8 -mb-8 flex flex-col gap-3 border-t border-gray-200 bg-gray-50 px-8 py-5 dark:border-gray-700 dark:bg-gray-800 sm:flex-row sm:items-center sm:justify-end">
                         <button type="submit" class="rounded-lg px-6 py-2.5 font-medium text-white transition {{ $settingsTheme['button'] }}">
                             {{ __('ui.save_password') }}
                         </button>
