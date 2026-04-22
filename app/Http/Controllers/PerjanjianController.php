@@ -29,10 +29,16 @@ class PerjanjianController extends Controller
             ->sortBy(fn (PerjanjianDocument $doc) => $this->documentSortIndex($doc->document_key))
             ->values();
 
+        $canSahkanToKetuaPmo = Auth::user()?->role === 'sekretariat' && $permohonan->status === 'Semakan Perjanjian';
+        $perjanjianSecretariatSubmitted = !is_null($permohonan->perjanjian_sekretariat_submitted_at);
+
         return view('perjanjian.index', [
             'permohonan' => $permohonan,
             'documents' => $documents,
             'isStaff' => Auth::user()?->role !== 'participant',
+            'canSahkanToKetuaPmo' => $canSahkanToKetuaPmo,
+            'perjanjianSecretariatSubmitted' => $perjanjianSecretariatSubmitted,
+            'perjanjianSecretariatSubmittedAt' => $permohonan->perjanjian_sekretariat_submitted_at,
         ]);
     }
 
@@ -174,6 +180,41 @@ class PerjanjianController extends Controller
         }
 
         return back()->with('success', 'Status dokumen berjaya dikemaskini.');
+    }
+
+    public function sekretariatSahkan(Request $request, Permohonan $permohonan): RedirectResponse
+    {
+        $this->authorize('view', $permohonan);
+        $this->ensureModuleAccessAllowed($permohonan);
+
+        abort_unless(Auth::user()?->role === 'sekretariat', 403, 'Hanya sekretariat boleh menghantar pengesahan ini.');
+        abort_unless($permohonan->status === 'Semakan Perjanjian', 422, 'Tindakan tidak sah untuk status semasa.');
+
+        $documents = $permohonan->perjanjianDocuments()
+            ->whereIn('document_key', $this->definitionKeys())
+            ->get();
+
+        $participantDocs = $documents->where('required_uploader', 'participant');
+
+        if (!$participantDocs->every(fn (PerjanjianDocument $doc) => $doc->verification_status === 'lulus')) {
+            return back()->with('error', 'Semua dokumen peserta mesti disahkan Lulus sebelum menghantar kepada Ketua PMO.');
+        }
+
+        $permohonan->update([
+            'perjanjian_sekretariat_submitted_at' => now(),
+            'status' => 'Menunggu Surat Tawaran MKN',
+        ]);
+
+        StatusHistory::create([
+            'permohonan_id' => $permohonan->id,
+            'old_status' => 'Semakan Perjanjian',
+            'new_status' => 'Menunggu Surat Tawaran MKN',
+            'changed_by' => Auth::id(),
+            'notes' => 'Sekretariat telah mengesahkan semua dokumen perjanjian dan menghantar kepada Ketua PMO.',
+            'created_at' => now(),
+        ]);
+
+        return back()->with('success', 'Pengesahan dokumen perjanjian berjaya dihantar kepada Ketua PMO.');
     }
 
     public function pengesahanKetuaPmo(Request $request, Permohonan $permohonan): RedirectResponse
@@ -478,8 +519,10 @@ class PerjanjianController extends Controller
 
     private function statsPayload(Permohonan $permohonan): array
     {
-        $documents = $permohonan->perjanjianDocuments
-            ->whereIn('document_key', $this->definitionKeys());
+        // Use explicit query to ensure fresh data instead of relying on cached relationship
+        $documents = $permohonan->perjanjianDocuments()
+            ->whereIn('document_key', $this->definitionKeys())
+            ->get();
         $participantDocs = $documents->where('required_uploader', 'participant');
         $participantUploaded = $participantDocs->filter(fn (PerjanjianDocument $doc) => $doc->hasUpload())->count();
         $participantTotal = $participantDocs->count();

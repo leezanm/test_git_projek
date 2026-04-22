@@ -524,15 +524,6 @@
                     </div>
                 </div>
 
-                <label class="block bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 cursor-pointer hover:bg-blue-100 transition">
-                    <div class="flex items-start">
-                        <input type="checkbox" name="pernyataan_kebenaran" value="1" required {{ ! $canEditApplication ? 'disabled' : '' }} class="w-4 h-4 text-blue-600 mt-1 flex-shrink-0">
-                        <p class="text-sm text-blue-900 ml-3">
-                            <strong>Pernyataan Kebenaran:</strong> Saya mengakui mengesahkan bahawa semua maklumat yang diberikan adalah benar. Saya bersetuju untuk mematuhi semua syarat dan peraturan yang ditetapkan oleh pihak PTPKM ke atas penerima geran ini.
-                        </p>
-                    </div>
-                </label>
-
                 <div class="mb-6">
                     <label for="tandatangan_digital" class="block text-sm font-medium text-gray-700 mb-2">Imej Cop Syarikat</label>
                     @php
@@ -566,6 +557,15 @@
                     </div>
                     <p class="text-xs text-gray-500 mt-1">Pilih fail baharu jika anda ingin menggantikan cop syarikat sedia ada.</p>
                 </div>
+
+                <label class="block bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 cursor-pointer hover:bg-blue-100 transition">
+                    <div class="flex items-start">
+                        <input type="checkbox" name="pernyataan_kebenaran" value="1" required {{ ! $canEditApplication ? 'disabled' : '' }} class="w-4 h-4 text-blue-600 mt-1 flex-shrink-0">
+                        <p class="text-sm text-blue-900 ml-3">
+                            <strong>Pernyataan Kebenaran:</strong> Saya mengakui mengesahkan bahawa semua maklumat yang diberikan adalah benar. Saya bersetuju untuk mematuhi semua syarat dan peraturan yang ditetapkan oleh pihak PTPKM ke atas penerima geran ini.
+                        </p>
+                    </div>
+                </label>
 
 
 
@@ -733,8 +733,15 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             if (statusPill) {
-                statusPill.textContent = 'Fail dipilih';
-                statusPill.className = 'supporting-doc-soft-pill inline-flex items-center rounded-full px-3 py-1';
+                const now = new Date();
+                const day = String(now.getDate()).padStart(2, '0');
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const year = now.getFullYear();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+
+                statusPill.textContent = 'Dimuat naik: ' + day + '/' + month + '/' + year + ' ' + hours + ':' + minutes;
+                statusPill.className = 'mt-1 text-sm text-slate-500';
             }
 
             updateSupportingDocumentsProgress();

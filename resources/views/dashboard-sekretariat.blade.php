@@ -47,12 +47,6 @@
             <p class="mt-2 text-sm {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'text-rose-700' : 'text-slate-500' }}">Permohonan diluluskan Ketua PMO — muat naik surat tawaran untuk aktifkan fasa perjanjian.</p>
             <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'text-rose-700' : 'text-slate-400' }}">{{ $requiresSekretariatAction['menunggu_tawaran'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
         </a>
-        <a href="{{ $requiresSekretariatAction['baru'] ? route('permohonan.index', ['status_group' => 'baru']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['baru'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['baru'] ? 'active' : 'idle' }}" data-action-tone="amber" class="dashboard-stat-card sek-action-card block rounded-[24px] border p-5 shadow-sm transition {{ $requiresSekretariatAction['baru'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['baru'] ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white' }}">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresSekretariatAction['baru'] ? 'text-amber-700' : 'text-slate-500' }}">Permohonan Baru</p>
-            <p class="mt-3 text-3xl font-bold {{ $requiresSekretariatAction['baru'] ? 'text-amber-900' : 'text-slate-900' }}">{{ $stats['baru'] }}</p>
-            <p class="mt-2 text-sm {{ $requiresSekretariatAction['baru'] ? 'text-amber-700' : 'text-slate-500' }}">Rekod yang baru masuk dan perlukan semakan awal.</p>
-            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresSekretariatAction['baru'] ? 'text-amber-700' : 'text-slate-400' }}">{{ $requiresSekretariatAction['baru'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
-        </a>
         <a href="{{ $requiresSekretariatAction['diproses'] ? route('permohonan.index', ['status_group' => 'sedang_diproses']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['diproses'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['diproses'] ? 'active' : 'idle' }}" data-action-tone="amber" class="dashboard-stat-card sek-action-card block rounded-[24px] border p-5 shadow-sm transition {{ $requiresSekretariatAction['diproses'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['diproses'] ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white' }}">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresSekretariatAction['diproses'] ? 'text-amber-700' : 'text-slate-500' }}">Sedang Diproses</p>
             <p class="mt-3 text-3xl font-bold {{ $requiresSekretariatAction['diproses'] ? 'text-amber-900' : 'text-slate-900' }}">{{ $stats['diproses'] }}</p>
@@ -128,6 +122,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const agencyDetails = @json($agencyDetails);
     const pipelineDetails = @json($pipelineDetails);
     const statusGroups = [
+        { label: 'Draf Peserta', color: '#94a3b8', statuses: ['Draf'] },
         { label: 'Permohonan Baru', color: '#0ea5e9', statuses: ['Baru'] },
         { label: 'Sedang Diproses', color: '#f59e0b', statuses: ['Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'] },
         { label: 'Dokumen Perjanjian', color: '#6366f1', statuses: ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Selesai Perjanjian'] },
@@ -336,7 +331,7 @@ document.addEventListener('DOMContentLoaded', function () {
             datasets: [{
                 label: 'Permohonan',
                 data: @json(array_values($pipeline)),
-                backgroundColor: ['#0ea5e9', '#f59e0b', '#6366f1', '#14b8a6', '#f43f5e'],
+                backgroundColor: ['#94a3b8', '#0ea5e9', '#f59e0b', '#6366f1', '#14b8a6', '#f43f5e'],
                 borderRadius: 10,
                 borderSkipped: false,
                 barThickness: 40,

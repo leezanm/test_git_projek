@@ -112,6 +112,10 @@ class PermohonanController extends Controller
             $query->where('user_id', Auth::id());
         }
 
+        if (in_array(Auth::user()?->role, ['sekretariat', 'ketua_pmo', 'pengarah'], true)) {
+            $query->where('status', '!=', 'Draf');
+        }
+
         $activeFilterKey = request()->string('status_group')->toString();
         if ($activeFilterKey !== '' && isset($filterGroups[$activeFilterKey])) {
             $query->whereIn('status', $filterGroups[$activeFilterKey]['statuses']);

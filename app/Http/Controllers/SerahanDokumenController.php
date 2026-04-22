@@ -128,7 +128,7 @@ class SerahanDokumenController extends Controller
 		return back()->with('success', 'Dokumen berjaya dimuat naik.');
 	}
 
-	public function verifyDocument(Request $request, Permohonan $permohonan, SerahanDocument $document): RedirectResponse
+	public function verifyDocument(Request $request, Permohonan $permohonan, SerahanDocument $document): RedirectResponse|JsonResponse
 	{
 		$this->authorize('view', $permohonan);
 		$this->ensureModuleAccessAllowed($permohonan);
@@ -137,15 +137,27 @@ class SerahanDokumenController extends Controller
 		$role = Auth::user()?->role;
 
 		if ($role !== 'sekretariat') {
-			return back()->with('error', 'Hanya sekretariat boleh mengesahkan dokumen serahan.');
+			$message = 'Hanya sekretariat boleh mengesahkan dokumen serahan.';
+			if ($request->expectsJson()) {
+				return response()->json(['message' => $message], 403);
+			}
+			return back()->with('error', $message);
 		}
 
 		if (!$document->hasUpload()) {
-			return back()->with('error', 'Dokumen belum dimuat naik.');
+			$message = 'Dokumen belum dimuat naik.';
+			if ($request->expectsJson()) {
+				return response()->json(['message' => $message], 422);
+			}
+			return back()->with('error', $message);
 		}
 
 		if (is_null($this->milestoneSubmittedAt($permohonan, $document->milestone))) {
-			return back()->with('error', 'Dokumen belum dihantar secara rasmi oleh peserta.');
+			$message = 'Dokumen belum dihantar secara rasmi oleh peserta.';
+			if ($request->expectsJson()) {
+				return response()->json(['message' => $message], 422);
+			}
+			return back()->with('error', $message);
 		}
 
 		$validated = $request->validate([
@@ -154,7 +166,11 @@ class SerahanDokumenController extends Controller
 		]);
 
 		if ($validated['action'] === 'tolak' && empty(trim((string) ($validated['verification_note'] ?? '')))) {
-			return back()->with('error', 'Catatan penolakan wajib diisi apabila dokumen ditolak.');
+			$message = 'Catatan penolakan wajib diisi apabila dokumen ditolak.';
+			if ($request->expectsJson()) {
+				return response()->json(['message' => $message], 422);
+			}
+			return back()->with('error', $message);
 		}
 
 		$document->update([
@@ -164,7 +180,21 @@ class SerahanDokumenController extends Controller
 			'verified_by' => Auth::id(),
 		]);
 
-		$this->syncPermohonanStatus($permohonan->fresh('serahanDocuments'));
+		$permohonan = $permohonan->fresh('serahanDocuments');
+
+		$this->syncPermohonanStatus($permohonan);
+
+		if ($request->expectsJson()) {
+			$document = $document->fresh();
+			$permohonan = $permohonan->fresh('serahanDocuments');
+			$currentMilestone = $this->resolveCurrentMilestone($permohonan);
+
+			return response()->json([
+				'message' => 'Status dokumen berjaya dikemaskini.',
+				'document' => $this->documentPayload($permohonan, $document),
+				'stats' => $this->statsPayload($permohonan, $currentMilestone),
+			]);
+		}
 
 		return back()->with('success', 'Status dokumen berjaya dikemaskini.');
 	}
@@ -579,9 +609,11 @@ class SerahanDokumenController extends Controller
 
 	private function statsPayload(Permohonan $permohonan, int $milestone): array
 	{
-		$documents = $permohonan->serahanDocuments
+		// Use explicit query to ensure fresh data instead of relying on cached relationship
+		$documents = $permohonan->serahanDocuments()
 			->whereIn('document_key', $this->definitionKeys())
-			->where('milestone', $milestone);
+			->where('milestone', $milestone)
+			->get();
 
 		$participantDocs = $documents->where('required_uploader', 'participant');
 		$participantUploaded = $participantDocs->filter(fn (SerahanDocument $doc) => $doc->hasUpload())->count();

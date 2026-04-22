@@ -107,6 +107,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const pipelineDetails = @json($pipelineDetails);
 
     const statusGroups = [
+        { label: 'Draf Peserta',  color: '#94a3b8', statuses: ['Draf'] },
         { label: 'Dalam Semakan',  color: '#f59e0b', statuses: ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'] },
         { label: 'Diluluskan',     color: '#14b8a6', statuses: ['Diluluskan'] },
         { label: 'Fasa Perjanjian',color: '#6366f1', statuses: ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'] },
@@ -303,7 +304,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ── Bar: Pipeline ───────────────────────────────────────────────
     const pipelineLabels = @json(array_keys($pipeline));
     const pipelineData   = @json(array_values($pipeline));
-    const pipelineColors = ['#6366f1', '#14b8a6', '#8b5cf6', '#f59e0b', '#059669'];
+    const pipelineColors = ['#94a3b8', '#6366f1', '#14b8a6', '#8b5cf6', '#f59e0b', '#059669'];
 
     const pipelineChart = new Chart(document.getElementById('chart-pipeline'), {
         type: 'bar',

@@ -94,6 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const agencyDetails = @json($agencyDetails);
     const pipelineDetails = @json($pipelineDetails);
     const statusGroups = [
+        { label: 'Draf Peserta', color: '#94a3b8', statuses: ['Draf'] },
         { label: 'Menunggu Keputusan', color: '#e11d48', statuses: ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'] },
         { label: 'Surat Tawaran', color: '#d946ef', statuses: ['Menunggu Surat Tawaran'] },
         { label: 'Fasa Perjanjian', color: '#a855f7', statuses: ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'] },
@@ -308,7 +309,7 @@ document.addEventListener('DOMContentLoaded', function () {
             datasets: [{
                 label: 'Permohonan',
                 data: @json(array_values($pipeline)),
-                backgroundColor: ['#e11d48', '#d946ef', '#a855f7', '#fb923c', '#10b981'],
+                backgroundColor: ['#94a3b8', '#e11d48', '#d946ef', '#a855f7', '#fb923c', '#10b981'],
                 borderRadius: 10,
                 borderSkipped: false,
                 barThickness: 40,

@@ -133,6 +133,7 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         Route::post('permohonan/{permohonan}/perjanjian/upload/{document}', [PerjanjianController::class, 'uploadDocument'])->name('perjanjian.upload');
         Route::post('permohonan/{permohonan}/perjanjian/submit', [PerjanjianController::class, 'submitParticipantDocuments'])->name('perjanjian.submit');
         Route::patch('permohonan/{permohonan}/perjanjian/verify/{document}', [PerjanjianController::class, 'verifyDocument'])->name('perjanjian.verify');
+        Route::post('permohonan/{permohonan}/perjanjian/sekretariat-sahkan', [PerjanjianController::class, 'sekretariatSahkan'])->name('perjanjian.sekretariat-sahkan');
         Route::patch('permohonan/{permohonan}/perjanjian/pengesahan', [PerjanjianController::class, 'pengesahanKetuaPmo'])->name('perjanjian.pengesahan');
         Route::get('permohonan/{permohonan}/perjanjian/dokumen/{document}', [PerjanjianController::class, 'downloadUploaded'])->name('perjanjian.document.download');
         Route::get('permohonan/{permohonan}/perjanjian/dokumen/{document}/preview', [PerjanjianController::class, 'previewUploaded'])->name('perjanjian.document.preview');

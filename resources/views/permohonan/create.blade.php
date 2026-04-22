@@ -452,15 +452,6 @@
             <div id="pengesahan" class="tab-content hidden">
                 <h2 class="text-2xl font-bold text-gray-900 mb-6">Perakuan dan Pengesahan</h2>
 
-                <label class="block bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 cursor-pointer hover:bg-blue-100 transition">
-                    <div class="flex items-start">
-                        <input type="checkbox" name="pernyataan_kebenaran" value="1" required class="w-4 h-4 text-blue-600 mt-1 flex-shrink-0">
-                        <p class="text-sm text-blue-900 ml-3">
-                            <strong>Pernyataan Kebenaran:</strong> Saya mengakui mengesahkan bahawa semua maklumat yang diberikan adalah benar. Saya bersetuju untuk mematuhi semua syarat dan peraturan yang ditetapkan oleh pihak PTPKM ke atas penerima geran ini.
-                        </p>
-                    </div>
-                </label>
-
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
                         <label for="nama_penandatangan" class="block text-sm font-medium text-gray-700 mb-2">Nama Penuh *</label>
@@ -476,6 +467,15 @@
                     <label for="tandatangan_digital" class="block text-sm font-medium text-gray-700 mb-2">Imej Cop Syarikat</label>
                     <input type="file" id="tandatangan_digital" name="tandatangan_digital" accept="image/*" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                 </div>
+
+                <label class="block bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 cursor-pointer hover:bg-blue-100 transition">
+                    <div class="flex items-start">
+                        <input type="checkbox" name="pernyataan_kebenaran" value="1" required class="w-4 h-4 text-blue-600 mt-1 flex-shrink-0">
+                        <p class="text-sm text-blue-900 ml-3">
+                            <strong>Pernyataan Kebenaran:</strong> Saya mengakui mengesahkan bahawa semua maklumat yang diberikan adalah benar. Saya bersetuju untuk mematuhi semua syarat dan peraturan yang ditetapkan oleh pihak PTPKM ke atas penerima geran ini.
+                        </p>
+                    </div>
+                </label>
 
                 <p class="text-xs text-gray-600 mt-2">Kami akan memastikan semua data yang dikemukakan disimpan dengan selamat dan dilindungi.</p>
             </div>
@@ -610,8 +610,15 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             if (statusPill) {
-                statusPill.textContent = 'Fail dipilih';
-                statusPill.className = 'supporting-doc-soft-pill inline-flex items-center rounded-full px-3 py-1';
+                const now = new Date();
+                const day = String(now.getDate()).padStart(2, '0');
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const year = now.getFullYear();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+
+                statusPill.textContent = 'Dimuat naik: ' + day + '/' + month + '/' + year + ' ' + hours + ':' + minutes;
+                statusPill.className = 'mt-1 text-sm text-slate-500';
             }
 
             updateSupportingDocumentsProgress();

@@ -87,13 +87,12 @@
     }
 
     .serahan-view-button {
-        border: 1px solid #cbd5e1;
-        background-color: #ffffff;
-        color: #334155;
+        background-color: rgba(37, 99, 235, 0.08);
+        color: #2563eb;
     }
 
     .serahan-view-button:hover {
-        background-color: #f8fafc;
+        background-color: rgba(37, 99, 235, 0.14);
     }
 
     .serahan-download-button {
@@ -226,13 +225,12 @@
     }
 
     body[data-theme='dark'] .serahan-view-button {
-        border-color: #475569;
-        background-color: rgba(15, 23, 42, 0.7);
-        color: #e2e8f0;
+        background-color: rgba(59, 130, 246, 0.18);
+        color: #bfdbfe;
     }
 
     body[data-theme='dark'] .serahan-view-button:hover {
-        background-color: rgba(30, 41, 59, 0.9);
+        background-color: rgba(59, 130, 246, 0.24);
     }
 </style>
 @endsection
@@ -548,11 +546,11 @@
                                         @elseif (!$isStaff && $doc->verification_status === 'tolak')
                                             <span class="inline-flex rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700">Perlu Pembetulan</span>
                                         @elseif ($doc->verification_status === 'lulus')
-                                            <span class="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Lulus</span>
+                                            <span class="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Sedia Dilihat</span>
                                         @elseif ($doc->verification_status === 'tolak')
                                             <span class="inline-flex rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700">Ditolak</span>
                                         @else
-                                            <span class="inline-flex rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-700">Dalam Semakan</span>
+                                            <span class="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Sedia Dilihat</span>
                                         @endif
                                     </div>
 
@@ -564,7 +562,8 @@
 
                                     <div data-role="uploaded-actions" class="contents">
                                         @if ($doc->uploaded_file_path)
-                                            <a target="_blank" href="{{ route('serahan.document.preview', [$permohonan->id, $doc->id]) }}" class="serahan-view-button inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">
+                                            <a target="_blank" href="{{ route('serahan.document.preview', [$permohonan->id, $doc->id]) }}" class="serahan-view-button inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold transition">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                                 Lihat
                                             </a>
                                             <a href="{{ route('serahan.document.download', [$permohonan->id, $doc->id]) }}" class="serahan-download-button inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">
@@ -606,13 +605,13 @@
                             @endif
 
                             @if (($canVerifySerahan ?? false) && $doc->uploaded_file_path && !in_array($doc->verification_status, ['lulus', 'tolak'], true))
-                                <form action="{{ route('serahan.verify', [$permohonan->id, $doc->id]) }}" method="POST" class="js-verification-form mt-4 space-y-2 border-t pt-4">
+                                <form action="{{ route('serahan.verify', [$permohonan->id, $doc->id]) }}" method="POST" class="js-verification-form mt-4 space-y-3 border-t pt-4">
                                     @csrf
-                                    @method('PATCH')
                                     <textarea name="verification_note" rows="2" placeholder="Catatan (wajib jika tolak)" class="w-full text-xs border border-gray-300 rounded p-2"></textarea>
+                                    <p data-role="verification-feedback" class="text-sm font-medium hidden"></p>
                                     <div class="grid grid-cols-2 gap-2">
-                                        <button type="submit" name="action" value="lulus" class="px-2 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 text-xs">Lulus</button>
-                                        <button type="submit" name="action" value="tolak" class="px-2 py-2 bg-red-600 text-white rounded hover:bg-red-700 text-xs">Tolak</button>
+                                        <button type="submit" name="action" value="lulus" class="px-2 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 text-xs font-medium">Lulus</button>
+                                        <button type="submit" name="action" value="tolak" class="px-2 py-2 bg-red-600 text-white rounded hover:bg-red-700 text-xs font-medium">Tolak</button>
                                     </div>
                                 </form>
                             @endif
@@ -697,7 +696,7 @@
             perlu_pembetulan: 'bg-red-100 text-red-700',
             lulus: 'bg-emerald-100 text-emerald-700',
             tolak: 'bg-red-100 text-red-700',
-            menunggu: 'bg-amber-100 text-amber-700',
+            menunggu: 'bg-emerald-100 text-emerald-700',
         };
 
         function escapeHtml(value) {
@@ -725,7 +724,8 @@
 
         function renderStatusBadge(statusKey, statusLabel) {
             const style = statusStyles[statusKey] || statusStyles.belum_muat_naik;
-            return '<span class="inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ' + style + '">' + escapeHtml(statusLabel) + '</span>';
+            const normalizedLabel = ['lulus', 'menunggu'].includes(statusKey) ? 'Sedia Dilihat' : statusLabel;
+            return '<span class="inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ' + style + '">' + escapeHtml(normalizedLabel) + '</span>';
         }
 
         function renderUploadedActions(documentData) {
@@ -736,7 +736,7 @@
             const links = [];
 
             if (documentData.preview_url) {
-                links.push('<a target="_blank" href="' + escapeHtml(documentData.preview_url) + '" class="serahan-view-button inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition">Lihat</a>');
+                links.push('<a target="_blank" href="' + escapeHtml(documentData.preview_url) + '" class="serahan-view-button inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold transition"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>Lihat</a>');
             }
 
             if (documentData.download_url) {
@@ -956,10 +956,73 @@
         });
 
         document.querySelectorAll('.js-verification-form').forEach(function (form) {
-            form.addEventListener('submit', function () {
-                sessionStorage.setItem(verificationScrollKey, String(window.scrollY || window.pageYOffset || 0));
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                verifyDocument(form, event.submitter);
             });
         });
     });
+
+    async function verifyDocument(form, submitter) {
+        const card = form.closest('[data-document-card]');
+        const feedback = form.querySelector('[data-role="verification-feedback"]');
+        const buttons = Array.from(form.querySelectorAll('button[type="submit"]'));
+        const formData = new FormData(form);
+        const requestUrl = form.getAttribute('action') || form.action;
+
+        if (!card || !submitter) {
+            return;
+        }
+
+        formData.set('action', submitter.value);
+
+        buttons.forEach(function (button) {
+            button.disabled = true;
+        });
+
+        if (feedback) {
+            feedback.textContent = 'Sedang menyimpan semakan...';
+            feedback.className = 'text-sm font-medium text-sky-700';
+            feedback.classList.remove('hidden');
+        }
+
+        try {
+            const response = await fetch(requestUrl, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            const payload = await response.json().catch(function () {
+                return {};
+            });
+
+            if (!response.ok) {
+                const validationError = payload.errors
+                    ? Object.values(payload.errors).flat().join(' ')
+                    : null;
+                throw new Error(validationError || payload.message || 'Semakan dokumen gagal disimpan.');
+            }
+
+            updateDocumentCard(card, payload.document);
+            updateStats(payload.stats);
+            showAlert('success', payload.message || 'Status dokumen berjaya dikemaskini.');
+        } catch (error) {
+            if (feedback) {
+                feedback.textContent = error.message || 'Semakan dokumen gagal disimpan.';
+                feedback.className = 'text-sm font-medium text-red-700';
+                feedback.classList.remove('hidden');
+            }
+
+            showAlert('error', error.message || 'Semakan dokumen gagal disimpan.');
+        } finally {
+            buttons.forEach(function (button) {
+                button.disabled = false;
+            });
+        }
+    }
 </script>
 @endsection

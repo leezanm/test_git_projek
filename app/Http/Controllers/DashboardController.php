@@ -68,6 +68,7 @@ class DashboardController extends Controller
             ->get();
 
         $statusGroups = [
+            'Draf Peserta' => ['Draf'],
             'Permohonan Baru' => ['Baru'],
             'Sedang Diproses' => ['Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'],
             'Dokumen Perjanjian' => ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Selesai Perjanjian'],
@@ -76,6 +77,7 @@ class DashboardController extends Controller
         ];
 
         $pipelineStatusMap = [
+            'Draf' => ['Draf'],
             'Baru' => ['Baru'],
             'Diproses' => ['Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'],
             'Perjanjian' => ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'],
@@ -120,6 +122,7 @@ class DashboardController extends Controller
         }
 
         $pipeline = [
+            'Draf' => Permohonan::query()->where('status', 'Draf')->count(),
             'Baru' => Permohonan::query()->where('status', 'Baru')->count(),
             'Diproses' => Permohonan::query()->whereIn('status', ['Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'])->count(),
             'Perjanjian' => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'])->count(),
@@ -152,6 +155,7 @@ class DashboardController extends Controller
             ->get();
 
         $statusGroups = [
+            'Draf Peserta' => ['Draf'],
             'Menunggu Keputusan' => ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'],
             'Surat Tawaran' => ['Menunggu Surat Tawaran'],
             'Fasa Perjanjian' => ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'],
@@ -160,6 +164,7 @@ class DashboardController extends Controller
         ];
 
         $pipelineStatusMap = [
+            'Draf' => ['Draf'],
             'Keputusan PMO' => ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'],
             'Surat Tawaran' => ['Menunggu Surat Tawaran'],
             'Perjanjian' => ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'],
@@ -201,6 +206,7 @@ class DashboardController extends Controller
         }
 
         $pipeline = [
+            'Draf' => Permohonan::query()->where('status', 'Draf')->count(),
             'Keputusan PMO' => Permohonan::query()->whereIn('status', ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
             'Surat Tawaran' => Permohonan::query()->where('status', 'Menunggu Surat Tawaran')->count(),
             'Perjanjian' => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'])->count(),
@@ -233,6 +239,7 @@ class DashboardController extends Controller
             ->get();
 
         $statusGroups = [
+            'Draf Peserta' => ['Draf'],
             'Dalam Semakan' => ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'],
             'Diluluskan' => ['Diluluskan'],
             'Fasa Perjanjian' => ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'],
@@ -241,6 +248,7 @@ class DashboardController extends Controller
         ];
 
         $pipelineStatusMap = [
+            'Draf' => ['Draf'],
             'Permohonan' => ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'],
             'Diluluskan' => ['Diluluskan'],
             'Perjanjian' => ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'],
@@ -250,7 +258,7 @@ class DashboardController extends Controller
 
         $stats = [
             'jumlah'      => Permohonan::query()->count(),
-            'aktif'       => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan', 'Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
+            'aktif'       => Permohonan::query()->whereIn('status', ['Draf', 'Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan', 'Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN', 'Semakan Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Semakan Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Semakan Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
             'diluluskan'  => Permohonan::query()->where('status', 'Diluluskan')->count(),
             'selesai'     => Permohonan::query()->whereIn('status', ['Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
         ];
@@ -286,6 +294,7 @@ class DashboardController extends Controller
 
         // Chart: pipeline funnel
         $pipeline = [
+            'Draf'         => Permohonan::query()->where('status', 'Draf')->count(),
             'Permohonan'   => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Menunggu Pengesahan', 'Menunggu Kelulusan'])->count(),
             'Diluluskan'   => Permohonan::query()->where('status', 'Diluluskan')->count(),
             'Perjanjian'   => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Perjanjian', 'Menunggu Surat Tawaran MKN', 'Menunggu Surat Tawaran', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'])->count(),
