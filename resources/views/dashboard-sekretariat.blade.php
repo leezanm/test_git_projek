@@ -13,6 +13,7 @@
         'menunggu_tawaran' => $stats['menunggu_tawaran'] > 0,
         'baru' => $stats['baru'] > 0,
         'diproses' => $stats['diproses'] > 0,
+        'semakan_serahan' => $stats['semakan_serahan'] > 0,
     ];
 @endphp
 
@@ -58,9 +59,18 @@
             <p class="mt-2 text-sm {{ $requiresSekretariatAction['diproses'] ? 'text-amber-700' : 'text-slate-500' }}">Permohonan yang sedang bergerak dalam aliran semakan.</p>
             <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresSekretariatAction['diproses'] ? 'text-amber-700' : 'text-slate-400' }}">{{ $requiresSekretariatAction['diproses'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
         </a>
+        <a href="{{ $requiresSekretariatAction['semakan_serahan'] ? route('permohonan.index', ['status_group' => 'serahan_semakan']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['semakan_serahan'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['semakan_serahan'] ? 'active' : 'idle' }}" data-action-tone="indigo" class="dashboard-stat-card sek-action-card block rounded-[24px] border-2 p-5 shadow-sm transition {{ $requiresSekretariatAction['semakan_serahan'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['semakan_serahan'] ? 'border-indigo-300 bg-indigo-50' : 'border-slate-200 bg-white' }}">
+            <div class="flex items-start justify-between">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresSekretariatAction['semakan_serahan'] ? 'text-indigo-700' : 'text-slate-500' }}">Semakan Dokumen Serahan</p>
+                <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold {{ $requiresSekretariatAction['semakan_serahan'] ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700' }}">{{ $stats['semakan_serahan'] }}</span>
+            </div>
+            <p class="mt-3 text-3xl font-bold {{ $requiresSekretariatAction['semakan_serahan'] ? 'text-indigo-900' : 'text-slate-900' }}">{{ $stats['semakan_serahan'] }}</p>
+            <p class="mt-2 text-sm {{ $requiresSekretariatAction['semakan_serahan'] ? 'text-indigo-700' : 'text-slate-500' }}">Peserta telah menghantar dokumen serahan milestone — perlu semakan sekretariat.</p>
+            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresSekretariatAction['semakan_serahan'] ? 'text-indigo-700' : 'text-slate-400' }}">{{ $requiresSekretariatAction['semakan_serahan'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
+        </a>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 xl:grid-cols-7">
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-5">
         <div class="xl:col-span-2 flex flex-col rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm xl:h-[32rem]">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Taburan Status</p>
             <h3 class="mt-1 text-lg font-bold text-slate-900">Kerja Semasa</h3>
@@ -81,7 +91,7 @@
             </div>
         </div>
 
-        <div class="xl:col-span-5 flex flex-col rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm xl:h-[32rem]">
+        <div class="xl:col-span-3 flex flex-col rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm xl:h-[32rem]">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Taburan Permohonan</p>
             <h3 class="mt-1 text-lg font-bold text-slate-900">Permohonan Mengikut Jenis Agensi</h3>
             <div id="agency-chart-view-sek" class="mt-6 flex-1 min-h-0">

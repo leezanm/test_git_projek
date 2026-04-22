@@ -256,16 +256,32 @@
     $participantSubmitted = !is_null($participantSubmittedAt);
 
     $uploadedCount = $documents->filter(fn ($doc) => $doc->hasUpload())->count();
-    $verifiedCount = $documents->where('verification_status', 'lulus')->count();
-    $rejectedCount = $documents->where('verification_status', 'tolak')->count();
 
     $progressPercent = $participantTotal > 0 ? round(($participantUploaded / $participantTotal) * 100) : 0;
+    $sekretariatSubmitted = !is_null($sekretariatSubmittedAt ?? null);
+
+    $allParticipantLulus = $participantTotal > 0 && $participantDocs->every(fn ($doc) => $doc->verification_status === 'lulus');
+
+    $canSahkanToKetuaPmo = auth()->user()?->role === 'sekretariat'
+        && $isInteractiveMilestone
+        && $participantSubmitted
+        && $allParticipantLulus;
+
     $canApproveSerahan = auth()->user()?->role === 'ketua_pmo'
         && $isInteractiveMilestone
         && $permohonan->status === ($currentMilestone === 100 ? 'Semakan Serahan 100%' : 'Semakan Serahan 50%')
         && $participantSubmitted
+        && $sekretariatSubmitted
         && $participantDocs->every(fn ($doc) => $doc->verification_status === 'lulus');
+
     $isSerahanCorrection = in_array($permohonan->status, ['Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'], true);
+    $hasRejectedParticipantDoc = $participantDocs->contains(fn ($doc) => $doc->verification_status === 'tolak');
+    $showParticipantCorrectionState = !$isStaff && $isSerahanCorrection && !$hasRejectedParticipantDoc;
+    $participantSubmissionFinalized = $participantSubmitted && !$isSerahanCorrection;
+    $showParticipantSubmitForm = !$participantSubmissionFinalized;
+
+    $verifiedCount = $showParticipantCorrectionState ? 0 : $documents->where('verification_status', 'lulus')->count();
+    $rejectedCount = $showParticipantCorrectionState ? $participantTotal : $documents->where('verification_status', 'tolak')->count();
 
     $rolePalette = match (auth()->user()?->role) {
         'admin' => [
@@ -362,7 +378,7 @@
             </div>
         @endif
 
-        @if ($isSerahanCorrection && $permohonan->catatan_penolakan)
+        @if ($showParticipantCorrectionState && $permohonan->catatan_penolakan)
             <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 shadow-sm">
                 <p class="text-sm font-semibold">Serahan perlu pembetulan</p>
                 <p class="mt-1 text-sm">{{ $permohonan->catatan_penolakan }}</p>
@@ -379,6 +395,34 @@
                     <button type="button" onclick="document.getElementById('modal-serahan-pengesahan').classList.remove('hidden')" class="serahan-role-action inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold text-white transition">
                         Kemaskini Kelulusan
                     </button>
+                </div>
+            </div>
+        @endif
+
+        @if ($canSahkanToKetuaPmo)
+            <div class="rounded-[26px] border {{ $sekretariatSubmitted ? 'border-emerald-200 bg-emerald-50' : 'border-teal-200 bg-teal-50' }} p-5 shadow-sm">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $sekretariatSubmitted ? 'text-emerald-700' : 'text-teal-700' }}">Pengesahan Sekretariat ke Ketua PMO</p>
+                        @if ($sekretariatSubmitted)
+                            <p class="mt-2 text-sm text-emerald-800">Pengesahan telah dihantar kepada Ketua PMO pada <strong>{{ ($sekretariatSubmittedAt ?? null)?->format('d/m/Y H:i') }}</strong>. Ketua PMO kini boleh membuat keputusan.</p>
+                        @else
+                            <p class="mt-2 text-sm text-teal-800">Semua dokumen milestone {{ $currentMilestone }}% telah disahkan Lulus. Hantar pengesahan kepada Ketua PMO untuk mendapatkan kelulusan muktamad.</p>
+                        @endif
+                    </div>
+                    @if (!$sekretariatSubmitted)
+                        <form action="{{ route('serahan.sekretariat-sahkan', $permohonan->id) }}" method="POST" class="shrink-0">
+                            @csrf
+                            <button type="submit" class="serahan-role-action inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold text-white transition">
+                                Sahkan &amp; Hantar ke Ketua PMO
+                            </button>
+                        </form>
+                    @else
+                        <span class="inline-flex items-center gap-2 rounded-2xl bg-emerald-100 px-4 py-2.5 text-sm font-semibold text-emerald-800">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            Telah Dihantar
+                        </span>
+                    @endif
                 </div>
             </div>
         @endif
@@ -436,7 +480,7 @@
                                 <p class="serahan-section-label text-xs font-semibold uppercase tracking-[0.2em]">Progress Milestone {{ $currentMilestone }}%</p>
                                 <p id="participant-progress-summary" class="mt-2 text-2xl font-bold text-slate-900">{{ $participantUploaded }}/{{ $participantTotal }} dokumen lengkap</p>
                             </div>
-                            <div class="serahan-progress-pill inline-flex items-center rounded-2xl px-4 py-2 text-lg font-semibold text-white">
+                            <div id="participant-progress-percent" class="serahan-progress-pill inline-flex items-center rounded-2xl px-4 py-2 text-lg font-semibold text-white">
                                 {{ $progressPercent }}%
                             </div>
                         </div>
@@ -448,19 +492,19 @@
                 </div>
 
                 <div id="participant-submission-panel" class="serahan-submit-card serahan-accent-card rounded-[26px] border bg-gradient-to-br from-white to-slate-50 p-5 shadow-sm">
-                    <div id="participant-submitted-notice" class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-sm text-emerald-800 {{ $participantSubmitted ? '' : 'hidden' }}">
-                        @if ($participantSubmitted)
+                    <div id="participant-submitted-notice" class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-sm text-emerald-800 {{ $participantSubmissionFinalized ? '' : 'hidden' }}">
+                        @if ($participantSubmissionFinalized)
                             Dokumen milestone {{ $currentMilestone }}% telah dihantar pada {{ $participantSubmittedAt?->format('d/m/Y H:i') }}.
                         @endif
                     </div>
 
-                    <form id="participant-submit-form" action="{{ route('serahan.submit', $permohonan->id) }}" method="POST" class="space-y-3 {{ $participantSubmitted ? 'hidden' : '' }}">
+                    <form id="participant-submit-form" action="{{ route('serahan.submit', $permohonan->id) }}" method="POST" class="space-y-3 {{ $showParticipantSubmitForm ? '' : 'hidden' }}">
                         @csrf
                         <button type="submit" id="participant-submit-button" class="w-full rounded-2xl px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition {{ $allParticipantUploaded ? 'serahan-role-action' : 'bg-amber-600 hover:bg-amber-700' }}">
-                            Hantar Dokumen Milestone {{ $currentMilestone }}%
+                            {{ $isSerahanCorrection ? 'Hantar Semula Dokumen Milestone '.$currentMilestone.'%' : 'Hantar Dokumen Milestone '.$currentMilestone.'%' }}
                         </button>
                         <p id="participant-submit-help" class="text-sm leading-6 {{ $allParticipantUploaded ? 'text-slate-500' : 'text-amber-700' }}">
-                            {{ $allParticipantUploaded ? 'Semua dokumen lengkap. Klik butang ini untuk penghantaran rasmi.' : 'Sebahagian dokumen masih belum dimuat naik. Lengkapkan semua dokumen dahulu.' }}
+                            {{ $allParticipantUploaded ? ($isSerahanCorrection ? 'Semua dokumen lengkap. Klik butang ini untuk hantar semula selepas pembetulan.' : 'Semua dokumen lengkap. Klik butang ini untuk penghantaran rasmi.') : 'Sebahagian dokumen masih belum dimuat naik. Lengkapkan semua dokumen dahulu.' }}
                         </p>
                     </form>
                 </div>
@@ -499,6 +543,10 @@
                                     <div data-role="status-badge" class="shrink-0">
                                         @if (!$doc->uploaded_file_path)
                                             <span class="inline-flex rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">Belum Muat Naik</span>
+                                        @elseif ($showParticipantCorrectionState)
+                                            <span class="inline-flex rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700">Perlu Pembetulan</span>
+                                        @elseif (!$isStaff && $doc->verification_status === 'tolak')
+                                            <span class="inline-flex rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700">Perlu Pembetulan</span>
                                         @elseif ($doc->verification_status === 'lulus')
                                             <span class="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Lulus</span>
                                         @elseif ($doc->verification_status === 'tolak')
@@ -622,6 +670,7 @@
         const rejectedCount = document.getElementById('rejected-count');
         const progressSummary = document.getElementById('participant-progress-summary');
         const progressBar = document.getElementById('participant-progress-bar');
+        const progressPercent = document.getElementById('participant-progress-percent');
         const submitForm = document.getElementById('participant-submit-form');
         const submitButton = document.getElementById('participant-submit-button');
         const submitHelp = document.getElementById('participant-submit-help');
@@ -645,6 +694,7 @@
 
         const statusStyles = {
             belum_muat_naik: 'bg-gray-100 text-gray-700',
+            perlu_pembetulan: 'bg-red-100 text-red-700',
             lulus: 'bg-emerald-100 text-emerald-700',
             tolak: 'bg-red-100 text-red-700',
             menunggu: 'bg-amber-100 text-amber-700',
@@ -711,6 +761,9 @@
             }
             if (progressBar) {
                 progressBar.style.width = stats.progress_percent + '%';
+            }
+            if (progressPercent) {
+                progressPercent.textContent = stats.progress_percent + '%';
             }
 
             if (submitButton) {

@@ -75,6 +75,8 @@ class Permohonan extends Model
         'perjanjian_submitted_at',
         'serahan_50_submitted_at',
         'serahan_100_submitted_at',
+        'serahan_50_sekretariat_submitted_at',
+        'serahan_100_sekretariat_submitted_at',
         'surat_tawaran_penawaran_path',
         'surat_tawaran_penawaran_nama',
         'surat_tawaran_penawaran_uploaded_at',
@@ -91,6 +93,8 @@ class Permohonan extends Model
         'perjanjian_submitted_at' => 'datetime',
         'serahan_50_submitted_at' => 'datetime',
         'serahan_100_submitted_at' => 'datetime',
+        'serahan_50_sekretariat_submitted_at' => 'datetime',
+        'serahan_100_sekretariat_submitted_at' => 'datetime',
         'surat_tawaran_penawaran_uploaded_at' => 'datetime',
     ];
 

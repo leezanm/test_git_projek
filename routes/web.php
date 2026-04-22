@@ -136,6 +136,7 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         Route::post('permohonan/{permohonan}/serahan-dokumen/submit', [SerahanDokumenController::class, 'submitParticipantDocuments'])->name('serahan.submit');
         Route::patch('permohonan/{permohonan}/serahan-dokumen/verify/{document}', [SerahanDokumenController::class, 'verifyDocument'])->name('serahan.verify');
         Route::patch('permohonan/{permohonan}/serahan-dokumen/pengesahan', [SerahanDokumenController::class, 'pengesahanKetuaPmo'])->name('serahan.pengesahan');
+            Route::post('permohonan/{permohonan}/serahan-dokumen/sekretariat-sahkan', [SerahanDokumenController::class, 'sekretariatSahkan'])->name('serahan.sekretariat-sahkan');
         Route::get('permohonan/{permohonan}/serahan-dokumen/dokumen/{document}', [SerahanDokumenController::class, 'downloadUploaded'])->name('serahan.document.download');
         Route::get('permohonan/{permohonan}/serahan-dokumen/dokumen/{document}/preview', [SerahanDokumenController::class, 'previewUploaded'])->name('serahan.document.preview');
     });

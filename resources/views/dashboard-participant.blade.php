@@ -705,7 +705,6 @@
                     <li>Anda hanya boleh membuat satu permohonan.</li>
                     <li>Setelah dihantar, perubahan permohonan hanya dibenarkan jika sistem memulangkan kes untuk pembetulan.</li>
                     <li>Setiap fasa baharu akan dibuka berdasarkan status semasa permohonan anda.</li>
-                    <li>Gunakan modul perjanjian dan serahan dokumen mengikut arahan pada fasa semasa.</li>
                 </ul>
             </div>
         </div>

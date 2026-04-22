@@ -89,6 +89,7 @@ class DashboardController extends Controller
             'perjanjian'        => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Perjanjian', 'Menunggu Dokumen Serahan 50%', 'Menunggu Dokumen Serahan 100%'])->count(),
             'pembetulan'        => Permohonan::query()->whereIn('status', ['Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
             'menunggu_tawaran'  => Permohonan::query()->whereIn('status', ['Diluluskan', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'])->count(),
+            'semakan_serahan'   => Permohonan::query()->whereIn('status', ['Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
         ];
 
         $statusBreakdown = Permohonan::query()

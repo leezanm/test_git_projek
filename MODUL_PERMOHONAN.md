@@ -73,8 +73,8 @@ Borang permohonan dibahagikan kepada 7 tab untuk kemudahan:
 - Salinan Pendaftaran Syarikat SSM (PDF)
 - CV Pasukan Teknikal (PDF)
 - Kertas Cadangan Penuh (PDF)
-- Garis Masa Pelaksanaan Projek - 6 Bulan (PDF)
-- Jadual Perancangan Projek - 6 Bulan (Excel)
+- Garis Masa Pelaksanaan Projek  (PDF)
+- Jadual Perancangan Projek (Excel)
 
 ### Tab 7: Perakuan dan Pengesahan
 - Pernyataan Kebenaran

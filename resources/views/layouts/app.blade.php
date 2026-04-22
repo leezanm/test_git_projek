@@ -33,6 +33,23 @@
             transition: opacity 0.3s ease, transform 0.3s ease;
         }
 
+        .flash-toast {
+            position: fixed;
+            top: 5.5rem;
+            right: 1.5rem;
+            width: min(28rem, calc(100vw - 2rem));
+            z-index: 80;
+            box-shadow: 0 16px 30px -12px rgba(15, 23, 42, 0.35);
+        }
+
+        @media (max-width: 640px) {
+            .flash-toast {
+                right: 1rem;
+                left: 1rem;
+                width: auto;
+            }
+        }
+
         .flash-message.flash-message-hiding {
             opacity: 0;
             transform: translateY(-8px);
@@ -466,7 +483,7 @@
         <!-- Page Content -->
         <main class="p-6 flex-1">
             @if (session('success'))
-                <div class="flash-message mb-6 bg-green-50 border border-green-200 rounded-lg p-4 flex items-start" data-auto-dismiss="3000">
+                <div class="flash-message flash-toast bg-green-50 border border-green-200 rounded-lg p-4 flex items-start" data-auto-dismiss="3000" role="status" aria-live="polite">
                     <svg class="w-5 h-5 text-green-600 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                     </svg>

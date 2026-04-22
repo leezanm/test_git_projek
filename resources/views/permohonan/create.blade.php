@@ -430,8 +430,8 @@
                         ['field' => 'dokumen_profil_syarikat', 'label' => 'Profil Syarikat', 'required' => false, 'current_path' => null],
                         ['field' => 'dokumen_ssm', 'label' => 'Salinan Pendaftaran Syarikat SSM', 'required' => false, 'current_path' => null],
                         ['field' => 'dokumen_cadangan_penuh', 'label' => 'Kertas Cadangan Penuh', 'required' => false, 'current_path' => null],
-                        ['field' => 'dokumen_garis_masa', 'label' => 'Garis Masa Pelaksanaan Projek - 6 Bulan', 'required' => false, 'current_path' => null],
-                        ['field' => 'dokumen_jadual_perancangan', 'label' => 'Jadual Perancangan Projek - 6 Bulan', 'required' => true, 'current_path' => null],
+                        ['field' => 'dokumen_garis_masa', 'label' => 'Garis Masa Pelaksanaan Projek', 'required' => false, 'current_path' => null],
+                        ['field' => 'dokumen_jadual_perancangan', 'label' => 'Jadual Perancangan Projek', 'required' => true, 'current_path' => null],
                     ];
                 @endphp
 
