@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\SystemManagementController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PerjanjianController;
@@ -99,6 +100,13 @@ Route::middleware([AuthenticateWithEitherGuard::class, SetAuthGuard::class])->gr
         Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
             Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
             Route::resource('users', AdminUserController::class)->except(['show']);
+            Route::get('pengurusan-sistem', [SystemManagementController::class, 'index'])->name('system-management.index');
+            Route::post('pengurusan-sistem/tahap-trl', [SystemManagementController::class, 'storeTahapTrl'])->name('system-management.tahap-trl.store');
+            Route::delete('pengurusan-sistem/tahap-trl/{tahapTrl}', [SystemManagementController::class, 'destroyTahapTrl'])->name('system-management.tahap-trl.destroy');
+            Route::post('pengurusan-sistem/kategori-cadangan', [SystemManagementController::class, 'storeKategoriCadangan'])->name('system-management.kategori-cadangan.store');
+            Route::delete('pengurusan-sistem/kategori-cadangan/{kategoriCadangan}', [SystemManagementController::class, 'destroyKategoriCadangan'])->name('system-management.kategori-cadangan.destroy');
+            Route::post('pengurusan-sistem/kategori-syarikat', [SystemManagementController::class, 'storeKategoriSyarikat'])->name('system-management.kategori-syarikat.store');
+            Route::delete('pengurusan-sistem/kategori-syarikat/{kategoriSyarikat}', [SystemManagementController::class, 'destroyKategoriSyarikat'])->name('system-management.kategori-syarikat.destroy');
         });
 
         // Fasa Permohonan

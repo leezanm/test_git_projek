@@ -22,7 +22,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div class="dashboard-stat-card rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">Jumlah Permohonan</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['jumlah'] }}</p>
@@ -32,11 +32,6 @@
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-blue-700">Permohonan Aktif</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['aktif'] }}</p>
             <p class="mt-2 text-sm text-slate-500">Kes yang masih bergerak dalam aliran semakan atau dokumentasi.</p>
-        </div>
-        <div class="dashboard-stat-card rounded-[24px] border border-teal-100 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700">Diluluskan</p>
-            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stats['diluluskan'] }}</p>
-            <p class="mt-2 text-sm text-slate-500">Permohonan yang telah melepasi peringkat kelulusan.</p>
         </div>
         <div class="dashboard-stat-card rounded-[24px] border border-emerald-100 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Selesai Perjanjian</p>

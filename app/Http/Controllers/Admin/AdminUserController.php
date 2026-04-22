@@ -124,9 +124,9 @@ class AdminUserController extends Controller
         return redirect()->route('admin.users.index')->with('success', 'Akaun '.$oldName.' berjaya dikemas kini kepada '.$user->name.' ('.$user->role_label.').');
     }
 
-    public function destroy(User $user): RedirectResponse
+    public function destroy(Request $request, User $user): RedirectResponse
     {
-        abort_unless(in_array($user->role, User::manageableRoles(), true), 404);
+        abort_unless(in_array($user->role, array_merge(User::manageableRoles(), [User::ROLE_PARTICIPANT]), true), 404);
 
         if (Auth::id() === $user->id) {
             return back()->withErrors(['user' => 'Anda tidak boleh padam akaun sendiri.']);
@@ -141,6 +141,9 @@ class AdminUserController extends Controller
 
         $user->delete();
 
-        return redirect()->route('admin.users.index')->with('success', 'Akaun '.$deletedName.' ('.$deletedRole.') berjaya dipadam.');
+        $redirectTo = $request->input('redirect_to');
+
+        return redirect()->to($redirectTo ?: route('admin.users.index'))
+            ->with('success', 'Akaun '.$deletedName.' ('.$deletedRole.') berjaya dipadam.');
     }
 }

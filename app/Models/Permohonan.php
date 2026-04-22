@@ -20,15 +20,6 @@ class Permohonan extends Model
         'Menyediakan Laporan Penilaian Pelaksanaan PoC Sandbox PQC Kebangsaan.',
     ];
 
-    private const TAHAP_TRL_OPTIONS = [
-        'TRL 4' => 'TRL 4 - Sistem / teknologi disahkan di makmal',
-        'TRL 5' => 'TRL 5 - Sistem / teknologi disahkan dalam simulasi persekitaran sebenar',
-        'TRL 6' => 'TRL 6 - Sistem / teknologi digunakan dalam persekitaran sebenar',
-        'TRL 7' => 'TRL 7 - Sistem / teknologi beroperasi sepenuhnya dalam persekitaran sebenar',
-        'TRL 8' => 'TRL 8 - Sistem / teknologi telah lengkap dan layak digunakan',
-        'TRL 9' => 'TRL 9 - Sistem / teknologi telah terbukti dalam persekitaran sebenar',
-    ];
-
     protected $table = 'permohonan';
 
     protected $fillable = [
@@ -112,7 +103,7 @@ class Permohonan extends Model
 
     public static function tahapTrlOptions(): array
     {
-        return self::TAHAP_TRL_OPTIONS;
+        return TahapTrl::activeOptions();
     }
 
     public static function skopProjekOptions(): array
@@ -122,7 +113,7 @@ class Permohonan extends Model
 
     public function getTahapTrlLabelAttribute(): string
     {
-        return self::TAHAP_TRL_OPTIONS[$this->tahap_trl] ?? $this->tahap_trl;
+        return TahapTrl::labelFor($this->tahap_trl);
     }
 
     public function getSkopProjekDisplayAttribute(): string

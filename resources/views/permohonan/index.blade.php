@@ -421,17 +421,19 @@
                     <h1 class="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Senarai Permohonan</h1>
                     <p class="mt-3 text-sm text-white/80 sm:text-base">Semakan pantas untuk {{ $user->role_label }}.</p>
                 </div>
-                <div class="grid w-full gap-3 sm:grid-cols-3 lg:max-w-2xl">
+                <div class="grid w-full gap-3 {{ $user->role === 'admin' ? 'sm:grid-cols-2 lg:max-w-xl' : 'sm:grid-cols-3 lg:max-w-2xl' }}">
                     <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
                         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">Jumlah Rekod</p>
                         <p class="mt-3 text-3xl font-bold">{{ $permohonan->total() }}</p>
                         <p class="mt-1 text-sm text-white/75">Semua rekod</p>
                     </div>
-                    <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">Perlu Tindakan</p>
-                        <p class="mt-3 text-3xl font-bold">{{ $pageCollection->whereIn('status', $urgentStatuses)->count() }}</p>
-                        <p class="mt-1 text-sm text-white/75">Halaman ini</p>
-                    </div>
+                    @if($user->role !== 'admin')
+                        <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+                            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">Perlu Tindakan</p>
+                            <p class="mt-3 text-3xl font-bold">{{ $pageCollection->whereIn('status', $urgentStatuses)->count() }}</p>
+                            <p class="mt-1 text-sm text-white/75">Halaman ini</p>
+                        </div>
+                    @endif
                     <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
                         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">Fasa Aktif</p>
                         <p class="mt-3 text-3xl font-bold">{{ $pageCollection->whereIn('status', $activeStatuses)->count() }}</p>

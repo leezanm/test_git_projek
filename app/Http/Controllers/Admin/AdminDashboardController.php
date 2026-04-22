@@ -22,6 +22,11 @@ class AdminDashboardController extends Controller
             ->latest('created_at')
             ->get();
 
+        $dashboardUsers = User::query()
+            ->select(['id', 'name', 'email', 'role', 'company_name', 'created_at'])
+            ->latest('created_at')
+            ->get();
+
         $userCounts = User::query()
             ->selectRaw('role, COUNT(*) as total')
             ->groupBy('role')
@@ -38,7 +43,6 @@ class AdminDashboardController extends Controller
 
         $permohonanCounts = [
             'total' => Permohonan::query()->count(),
-            'draf' => Permohonan::query()->where('status', 'Draf')->count(),
             'dalam_semakan' => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Semakan', 'Semakan Perjanjian', 'Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
             'lulus' => Permohonan::query()->whereIn('status', ['Diluluskan', 'Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
             'gagal' => Permohonan::query()->whereIn('status', ['Ditolak', 'Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
@@ -78,14 +82,12 @@ class AdminDashboardController extends Controller
         }
 
         $pipeline = [
-            'Draf' => Permohonan::query()->where('status', 'Draf')->count(),
             'Semakan' => Permohonan::query()->whereIn('status', ['Baru', 'Sedang Diproses', 'Semakan', 'Semakan Perjanjian', 'Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
             'Lulus' => Permohonan::query()->whereIn('status', ['Diluluskan', 'Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
             'Gagal' => Permohonan::query()->whereIn('status', ['Ditolak', 'Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'])->count(),
         ];
 
         $pipelineStatusMap = [
-            'Draf' => ['Draf'],
             'Semakan' => ['Baru', 'Sedang Diproses', 'Semakan', 'Semakan Perjanjian', 'Semakan Serahan 50%', 'Semakan Serahan 100%'],
             'Lulus' => ['Diluluskan', 'Selesai Perjanjian', 'Selesai Serahan Dokumen'],
             'Gagal' => ['Ditolak', 'Ditolak (Pembetulan)', 'Ditolak (Pembetulan Serahan 50%)', 'Ditolak (Pembetulan Serahan 100%)'],
@@ -105,7 +107,7 @@ class AdminDashboardController extends Controller
             );
         }
 
-        return view('admin.dashboard', compact('userCounts', 'permohonanCounts', 'latestUsers', 'latestPermohonan', 'agencyLabels', 'agencyData', 'pipeline', 'donutDetails', 'agencyDetails', 'pipelineDetails'));
+        return view('admin.dashboard', compact('userCounts', 'permohonanCounts', 'latestUsers', 'latestPermohonan', 'agencyLabels', 'agencyData', 'pipeline', 'donutDetails', 'agencyDetails', 'pipelineDetails', 'dashboardUsers'));
     }
 
     private function formatPermohonanRows(Collection $rows): array

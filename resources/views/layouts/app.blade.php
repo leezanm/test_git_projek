@@ -231,6 +231,13 @@
                         </svg>
                         <span>{{ __('ui.account_management') }}</span>
                     </a>
+
+                    <a href="{{ route('admin.system-management.index') }}" class="flex items-center px-4 py-3 rounded-lg {{ request()->routeIs('admin.system-management.*') ? $theme['activeBg'] : $theme['hoverBg'] }} transition">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 3v2.25M14.25 3v2.25M4.5 9.75h15M6.75 6.75h10.5A2.25 2.25 0 0119.5 9v9.75A2.25 2.25 0 0117.25 21H6.75A2.25 2.25 0 014.5 18.75V9A2.25 2.25 0 016.75 6.75z"></path>
+                        </svg>
+                        <span>Pengurusan Sistem</span>
+                    </a>
                 @endif
 
                 <!-- Permohonan -->

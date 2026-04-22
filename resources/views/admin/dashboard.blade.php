@@ -55,12 +55,12 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-5">
-        <div class="dashboard-stat-card rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <button type="button" id="toggle-user-table-admin" class="dashboard-stat-card rounded-[24px] border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">Jumlah Pengguna</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ array_sum($userCounts->toArray()) }}</p>
             <p class="mt-2 text-sm text-slate-500">Semua akaun aktif merentas peranan sistem.</p>
-        </div>
+        </button>
         <div class="dashboard-stat-card rounded-[24px] border border-indigo-100 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-700">Admin</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $userCounts['admin'] ?? 0 }}</p>
@@ -83,16 +83,70 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-5">
+    <div id="admin-user-table-panel" class="hidden overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-col gap-3 border-b border-slate-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Akaun Sistem</p>
+                <h3 class="mt-1 text-xl font-bold text-slate-900">Semua Pengguna</h3>
+            </div>
+            <button type="button" id="close-user-table-admin" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 text-base font-semibold text-slate-700 transition hover:bg-slate-100" aria-label="Tutup jadual pengguna">
+                &#8592;
+            </button>
+        </div>
+        <div class="dashboard-record-table-wrap">
+            <table class="dashboard-record-table text-sm">
+                <thead class="dashboard-table-head bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-6 py-3 text-left font-semibold">Nama</th>
+                        <th class="px-6 py-3 text-left font-semibold">Emel</th>
+                        <th class="px-6 py-3 text-left font-semibold">Peranan</th>
+                        <th class="px-6 py-3 text-left font-semibold">Syarikat</th>
+                        <th class="px-6 py-3 text-left font-semibold">Tarikh</th>
+                        <th class="px-6 py-3 text-left font-semibold">Tindakan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach($dashboardUsers as $user)
+                        <tr>
+                            <td class="px-6 py-4">
+                                <div class="dashboard-record-title">{{ $user->name }}</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="dashboard-record-title">{{ $user->email }}</div>
+                            </td>
+                            <td class="px-6 py-4"><span class="dashboard-record-chip">{{ $user->role_label }}</span></td>
+                            <td class="px-6 py-4">
+                                <div class="dashboard-record-title">{{ $user->company_name ?: '-' }}</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="dashboard-record-title">{{ $user->created_at?->format('d/m/Y') }}</div>
+                                <div class="dashboard-record-meta">{{ $user->created_at?->diffForHumans() }}</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                @if($user->role === 'participant')
+                                    <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Padam akaun peserta ini? Tindakan ini tidak boleh dibatalkan.');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <input type="hidden" name="redirect_to" value="{{ route('admin.dashboard') }}">
+                                        <button type="submit" class="dashboard-record-button bg-rose-100 text-rose-700 hover:bg-rose-200">Padam Peserta</button>
+                                    </form>
+                                @else
+                                    <span class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Tiada</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="border-t border-slate-200 pt-6">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <div class="dashboard-stat-card rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">Jumlah Permohonan</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $permohonanCounts['total'] }}</p>
             <p class="mt-2 text-sm text-slate-500">Semua rekod permohonan yang direkodkan dalam sistem.</p>
-        </div>
-        <div class="dashboard-stat-card rounded-[24px] border border-slate-100 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-700">Draf</p>
-            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $permohonanCounts['draf'] }}</p>
-            <p class="mt-2 text-sm text-slate-500">Permohonan yang belum dihantar secara rasmi.</p>
         </div>
         <div class="dashboard-stat-card rounded-[24px] border border-amber-100 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Dalam Semakan</p>
@@ -108,6 +162,7 @@
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-700">Gagal</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $permohonanCounts['gagal'] }}</p>
             <p class="mt-2 text-sm text-slate-500">Kes yang ditolak atau dipulangkan untuk pembetulan.</p>
+        </div>
         </div>
     </div>
 
@@ -292,6 +347,42 @@ document.addEventListener('DOMContentLoaded', function () {
         .filter(function (item) {
             return item.value > 0;
         });
+
+    const toggleUserTableButton = document.getElementById('toggle-user-table-admin');
+    const closeUserTableButton = document.getElementById('close-user-table-admin');
+    const userTablePanel = document.getElementById('admin-user-table-panel');
+
+    function showUserTablePanel() {
+        if (!userTablePanel) {
+            return;
+        }
+
+        userTablePanel.classList.remove('hidden');
+        userTablePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function hideUserTablePanel() {
+        if (!userTablePanel) {
+            return;
+        }
+
+        userTablePanel.classList.add('hidden');
+    }
+
+    if (toggleUserTableButton) {
+        toggleUserTableButton.addEventListener('click', function () {
+            if (!userTablePanel || userTablePanel.classList.contains('hidden')) {
+                showUserTablePanel();
+                return;
+            }
+
+            hideUserTablePanel();
+        });
+    }
+
+    if (closeUserTableButton) {
+        closeUserTableButton.addEventListener('click', hideUserTablePanel);
+    }
 
     function escapeHtml(value) {
         return String(value ?? '')
@@ -498,7 +589,7 @@ document.addEventListener('DOMContentLoaded', function () {
             datasets: [{
                 label: 'Permohonan',
                 data: @json(array_values($pipeline)),
-                backgroundColor: ['#94a3b8', '#f59e0b', '#10b981', '#f43f5e'],
+                backgroundColor: ['#f59e0b', '#10b981', '#f43f5e'],
                 borderRadius: 10,
                 borderSkipped: false,
                 barThickness: 44,

@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Permohonan;
 use App\Models\AhliProjek;
 use App\Models\KategoriCadangan;
+use App\Models\KategoriSyarikat;
 use App\Models\PerjanjianDocument;
 use App\Models\StatusHistory;
+use App\Models\TahapTrl;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
@@ -147,13 +149,9 @@ class PermohonanController extends Controller
             }
         }
 
-        $kategoriSyarikat = ['Bumiputera', 'GLC', 'Akademik', 'Badan Berkanun', 'Agensi Kerajaan', 'Lain-lain'];
-        $tahapTRL = Permohonan::tahapTrlOptions();
-        $kategoriCadangan = KategoriCadangan::query()
-            ->where('aktif', true)
-            ->orderBy('susunan')
-            ->pluck('nama')
-            ->all();
+        $kategoriSyarikat = KategoriSyarikat::activeOptions();
+        $tahapTRL = TahapTrl::activeOptions();
+        $kategoriCadangan = KategoriCadangan::activeOptions();
         $skopProjek = Permohonan::skopProjekOptions();
 
         return view('permohonan.create', compact('kategoriSyarikat', 'tahapTRL', 'kategoriCadangan', 'skopProjek'));
@@ -175,15 +173,14 @@ class PermohonanController extends Controller
                 ]);
         }
 
-        $kategoriCadangan = KategoriCadangan::query()
-            ->where('aktif', true)
-            ->pluck('nama')
-            ->all();
+        $kategoriSyarikat = KategoriSyarikat::activeOptions();
+        $tahapTRL = TahapTrl::activeOptions();
+        $kategoriCadangan = KategoriCadangan::activeOptions();
 
         $validated = $request->validate([
             'tahun_penubuhan' => 'required|integer|min:1900|max:' . date('Y'),
             'alamat_syarikat' => 'required|string',
-            'kategori_syarikat' => 'required|in:Bumiputera,GLC,Akademik,Badan Berkanun,Agensi Kerajaan,Lain-lain',
+            'kategori_syarikat' => ['required', 'string', Rule::in($kategoriSyarikat)],
             'bidang_perniagaan' => 'required|string',
             'ketua_nama' => 'required|string|max:255',
             'ketua_nokp' => 'required|string|max:12',
@@ -199,7 +196,7 @@ class PermohonanController extends Controller
             'nama_projek.*' => 'nullable|string|max:255',
             'status_projek.*' => 'nullable|in:Aktif,Tidak Aktif,Selesai',
             'tajuk_cadangan' => 'required|string|max:255',
-            'tahap_trl' => 'required|in:' . implode(',', array_keys(Permohonan::tahapTrlOptions())),
+            'tahap_trl' => ['required', 'string', Rule::in(array_keys($tahapTRL))],
             'skop_projek' => 'required|array|min:1',
             'skop_projek.*' => ['required', 'string', Rule::in(Permohonan::skopProjekOptions())],
             'objektif_projek' => 'required|string',
@@ -346,13 +343,9 @@ class PermohonanController extends Controller
     {
         $this->authorize('update', $permohonan);
 
-        $kategoriSyarikat = ['Bumiputera', 'GLC', 'Akademik', 'Badan Berkanun', 'Agensi Kerajaan', 'Lain-lain'];
-        $tahapTRL = Permohonan::tahapTrlOptions();
-        $kategoriCadangan = KategoriCadangan::query()
-            ->where('aktif', true)
-            ->orderBy('susunan')
-            ->pluck('nama')
-            ->all();
+        $kategoriSyarikat = KategoriSyarikat::activeOptions();
+        $tahapTRL = TahapTrl::activeOptions();
+        $kategoriCadangan = KategoriCadangan::activeOptions();
         $skopProjek = Permohonan::skopProjekOptions();
 
         return view('permohonan.edit', compact('permohonan', 'kategoriSyarikat', 'tahapTRL', 'kategoriCadangan', 'skopProjek'));
@@ -367,15 +360,14 @@ class PermohonanController extends Controller
 
         $submitAction = $request->input('submit_action', 'simpan');
 
-        $kategoriCadangan = KategoriCadangan::query()
-            ->where('aktif', true)
-            ->pluck('nama')
-            ->all();
+        $kategoriSyarikat = KategoriSyarikat::activeOptions();
+        $tahapTRL = TahapTrl::activeOptions();
+        $kategoriCadangan = KategoriCadangan::activeOptions();
 
         $validated = $request->validate([
             'tahun_penubuhan' => 'required|integer|min:1900|max:' . date('Y'),
             'alamat_syarikat' => 'required|string',
-            'kategori_syarikat' => 'required|in:Bumiputera,GLC,Akademik,Badan Berkanun,Agensi Kerajaan,Lain-lain',
+            'kategori_syarikat' => ['required', 'string', Rule::in($kategoriSyarikat)],
             'bidang_perniagaan' => 'required|string',
             'ketua_nama' => 'required|string|max:255',
             'ketua_nokp' => 'required|string|max:12',
@@ -391,7 +383,7 @@ class PermohonanController extends Controller
             'nama_projek.*' => 'nullable|string|max:255',
             'status_projek.*' => 'nullable|in:Aktif,Tidak Aktif,Selesai',
             'tajuk_cadangan' => 'required|string|max:255',
-            'tahap_trl' => 'required|in:' . implode(',', array_keys(Permohonan::tahapTrlOptions())),
+            'tahap_trl' => ['required', 'string', Rule::in(array_keys($tahapTRL))],
             'skop_projek' => 'required|array|min:1',
             'skop_projek.*' => ['required', 'string', Rule::in(Permohonan::skopProjekOptions())],
             'objektif_projek' => 'required|string',
@@ -463,17 +455,17 @@ class PermohonanController extends Controller
         // Hapus ahli projek lama dan simpan yang baru (preserve existing CV paths)
         $cvFiles = $request->file('ahli_cv') ?? [];
         $cvExistingPaths = $request->input('ahli_cv_existing', []);
-        
+
         // Get original ahli to check for deleted CVs
         $originalAhlis = $permohonan->ahliProjek;
-        
+
         // Delete CV files that are being removed
         foreach ($originalAhlis as $index => $ahli) {
             if ($ahli->cv_path && (empty($cvExistingPaths[$index]) || $cvExistingPaths[$index] !== $ahli->cv_path)) {
                 Storage::delete($ahli->cv_path);
             }
         }
-        
+
         $permohonan->ahliProjek()->delete();
         if ($request->has('ahli_nama')) {
             for ($i = 0; $i < count($request->ahli_nama); $i++) {
