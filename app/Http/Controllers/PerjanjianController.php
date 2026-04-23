@@ -14,7 +14,7 @@ use Illuminate\View\View;
 
 class PerjanjianController extends Controller
 {
-    public function index(Permohonan $permohonan): View
+    public function index(Request $request, Permohonan $permohonan): View|JsonResponse
     {
         $this->authorize('view', $permohonan);
         $this->ensureModuleAccessAllowed($permohonan);
@@ -36,6 +36,14 @@ class PerjanjianController extends Controller
         $canManagePerjanjianReview = Auth::user()?->role === 'sekretariat' && $permohonan->status === 'Semakan Perjanjian';
         $canSahkanToKetuaPmo = $canManagePerjanjianReview && $allParticipantVerified && !$hasRejectedDocuments;
         $perjanjianSecretariatSubmitted = !is_null($permohonan->perjanjian_sekretariat_submitted_at);
+        $watchSignature = $this->watchSignature($permohonan, $documents);
+
+        if ($request->expectsJson() || $request->boolean('watch')) {
+            return response()->json([
+                'watch_signature' => $watchSignature,
+                'status' => $permohonan->status,
+            ]);
+        }
 
         return view('perjanjian.index', [
             'permohonan' => $permohonan,
@@ -46,6 +54,7 @@ class PerjanjianController extends Controller
             'hasRejectedDocuments' => $hasRejectedDocuments,
             'perjanjianSecretariatSubmitted' => $perjanjianSecretariatSubmitted,
             'perjanjianSecretariatSubmittedAt' => $permohonan->perjanjian_sekretariat_submitted_at,
+            'watchSignature' => $watchSignature,
         ]);
     }
 
@@ -178,11 +187,22 @@ class PerjanjianController extends Controller
         if ($request->expectsJson()) {
             $document = $document->fresh();
             $permohonan = $permohonan->fresh('perjanjianDocuments');
+            $documents = $permohonan->perjanjianDocuments
+                ->whereIn('document_key', $this->definitionKeys());
+            $participantDocs = $documents->where('required_uploader', 'participant');
+            $hasRejectedDocuments = $documents->contains(fn (PerjanjianDocument $doc) => $doc->verification_status === 'tolak');
+            $allParticipantVerified = $participantDocs->isNotEmpty()
+                && $participantDocs->every(fn (PerjanjianDocument $doc) => $doc->verification_status === 'lulus');
+            $canSahkanToKetuaPmo = Auth::user()?->role === 'sekretariat'
+                && $permohonan->status === 'Semakan Perjanjian'
+                && $allParticipantVerified
+                && !$hasRejectedDocuments;
 
             return response()->json([
                 'message' => 'Status dokumen berjaya dikemaskini.',
                 'document' => $this->documentPayload($permohonan, $document),
                 'stats' => $this->statsPayload($permohonan),
+                'can_sahkan_to_ketua_pmo' => $canSahkanToKetuaPmo,
             ]);
         }
 
@@ -617,5 +637,28 @@ class PerjanjianController extends Controller
             'menunggu' => 'Dalam Semakan',
             default => 'Belum Muat Naik',
         };
+    }
+
+    private function watchSignature(Permohonan $permohonan, $documents): string
+    {
+        $documentState = $documents->map(function (PerjanjianDocument $document) {
+            return implode(':', [
+                $document->id,
+                $document->verification_status ?? '',
+                $document->uploaded_file_path ?? '',
+                $document->uploaded_at?->getTimestamp() ?? '',
+                $document->updated_at?->getTimestamp() ?? '',
+                $document->verification_note ?? '',
+            ]);
+        })->implode('|');
+
+        return hash('sha256', implode('|', [
+            $permohonan->status,
+            $permohonan->updated_at?->getTimestamp() ?? '',
+            $permohonan->perjanjian_submitted_at?->getTimestamp() ?? '',
+            $permohonan->perjanjian_sekretariat_submitted_at?->getTimestamp() ?? '',
+            $permohonan->catatan_penolakan ?? '',
+            $documentState,
+        ]));
     }
 }

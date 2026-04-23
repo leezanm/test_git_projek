@@ -663,6 +663,8 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const verificationScrollKey = 'serahan-verification-scroll:' + window.location.pathname + window.location.search;
+        const autoRefreshEnabled = @json(auth()->user()?->role === 'participant');
+        const initialWatchSignature = @json($watchSignature ?? null);
         const alertBox = document.getElementById('serahan-alert');
         const uploadedCount = document.getElementById('uploaded-count');
         const verifiedCount = document.getElementById('verified-count');
@@ -961,6 +963,61 @@
                 verifyDocument(form, event.submitter);
             });
         });
+
+        if (autoRefreshEnabled && initialWatchSignature) {
+            let watchRequestInFlight = false;
+            let currentWatchSignature = String(initialWatchSignature);
+
+            const pollWatchUpdates = async function () {
+                if (watchRequestInFlight || document.visibilityState === 'hidden') {
+                    return;
+                }
+
+                watchRequestInFlight = true;
+
+                try {
+                    const watchUrl = new URL(window.location.href);
+                    watchUrl.searchParams.set('watch', '1');
+
+                    const response = await fetch(watchUrl.toString(), {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                    });
+
+                    if (!response.ok) {
+                        return;
+                    }
+
+                    const payload = await response.json().catch(function () {
+                        return {};
+                    });
+
+                    if (payload.watch_signature && payload.watch_signature !== currentWatchSignature) {
+                        window.location.reload();
+                        return;
+                    }
+
+                    if (payload.watch_signature) {
+                        currentWatchSignature = String(payload.watch_signature);
+                    }
+                } catch (_error) {
+                    // Ignore transient polling errors.
+                } finally {
+                    watchRequestInFlight = false;
+                }
+            };
+
+            window.setInterval(pollWatchUpdates, 8000);
+
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible') {
+                    pollWatchUpdates();
+                }
+            });
+        }
     });
 
     async function verifyDocument(form, submitter) {

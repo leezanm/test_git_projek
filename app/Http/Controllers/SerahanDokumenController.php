@@ -14,7 +14,7 @@ use Illuminate\View\View;
 
 class SerahanDokumenController extends Controller
 {
-	public function index(Request $request, Permohonan $permohonan): View
+	public function index(Request $request, Permohonan $permohonan): View|JsonResponse
 	{
 		$this->authorize('view', $permohonan);
 		$this->ensureModuleAccessAllowed($permohonan);
@@ -33,6 +33,17 @@ class SerahanDokumenController extends Controller
 			->sortBy(fn (SerahanDocument $doc) => $this->documentSortIndex($doc->document_key))
 			->values();
 
+		$watchSignature = $this->watchSignature($permohonan, $documents, $selectedMilestone, $activeMilestone);
+
+		if ($request->expectsJson() || $request->boolean('watch')) {
+			return response()->json([
+				'watch_signature' => $watchSignature,
+				'status' => $permohonan->status,
+				'selected_milestone' => $selectedMilestone,
+				'active_milestone' => $activeMilestone,
+			]);
+		}
+
 		return view('serahan-dokumen.index', [
 			'permohonan' => $permohonan,
 			'documents' => $documents,
@@ -42,6 +53,7 @@ class SerahanDokumenController extends Controller
 			'isStaff' => $role !== 'participant',
 			'canVerifySerahan' => $role === 'sekretariat',
 			'sekretariatSubmittedAt' => $this->milestoneSecretariatSubmittedAt($permohonan, $selectedMilestone),
+			'watchSignature' => $watchSignature,
 		]);
 	}
 
@@ -687,5 +699,32 @@ class SerahanDokumenController extends Controller
 			'menunggu' => 'Dalam Semakan',
 			default => 'Belum Muat Naik',
 		};
+	}
+
+	private function watchSignature(Permohonan $permohonan, $documents, int $selectedMilestone, int $activeMilestone): string
+	{
+		$documentState = $documents->map(function (SerahanDocument $document) {
+			return implode(':', [
+				$document->id,
+				$document->verification_status ?? '',
+				$document->uploaded_file_path ?? '',
+				$document->uploaded_at?->getTimestamp() ?? '',
+				$document->updated_at?->getTimestamp() ?? '',
+				$document->verification_note ?? '',
+			]);
+		})->implode('|');
+
+		return hash('sha256', implode('|', [
+			$permohonan->status,
+			$permohonan->updated_at?->getTimestamp() ?? '',
+			$permohonan->serahan_50_submitted_at?->getTimestamp() ?? '',
+			$permohonan->serahan_100_submitted_at?->getTimestamp() ?? '',
+			$permohonan->serahan_50_sekretariat_submitted_at?->getTimestamp() ?? '',
+			$permohonan->serahan_100_sekretariat_submitted_at?->getTimestamp() ?? '',
+			$permohonan->catatan_penolakan ?? '',
+			$selectedMilestone,
+			$activeMilestone,
+			$documentState,
+		]));
 	}
 }
