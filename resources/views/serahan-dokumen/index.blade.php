@@ -607,6 +607,7 @@
                             @if (($canVerifySerahan ?? false) && $doc->uploaded_file_path && !in_array($doc->verification_status, ['lulus', 'tolak'], true))
                                 <form action="{{ route('serahan.verify', [$permohonan->id, $doc->id]) }}" method="POST" class="js-verification-form mt-4 space-y-3 border-t pt-4">
                                     @csrf
+                                    @method('PATCH')
                                     <textarea name="verification_note" rows="2" placeholder="Catatan (wajib jika tolak)" class="w-full text-xs border border-gray-300 rounded p-2"></textarea>
                                     <p data-role="verification-feedback" class="text-sm font-medium hidden"></p>
                                     <div class="grid grid-cols-2 gap-2">
@@ -810,6 +811,7 @@
             const uploadPanel = card.querySelector('[data-role="upload-panel"]');
             const fileName = card.querySelector('[data-role="file-name"]');
             const uploadedName = card.querySelector('[data-role="uploaded-name"]');
+            const verificationForm = card.querySelector('.js-verification-form');
 
             if (badge) {
                 badge.innerHTML = renderStatusBadge(documentData.status_key, documentData.status_label);
@@ -857,7 +859,17 @@
                 feedback.textContent = 'Muat naik selesai.';
                 feedback.className = 'mt-3 text-sm font-medium text-emerald-700';
             }
+
+            if (verificationForm && ['lulus', 'tolak'].includes(documentData.status_key)) {
+                verificationForm.remove();
+            }
         }
+
+        window.serahanPageHelpers = {
+            updateDocumentCard,
+            updateStats,
+            showAlert,
+        };
 
         async function uploadDocument(form, fileInput) {
             const card = form.closest('[data-document-card]');
@@ -1064,9 +1076,14 @@
                 throw new Error(validationError || payload.message || 'Semakan dokumen gagal disimpan.');
             }
 
-            updateDocumentCard(card, payload.document);
-            updateStats(payload.stats);
-            showAlert('success', payload.message || 'Status dokumen berjaya dikemaskini.');
+            window.serahanPageHelpers?.updateDocumentCard(card, payload.document);
+            window.serahanPageHelpers?.updateStats(payload.stats);
+            window.serahanPageHelpers?.showAlert('success', payload.message || 'Status dokumen berjaya dikemaskini.');
+
+            if (payload.can_sahkan_to_ketua_pmo === true) {
+                window.location.reload();
+                return;
+            }
         } catch (error) {
             if (feedback) {
                 feedback.textContent = error.message || 'Semakan dokumen gagal disimpan.';
@@ -1074,7 +1091,7 @@
                 feedback.classList.remove('hidden');
             }
 
-            showAlert('error', error.message || 'Semakan dokumen gagal disimpan.');
+            window.serahanPageHelpers?.showAlert('error', error.message || 'Semakan dokumen gagal disimpan.');
         } finally {
             buttons.forEach(function (button) {
                 button.disabled = false;

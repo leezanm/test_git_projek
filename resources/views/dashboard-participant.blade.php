@@ -96,13 +96,20 @@
 @if ($application)
     @php
         $currentStatus = $application->status;
-        $isPerjanjianCorrection = $application->status === 'Ditolak (Pembetulan)' && !is_null($application->perjanjian_submitted_at);
-        $isInitialApplicationCorrection = $application->status === 'Ditolak (Pembetulan)' && is_null($application->perjanjian_submitted_at);
+        $hasPerjanjianParticipantUploads = $application->perjanjianDocuments()
+            ->where('required_uploader', 'participant')
+            ->whereNotNull('uploaded_file_path')
+            ->exists();
+        $isPerjanjianCorrection = $application->status === 'Ditolak (Pembetulan)'
+            && (!is_null($application->perjanjian_submitted_at) || $hasPerjanjianParticipantUploads);
+        $isInitialApplicationCorrection = $application->status === 'Ditolak (Pembetulan)' && !$isPerjanjianCorrection;
         $isInitialApplicationRework = $application->is_initial_application_rework;
 
         $applicationReviewStatuses = ['Sedang Diproses', 'Menunggu Pengesahan'];
         $perjanjianPhaseStatuses = [
             'Menunggu Dokumen Perjanjian',
+            'Menunggu Surat Tawaran',
+            'Menunggu Surat Tawaran MKN',
             'Semakan Perjanjian',
             'Selesai Perjanjian',
         ];
@@ -120,6 +127,8 @@
 
         $canAccessPerjanjian = in_array($application->status, [
             'Menunggu Dokumen Perjanjian',
+            'Menunggu Surat Tawaran',
+            'Menunggu Surat Tawaran MKN',
             'Semakan Perjanjian',
             'Selesai Perjanjian',
             'Menunggu Dokumen Serahan 50%',
@@ -137,13 +146,13 @@
             $perjanjianPhaseStatuses,
             $serahan50PhaseStatuses,
             $serahan100PhaseStatuses
-        ), true);
+        ), true) || $isPerjanjianCorrection;
 
         $canClickSerahan = in_array($application->status, array_merge(
             $perjanjianPhaseStatuses,
             $serahan50PhaseStatuses,
             $serahan100PhaseStatuses
-        ), true);
+        ), true) || $isPerjanjianCorrection;
 
         $serahanMilestone = in_array($application->status, [
             'Menunggu Dokumen Serahan 100%',
@@ -255,7 +264,8 @@
             'Diluluskan' => 'Menunggu fasa perjanjian diaktifkan',
             'Ditolak' => 'Permohonan tidak diluluskan',
             'Menunggu Dokumen Perjanjian' => 'Fasa perjanjian telah diaktifkan',
-            'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN' => 'Menunggu surat tawaran',
+            'Menunggu Surat Tawaran MKN' => 'Menunggu tindakan akhir Ketua PMO',
+            'Menunggu Surat Tawaran' => 'Fasa perjanjian telah lulus',
             'Semakan Perjanjian' => 'Dokumen perjanjian sedang disemak',
             'Selesai Perjanjian' => 'Fasa perjanjian telah selesai',
             'Menunggu Dokumen Serahan 50%' => 'Serahan dokumen 50% sedang dibuka',
@@ -276,7 +286,8 @@
             'Diluluskan' => 'Permohonan diluluskan.',
             'Ditolak' => 'Permohonan ini ditolak. Sila buat pembetulan semula.',
             'Menunggu Dokumen Perjanjian' => 'Sila muat naik semua dokumen peserta dalam fasa perjanjian dan hantar untuk semakan.',
-            'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN' => 'Semua dokumen peserta telah lulus dan sistem kini menunggu tindakan surat tawaran.',
+            'Menunggu Surat Tawaran MKN' => 'Semua dokumen peserta telah lulus dan sedang menunggu kelulusan akhir Ketua PMO.',
+            'Menunggu Surat Tawaran' => 'Fasa perjanjian telah lulus. Sistem kini menunggu proses surat tawaran.',
             'Semakan Perjanjian' => 'Dokumen perjanjian telah dihantar dan kini menunggu pengesahan sekretariat.',
             'Selesai Perjanjian' => 'Fasa perjanjian selesai. Teruskan ke serahan dokumen milestone 50%.',
             'Menunggu Dokumen Serahan 50%' => 'Sila lengkapkan muat naik dokumen serahan milestone 50% dan hantar untuk semakan.',
@@ -294,8 +305,9 @@
         $currentPhaseTone = match (true) {
             $currentStatus === 'Ditolak' => 'border-red-200 bg-red-50 text-red-800',
             $isInitialApplicationRework || $isPerjanjianCorrection || str_contains($currentStatus, 'Ditolak (Pembetulan') => 'border-red-200 bg-red-50 text-red-800',
-            in_array($currentStatus, ['Menunggu Pengesahan', 'Semakan Perjanjian', 'Semakan Serahan 50%', 'Semakan Serahan 100%', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true) => 'border-amber-200 bg-amber-50 text-amber-800',
+            in_array($currentStatus, ['Menunggu Pengesahan', 'Semakan Perjanjian', 'Semakan Serahan 50%', 'Semakan Serahan 100%', 'Menunggu Surat Tawaran MKN'], true) => 'border-amber-200 bg-amber-50 text-amber-800',
             in_array($currentStatus, ['Diluluskan', 'Selesai Perjanjian', 'Selesai Serahan Dokumen'], true) => 'border-green-200 bg-green-50 text-green-800',
+            $currentStatus === 'Menunggu Surat Tawaran' => 'border-green-200 bg-green-50 text-green-800',
             default => 'border-indigo-200 bg-indigo-50 text-indigo-800',
         };
 
@@ -304,6 +316,7 @@
             'Menunggu Dokumen Serahan 50%', 'Menunggu Dokumen Serahan 100%' => 'Tindakan peserta diperlukan',
             'Draf' => 'Belum dihantar',
             'Diluluskan', 'Selesai Perjanjian', 'Selesai Serahan Dokumen' => 'Fasa berjaya dicapai',
+            'Menunggu Surat Tawaran' => 'Fasa perjanjian telah lulus',
             'Ditolak' => 'Permohonan ditutup',
             default => 'Status semasa permohonan',
         };
@@ -356,12 +369,21 @@
                 ];
             }
 
-            if (in_array($currentStatus, ['Sedang Diproses', 'Menunggu Pengesahan', 'Semakan Perjanjian', 'Semakan Serahan 50%', 'Semakan Serahan 100%', 'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true)) {
+            if (in_array($currentStatus, ['Sedang Diproses', 'Menunggu Pengesahan', 'Semakan Perjanjian', 'Semakan Serahan 50%', 'Semakan Serahan 100%', 'Menunggu Surat Tawaran MKN'], true)) {
                 return [
                     'circle' => 'bg-amber-500 text-white',
                     'icon' => '⏳',
                     'note' => 'Dalam semakan',
                     'noteClass' => 'text-amber-600',
+                ];
+            }
+
+            if ($currentStatus === 'Menunggu Surat Tawaran') {
+                return [
+                    'circle' => 'bg-green-500 text-white',
+                    'icon' => '✓',
+                    'note' => 'Lulus',
+                    'noteClass' => 'text-green-600',
                 ];
             }
 

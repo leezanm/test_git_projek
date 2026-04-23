@@ -118,7 +118,21 @@ class PermohonanController extends Controller
 
         $activeFilterKey = request()->string('status_group')->toString();
         if ($activeFilterKey !== '' && isset($filterGroups[$activeFilterKey])) {
-            $query->whereIn('status', $filterGroups[$activeFilterKey]['statuses']);
+            if ($activeFilterKey === 'ketua_pmo_pengesahan') {
+                $query->where(function ($builder) {
+                    $builder->whereIn('status', ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN'])
+                        ->orWhere(function ($serahan50) {
+                            $serahan50->where('status', 'Semakan Serahan 50%')
+                                ->whereNotNull('serahan_50_sekretariat_submitted_at');
+                        })
+                        ->orWhere(function ($serahan100) {
+                            $serahan100->where('status', 'Semakan Serahan 100%')
+                                ->whereNotNull('serahan_100_sekretariat_submitted_at');
+                        });
+                });
+            } else {
+                $query->whereIn('status', $filterGroups[$activeFilterKey]['statuses']);
+            }
         }
 
         if (Auth::user()?->role === 'participant') {

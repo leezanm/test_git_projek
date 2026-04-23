@@ -5,6 +5,8 @@
     $currentUser = auth()->user();
     $perjanjianAccessibleStatuses = [
         'Menunggu Dokumen Perjanjian',
+        'Menunggu Surat Tawaran',
+        'Menunggu Surat Tawaran MKN',
         'Semakan Perjanjian',
         'Selesai Perjanjian',
         'Menunggu Dokumen Serahan 50%',
@@ -195,7 +197,7 @@
                 @else bg-gray-200 text-gray-800
                 @endif
             ">
-                {{ in_array($permohonan->status, ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'], true) ? 'Menunggu Surat Tawaran' : $permohonan->status }}
+                {{ $permohonan->status === 'Menunggu Surat Tawaran MKN' ? 'Menunggu Pengesahan Fasa Perjanjian Ketua PMO' : ($permohonan->status === 'Menunggu Surat Tawaran' ? 'Menunggu Surat Tawaran' : $permohonan->status) }}
             </span>
         </div>
 

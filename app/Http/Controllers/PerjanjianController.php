@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\PerjanjianDocument;
 use App\Models\Permohonan;
 use App\Models\StatusHistory;
+use App\Notifications\PerjanjianSahkanKetuaPmo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -156,6 +158,10 @@ class PerjanjianController extends Controller
             return $this->uploadErrorResponse($request, 'Hanya sekretariat boleh mengesahkan dokumen.', 403);
         }
 
+        if ($document->required_uploader !== 'participant') {
+            return $this->uploadErrorResponse($request, 'Hanya dokumen peserta boleh disahkan.', 403);
+        }
+
         if (!$document->hasUpload()) {
             return $this->uploadErrorResponse($request, 'Dokumen belum dimuat naik.');
         }
@@ -245,6 +251,13 @@ class PerjanjianController extends Controller
             'created_at' => now(),
         ]);
 
+        User::query()
+            ->where('role', 'ketua_pmo')
+            ->whereNotNull('email')
+            ->each(function (User $ketuaPmo) use ($permohonan) {
+                $ketuaPmo->notify(new PerjanjianSahkanKetuaPmo($permohonan));
+            });
+
         return back()->with('success', 'Pengesahan dokumen perjanjian berjaya dihantar kepada Ketua PMO.');
     }
 
@@ -303,17 +316,29 @@ class PerjanjianController extends Controller
             'ulasan' => 'required_if:keputusan,tolak|nullable|string|max:2000',
         ]);
 
+        $documents = $permohonan->perjanjianDocuments()
+            ->whereIn('document_key', $this->definitionKeys())
+            ->get();
+        $secretariatDocs = $documents->where('required_uploader', 'secretariat');
+        $allSecretariatUploaded = $secretariatDocs->isNotEmpty()
+            && $secretariatDocs->every(fn (PerjanjianDocument $doc) => $doc->hasUpload());
+
         $newStatus = $validated['keputusan'] === 'lulus'
-            ? 'Menunggu Surat Tawaran'
+            ? ($allSecretariatUploaded ? 'Selesai Perjanjian' : 'Menunggu Surat Tawaran')
             : 'Ditolak (Pembetulan)';
 
         $notes = $validated['keputusan'] === 'lulus'
-            ? ($validated['ulasan'] ?: 'Dokumen perjanjian diluluskan oleh Ketua PMO.')
+            ? ($validated['ulasan'] ?: ($allSecretariatUploaded
+                ? 'Dokumen perjanjian diluluskan oleh Ketua PMO dan fasa perjanjian selesai.'
+                : 'Dokumen perjanjian diluluskan oleh Ketua PMO. Menunggu surat tawaran.'))
             : $validated['ulasan'];
 
         $permohonan->update([
             'status' => $newStatus,
             'catatan_penolakan' => $validated['keputusan'] === 'tolak' ? $validated['ulasan'] : null,
+            'perjanjian_sekretariat_submitted_at' => $validated['keputusan'] === 'lulus'
+                ? ($permohonan->perjanjian_sekretariat_submitted_at ?? now())
+                : $permohonan->perjanjian_sekretariat_submitted_at,
         ]);
 
         StatusHistory::create([
@@ -328,7 +353,9 @@ class PerjanjianController extends Controller
         return back()->with(
             'success',
             $validated['keputusan'] === 'lulus'
-                ? 'Dokumen perjanjian telah diluluskan dan dihantar ke fasa surat tawaran.'
+                ? ($allSecretariatUploaded
+                    ? 'Dokumen perjanjian telah diluluskan dan fasa perjanjian selesai.'
+                    : 'Dokumen perjanjian telah diluluskan dan dihantar ke fasa surat tawaran.')
                 : 'Dokumen perjanjian telah dipulangkan untuk pembetulan.'
         );
     }
@@ -498,7 +525,7 @@ class PerjanjianController extends Controller
             $newStatus = $permohonan->status === 'Menunggu Surat Tawaran'
                 ? 'Menunggu Surat Tawaran'
                 : 'Menunggu Surat Tawaran MKN';
-        } elseif ($allUploaded && $allVerified && $allSecretariatUploaded) {
+        } elseif ($allUploaded && $allVerified && !is_null($permohonan->perjanjian_sekretariat_submitted_at) && $allSecretariatUploaded) {
             $newStatus = 'Selesai Perjanjian';
         } elseif ($allUploaded) {
             $newStatus = 'Semakan Perjanjian';
@@ -546,8 +573,14 @@ class PerjanjianController extends Controller
             return;
         }
 
+        $hasPerjanjianParticipantUploads = $permohonan->perjanjianDocuments()
+            ->whereIn('document_key', $this->definitionKeys())
+            ->where('required_uploader', 'participant')
+            ->whereNotNull('uploaded_file_path')
+            ->exists();
+
         $isPerjanjianCorrection = $permohonan->status === 'Ditolak (Pembetulan)'
-            && !is_null($permohonan->perjanjian_submitted_at);
+            && (!is_null($permohonan->perjanjian_submitted_at) || $hasPerjanjianParticipantUploads);
 
         abort_unless(in_array($permohonan->status, [
             'Menunggu Dokumen Perjanjian',

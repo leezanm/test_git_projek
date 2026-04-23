@@ -150,6 +150,29 @@ class DashboardController extends Controller
 
     private function ketuaPmoDashboard(): View
     {
+        $pendingKetuaApprovalQuery = Permohonan::query()->where(function ($query) {
+            $query->where('status', 'Menunggu Pengesahan')
+                ->orWhere('status', 'Menunggu Surat Tawaran MKN')
+                ->orWhere(function ($serahan50) {
+                    $serahan50->where('status', 'Semakan Serahan 50%')
+                        ->whereNotNull('serahan_50_sekretariat_submitted_at');
+                })
+                ->orWhere(function ($serahan100) {
+                    $serahan100->where('status', 'Semakan Serahan 100%')
+                        ->whereNotNull('serahan_100_sekretariat_submitted_at');
+                });
+        });
+
+        $pendingSerahanApprovalQuery = Permohonan::query()->where(function ($query) {
+            $query->where(function ($serahan50) {
+                $serahan50->where('status', 'Semakan Serahan 50%')
+                    ->whereNotNull('serahan_50_sekretariat_submitted_at');
+            })->orWhere(function ($serahan100) {
+                $serahan100->where('status', 'Semakan Serahan 100%')
+                    ->whereNotNull('serahan_100_sekretariat_submitted_at');
+            });
+        });
+
         $permohonanRows = Permohonan::query()
             ->select(['id', 'tajuk_cadangan', 'nama_syarikat', 'kategori_syarikat', 'status', 'updated_at'])
             ->orderByLatestActivity()
@@ -174,7 +197,9 @@ class DashboardController extends Controller
         ];
 
         $stats = [
-            'untuk_disahkan' => Permohonan::query()->whereIn('status', ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
+			'untuk_disahkan' => (clone $pendingKetuaApprovalQuery)->count(),
+            'perjanjian_kelulusan' => Permohonan::query()->where('status', 'Menunggu Surat Tawaran MKN')->count(),
+			'serahan_kelulusan' => (clone $pendingSerahanApprovalQuery)->count(),
             'menunggu_surat' => Permohonan::query()->whereIn('status', ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'])->count(),
             'selesai' => Permohonan::query()->whereIn('status', ['Selesai Perjanjian', 'Selesai Serahan Dokumen'])->count(),
         ];
@@ -208,7 +233,7 @@ class DashboardController extends Controller
 
         $pipeline = [
             'Draf' => Permohonan::query()->where('status', 'Draf')->count(),
-            'Keputusan PMO' => Permohonan::query()->whereIn('status', ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'])->count(),
+			'Keputusan PMO' => (clone $pendingKetuaApprovalQuery)->count(),
             'Surat Tawaran' => Permohonan::query()->where('status', 'Menunggu Surat Tawaran')->count(),
             'Perjanjian' => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Ditolak (Pembetulan)', 'Selesai Perjanjian'])->count(),
             'Serahan' => Permohonan::query()->whereIn('status', ['Menunggu Dokumen Serahan 50%', 'Ditolak (Pembetulan Serahan 50%)', 'Menunggu Dokumen Serahan 100%', 'Ditolak (Pembetulan Serahan 100%)', 'Selesai Serahan Dokumen'])->count(),
@@ -229,7 +254,20 @@ class DashboardController extends Controller
             );
         }
 
-        return view('dashboard-ketua-pmo', compact('stats', 'statusBreakdown', 'agencyLabels', 'agencyData', 'pipeline', 'donutDetails', 'agencyDetails', 'pipelineDetails'));
+        $pendingPerjanjianApprovals = Permohonan::query()
+            ->select(['id', 'tajuk_cadangan', 'nama_syarikat', 'updated_at'])
+            ->where('status', 'Menunggu Surat Tawaran MKN')
+            ->orderByLatestActivity()
+            ->limit(8)
+            ->get();
+
+		$pendingSerahanApprovals = (clone $pendingSerahanApprovalQuery)
+			->select(['id', 'tajuk_cadangan', 'nama_syarikat', 'status', 'updated_at'])
+			->orderByLatestActivity()
+			->limit(8)
+			->get();
+
+		return view('dashboard-ketua-pmo', compact('stats', 'statusBreakdown', 'agencyLabels', 'agencyData', 'pipeline', 'donutDetails', 'agencyDetails', 'pipelineDetails', 'pendingPerjanjianApprovals', 'pendingSerahanApprovals'));
     }
 
     private function pengarahDashboard(): View

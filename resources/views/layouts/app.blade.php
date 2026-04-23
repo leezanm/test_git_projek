@@ -258,12 +258,21 @@
                 @else
                     @php $myApp = auth()->user()->permohonan()->first(); @endphp
                     @php
+                        $hasPerjanjianParticipantUploads = $myApp
+                            ? $myApp->perjanjianDocuments()
+                                ->where('required_uploader', 'participant')
+                                ->whereNotNull('uploaded_file_path')
+                                ->exists()
+                            : false;
+
                         $isPerjanjianCorrection = $myApp
                             && $myApp->status === 'Ditolak (Pembetulan)'
-                            && !is_null($myApp->perjanjian_submitted_at);
+                            && (!is_null($myApp->perjanjian_submitted_at) || $hasPerjanjianParticipantUploads);
 
                         $canAccessPerjanjian = $myApp && in_array($myApp->status, [
                             'Menunggu Dokumen Perjanjian',
+                            'Menunggu Surat Tawaran',
+                            'Menunggu Surat Tawaran MKN',
                             'Semakan Perjanjian',
                             'Selesai Perjanjian',
                             'Menunggu Dokumen Serahan 50%',
@@ -281,6 +290,8 @@
 
                         $canAccessSerahan = $myApp && in_array($myApp->status, [
                             'Menunggu Dokumen Perjanjian',
+                            'Menunggu Surat Tawaran',
+                            'Menunggu Surat Tawaran MKN',
                             'Semakan Perjanjian',
                             'Selesai Perjanjian',
                             'Menunggu Dokumen Serahan 50%',
@@ -292,8 +303,14 @@
                             'Selesai Serahan Dokumen',
                         ], true);
 
+                        if ($isPerjanjianCorrection) {
+                            $canAccessSerahan = true;
+                        }
+
                         $canClickSerahanMilestones = $myApp && in_array($myApp->status, [
                             'Menunggu Dokumen Perjanjian',
+                            'Menunggu Surat Tawaran',
+                            'Menunggu Surat Tawaran MKN',
                             'Semakan Perjanjian',
                             'Selesai Perjanjian',
                             'Menunggu Dokumen Serahan 50%',
@@ -304,6 +321,10 @@
                             'Ditolak (Pembetulan Serahan 100%)',
                             'Selesai Serahan Dokumen',
                         ], true);
+
+                        if ($isPerjanjianCorrection) {
+                            $canClickSerahanMilestones = true;
+                        }
 
                         $requestedSerahanMilestone = request()->query('milestone');
                         $isSerahanRoute = request()->routeIs('serahan.*');

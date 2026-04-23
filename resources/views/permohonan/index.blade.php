@@ -362,7 +362,7 @@
         'Ditolak (Pembetulan)' => 'Pembetulan',
         'Menunggu Dokumen Perjanjian' => 'Dokumen',
         'Menunggu Surat Tawaran' => 'Surat',
-        'Menunggu Surat Tawaran MKN' => 'Surat',
+        'Menunggu Surat Tawaran MKN' => 'Pengesahan PMO',
         'Semakan Perjanjian' => 'Semakan',
         'Selesai Perjanjian' => 'Selesai',
         'Menunggu Dokumen Serahan 50%' => 'Serahan 50%',
@@ -378,6 +378,8 @@
     $activeStatuses = ['Diluluskan', 'Menunggu Dokumen Perjanjian', 'Semakan Perjanjian', 'Selesai Perjanjian'];
     $perjanjianAccessibleStatuses = [
         'Menunggu Dokumen Perjanjian',
+        'Menunggu Surat Tawaran',
+        'Menunggu Surat Tawaran MKN',
         'Semakan Perjanjian',
         'Selesai Perjanjian',
         'Menunggu Dokumen Serahan 50%',

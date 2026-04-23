@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Permohonan;
 use App\Models\SerahanDocument;
 use App\Models\StatusHistory;
+use App\Models\User;
+use App\Notifications\SerahanSahkanKetuaPmo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -164,6 +166,14 @@ class SerahanDokumenController extends Controller
 			return back()->with('error', $message);
 		}
 
+		if ($document->required_uploader !== 'participant') {
+			$message = 'Hanya dokumen peserta boleh disahkan.';
+			if ($request->expectsJson()) {
+				return response()->json(['message' => $message], 403);
+			}
+			return back()->with('error', $message);
+		}
+
 		if (is_null($this->milestoneSubmittedAt($permohonan, $document->milestone))) {
 			$message = 'Dokumen belum dihantar secara rasmi oleh peserta.';
 			if ($request->expectsJson()) {
@@ -200,11 +210,23 @@ class SerahanDokumenController extends Controller
 			$document = $document->fresh();
 			$permohonan = $permohonan->fresh('serahanDocuments');
 			$currentMilestone = $this->resolveCurrentMilestone($permohonan);
+			$documents = $permohonan->serahanDocuments()
+				->where('milestone', $currentMilestone)
+				->whereIn('document_key', $this->definitionKeys())
+				->get();
+			$participantDocs = $documents->where('required_uploader', 'participant');
+			$participantSubmitted = !is_null($this->milestoneSubmittedAt($permohonan, $currentMilestone));
+			$allParticipantLulus = $participantDocs->isNotEmpty()
+				&& $participantDocs->every(fn (SerahanDocument $doc) => $doc->verification_status === 'lulus');
+			$canSahkanToKetuaPmo = Auth::user()?->role === 'sekretariat'
+				&& $participantSubmitted
+				&& $allParticipantLulus;
 
 			return response()->json([
 				'message' => 'Status dokumen berjaya dikemaskini.',
 				'document' => $this->documentPayload($permohonan, $document),
 				'stats' => $this->statsPayload($permohonan, $currentMilestone),
+				'can_sahkan_to_ketua_pmo' => $canSahkanToKetuaPmo,
 			]);
 		}
 
@@ -241,6 +263,13 @@ class SerahanDokumenController extends Controller
 			'notes' => 'Sekretariat telah mengesahkan dokumen serahan milestone '.$milestone.'% kepada Ketua PMO.',
 			'created_at' => now(),
 		]);
+
+		User::query()
+			->where('role', 'ketua_pmo')
+			->whereNotNull('email')
+			->each(function (User $ketuaPmo) use ($permohonan, $milestone) {
+				$ketuaPmo->notify(new SerahanSahkanKetuaPmo($permohonan, $milestone));
+			});
 
 		return back()->with('success', 'Pengesahan dokumen serahan milestone '.$milestone.'% berjaya dihantar kepada Ketua PMO.');
 	}
@@ -486,8 +515,19 @@ class SerahanDokumenController extends Controller
 			return;
 		}
 
-		abort_unless(in_array($permohonan->status, [
+		$hasPerjanjianParticipantUploads = $permohonan->perjanjianDocuments()
+			->whereIn('document_key', array_column(\App\Models\PerjanjianDocument::DEFINITIONS, 'key'))
+			->where('required_uploader', 'participant')
+			->whereNotNull('uploaded_file_path')
+			->exists();
+
+		$isPerjanjianCorrection = $permohonan->status === 'Ditolak (Pembetulan)'
+			&& (!is_null($permohonan->perjanjian_submitted_at) || $hasPerjanjianParticipantUploads);
+
+		$isAllowedStatus = in_array($permohonan->status, [
 			'Menunggu Dokumen Perjanjian',
+			'Menunggu Surat Tawaran',
+			'Menunggu Surat Tawaran MKN',
 			'Semakan Perjanjian',
 			'Selesai Perjanjian',
 			'Menunggu Dokumen Serahan 50%',
@@ -497,7 +537,9 @@ class SerahanDokumenController extends Controller
 			'Semakan Serahan 100%',
 			'Ditolak (Pembetulan Serahan 100%)',
 			'Selesai Serahan Dokumen',
-		], true), 403, 'Fasa Serahan Dokumen belum boleh diakses pada status semasa.');
+		], true) || $isPerjanjianCorrection;
+
+		abort_unless($isAllowedStatus, 403, 'Fasa Serahan Dokumen belum boleh diakses pada status semasa.');
 	}
 
 	private function resolveSelectedMilestone(Request $request, int $defaultMilestone): int

@@ -11,6 +11,8 @@
 @php
     $requiresKetuaAction = [
         'untuk_disahkan' => $stats['untuk_disahkan'] > 0,
+        'perjanjian_kelulusan' => $stats['perjanjian_kelulusan'] > 0,
+        'serahan_kelulusan' => $stats['serahan_kelulusan'] > 0,
     ];
 @endphp
 <div class="dashboard-shell space-y-8">
@@ -27,13 +29,41 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4">
-        <a href="{{ $requiresKetuaAction['untuk_disahkan'] ? route('permohonan.index', ['status_group' => 'ketua_pmo_pengesahan']) : '#' }}" aria-disabled="{{ $requiresKetuaAction['untuk_disahkan'] ? 'false' : 'true' }}" data-action-state="{{ $requiresKetuaAction['untuk_disahkan'] ? 'active' : 'idle' }}" data-action-tone="rose" class="dashboard-stat-card sek-action-card block rounded-[24px] border-2 p-5 shadow-sm transition md:max-w-xl {{ $requiresKetuaAction['untuk_disahkan'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer border-rose-300 bg-rose-50' : 'cursor-not-allowed opacity-80 border-slate-200 bg-white' }}">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <a href="{{ $requiresKetuaAction['untuk_disahkan'] ? route('permohonan.index', ['status_group' => 'ketua_pmo_pengesahan']) : '#' }}" aria-disabled="{{ $requiresKetuaAction['untuk_disahkan'] ? 'false' : 'true' }}" data-action-state="{{ $requiresKetuaAction['untuk_disahkan'] ? 'active' : 'idle' }}" data-action-tone="rose" class="dashboard-stat-card sek-action-card block rounded-[24px] border-2 p-5 shadow-sm transition {{ $requiresKetuaAction['untuk_disahkan'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer border-rose-300 bg-rose-50' : 'cursor-not-allowed opacity-80 border-slate-200 bg-white' }}">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresKetuaAction['untuk_disahkan'] ? 'text-rose-700' : 'text-slate-500' }}">Menunggu Keputusan</p>
             <p class="mt-3 text-3xl font-bold {{ $requiresKetuaAction['untuk_disahkan'] ? 'text-rose-900' : 'text-slate-900' }}">{{ $stats['untuk_disahkan'] }}</p>
             <p class="mt-2 text-sm {{ $requiresKetuaAction['untuk_disahkan'] ? 'text-rose-700' : 'text-slate-500' }}">Permohonan dan perjanjian yang sedang menunggu keputusan peringkat anda.</p>
             <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresKetuaAction['untuk_disahkan'] ? 'text-rose-700' : 'text-slate-400' }}">{{ $requiresKetuaAction['untuk_disahkan'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
         </a>
+
+        <div class="rounded-[24px] border-2 p-5 shadow-sm transition {{ $requiresKetuaAction['perjanjian_kelulusan'] ? 'border-fuchsia-300 bg-fuchsia-50' : 'border-slate-200 bg-white' }}">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresKetuaAction['perjanjian_kelulusan'] ? 'text-fuchsia-700' : 'text-slate-500' }}">Kelulusan Fasa Perjanjian</p>
+            <p class="mt-3 text-3xl font-bold {{ $requiresKetuaAction['perjanjian_kelulusan'] ? 'text-fuchsia-900' : 'text-slate-900' }}">{{ $stats['perjanjian_kelulusan'] }}</p>
+            <p class="mt-2 text-sm {{ $requiresKetuaAction['perjanjian_kelulusan'] ? 'text-fuchsia-700' : 'text-slate-500' }}">Dokumen perjanjian peserta telah disahkan oleh Sekretariat dan menunggu kelulusan anda.</p>
+            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresKetuaAction['perjanjian_kelulusan'] ? 'text-fuchsia-700' : 'text-slate-400' }}">{{ $requiresKetuaAction['perjanjian_kelulusan'] ? 'Klik untuk semak' : 'Tiada tindakan' }}</p>
+            @if ($requiresKetuaAction['perjanjian_kelulusan'])
+                <a href="{{ route('permohonan.index', ['status_group' => 'ketua_pmo_pengesahan']) }}" class="mt-4 inline-flex items-center justify-center rounded-xl bg-fuchsia-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-fuchsia-800">
+                    Buka Kes Perjanjian
+                </a>
+            @endif
+        </div>
+
+        <div class="rounded-[24px] border-2 p-5 shadow-sm transition {{ $requiresKetuaAction['serahan_kelulusan'] ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white' }}">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresKetuaAction['serahan_kelulusan'] ? 'text-amber-700' : 'text-slate-500' }}">Kelulusan Fasa Serahan</p>
+            <p class="mt-3 text-3xl font-bold {{ $requiresKetuaAction['serahan_kelulusan'] ? 'text-amber-900' : 'text-slate-900' }}">{{ $stats['serahan_kelulusan'] }}</p>
+            <p class="mt-2 text-sm {{ $requiresKetuaAction['serahan_kelulusan'] ? 'text-amber-700' : 'text-slate-500' }}">Dokumen serahan milestone yang telah disahkan oleh Sekretariat dan menunggu kelulusan anda.</p>
+            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresKetuaAction['serahan_kelulusan'] ? 'text-amber-700' : 'text-slate-400' }}">{{ $requiresKetuaAction['serahan_kelulusan'] ? 'Klik untuk semak' : 'Tiada tindakan' }}</p>
+            @if ($requiresKetuaAction['serahan_kelulusan'] && isset($pendingSerahanApprovals) && $pendingSerahanApprovals->isNotEmpty())
+                @php
+                    $firstPendingSerahan = $pendingSerahanApprovals->first();
+                    $pendingSerahanMilestone = $firstPendingSerahan->status === 'Semakan Serahan 100%' ? 100 : 50;
+                @endphp
+                <a href="{{ route('serahan.index', [$firstPendingSerahan->id, 'milestone' => $pendingSerahanMilestone]) }}" class="mt-4 inline-flex items-center justify-center rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-700">
+                    Buka Kes Serahan
+                </a>
+            @endif
+        </div>
     </div>
 
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-5">
