@@ -252,7 +252,7 @@
             'Baru' => 'Permohonan telah dihantar',
             'Sedang Diproses' => 'Permohonan sedang disemak',
             'Menunggu Pengesahan' => 'Menunggu keputusan permohonan',
-            'Diluluskan' => 'Menunggu sekretariat aktifkan fasa perjanjian',
+            'Diluluskan' => 'Menunggu fasa perjanjian diaktifkan',
             'Ditolak' => 'Permohonan tidak diluluskan',
             'Menunggu Dokumen Perjanjian' => 'Fasa perjanjian telah diaktifkan',
             'Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN' => 'Menunggu surat tawaran',

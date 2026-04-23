@@ -13,6 +13,7 @@
         'menunggu_tawaran' => $stats['menunggu_tawaran'] > 0,
         'baru' => $stats['baru'] > 0,
         'diproses' => $stats['diproses'] > 0,
+        'semakan_perjanjian' => $stats['semakan_perjanjian'] > 0,
         'semakan_serahan' => $stats['semakan_serahan'] > 0,
     ];
 @endphp
@@ -52,6 +53,15 @@
             <p class="mt-3 text-3xl font-bold {{ $requiresSekretariatAction['diproses'] ? 'text-amber-900' : 'text-slate-900' }}">{{ $stats['diproses'] }}</p>
             <p class="mt-2 text-sm {{ $requiresSekretariatAction['diproses'] ? 'text-amber-700' : 'text-slate-500' }}">Permohonan yang sedang bergerak dalam aliran semakan.</p>
             <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresSekretariatAction['diproses'] ? 'text-amber-700' : 'text-slate-400' }}">{{ $requiresSekretariatAction['diproses'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
+        </a>
+        <a href="{{ $requiresSekretariatAction['semakan_perjanjian'] ? route('permohonan.index', ['status_group' => 'perjanjian_semakan']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['semakan_perjanjian'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['semakan_perjanjian'] ? 'active' : 'idle' }}" data-action-tone="violet" class="dashboard-stat-card sek-action-card block rounded-[24px] border-2 p-5 shadow-sm transition {{ $requiresSekretariatAction['semakan_perjanjian'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['semakan_perjanjian'] ? 'border-violet-300 bg-violet-50' : 'border-slate-200 bg-white' }}">
+            <div class="flex items-start justify-between">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresSekretariatAction['semakan_perjanjian'] ? 'text-violet-700' : 'text-slate-500' }}">Semakan Dokumen Perjanjian</p>
+                <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold {{ $requiresSekretariatAction['semakan_perjanjian'] ? 'bg-violet-600 text-white' : 'bg-slate-200 text-slate-700' }}">{{ $stats['semakan_perjanjian'] }}</span>
+            </div>
+            <p class="mt-3 text-3xl font-bold {{ $requiresSekretariatAction['semakan_perjanjian'] ? 'text-violet-900' : 'text-slate-900' }}">{{ $stats['semakan_perjanjian'] }}</p>
+            <p class="mt-2 text-sm {{ $requiresSekretariatAction['semakan_perjanjian'] ? 'text-violet-700' : 'text-slate-500' }}">Peserta telah menghantar dokumen perjanjian — perlu semakan sekretariat.</p>
+            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresSekretariatAction['semakan_perjanjian'] ? 'text-violet-700' : 'text-slate-400' }}">{{ $requiresSekretariatAction['semakan_perjanjian'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
         </a>
         <a href="{{ $requiresSekretariatAction['semakan_serahan'] ? route('permohonan.index', ['status_group' => 'serahan_semakan']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['semakan_serahan'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['semakan_serahan'] ? 'active' : 'idle' }}" data-action-tone="indigo" class="dashboard-stat-card sek-action-card block rounded-[24px] border-2 p-5 shadow-sm transition {{ $requiresSekretariatAction['semakan_serahan'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['semakan_serahan'] ? 'border-indigo-300 bg-indigo-50' : 'border-slate-200 bg-white' }}">
             <div class="flex items-start justify-between">

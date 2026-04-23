@@ -450,24 +450,36 @@
             </div>
         @endif
 
-        @if ($canSahkanToKetuaPmo)
-            <div class="rounded-[26px] border {{ $perjanjianSecretariatSubmitted ? 'border-emerald-200 bg-emerald-50' : 'border-teal-200 bg-teal-50' }} p-5 shadow-sm">
+        @if ($canManagePerjanjianReview)
+            <div class="rounded-[26px] border {{ $hasRejectedDocuments ? 'border-red-200 bg-red-50' : ($perjanjianSecretariatSubmitted ? 'border-emerald-200 bg-emerald-50' : 'border-teal-200 bg-teal-50') }} p-5 shadow-sm">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $perjanjianSecretariatSubmitted ? 'text-emerald-700' : 'text-teal-700' }}">Pengesahan Sekretariat ke Ketua PMO</p>
-                        @if ($perjanjianSecretariatSubmitted)
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $hasRejectedDocuments ? 'text-red-700' : ($perjanjianSecretariatSubmitted ? 'text-emerald-700' : 'text-teal-700') }}">Pengesahan Sekretariat ke Ketua PMO</p>
+                        @if ($hasRejectedDocuments)
+                            <p class="mt-2 text-sm text-red-800">Terdapat satu atau lebih dokumen ditolak. Anda tidak boleh hantar ke Ketua PMO. Sila pulangkan maklum balas kepada peserta untuk pembetulan.</p>
+                        @elseif ($perjanjianSecretariatSubmitted)
                             <p class="mt-2 text-sm text-emerald-800">Pengesahan telah dihantar kepada Ketua PMO pada <strong>{{ ($perjanjianSecretariatSubmittedAt ?? null)?->format('d/m/Y H:i') }}</strong>. Ketua PMO kini boleh membuat keputusan.</p>
-                        @else
+                        @elseif ($canSahkanToKetuaPmo)
                             <p class="mt-2 text-sm text-teal-800">Semua dokumen peserta telah disahkan Lulus. Hantar pengesahan kepada Ketua PMO untuk mendapatkan kelulusan muktamad.</p>
+                        @else
+                            <p class="mt-2 text-sm text-teal-800">Butang penghantaran ke Ketua PMO hanya akan dipaparkan selepas semua dokumen peserta disahkan Lulus.</p>
                         @endif
                     </div>
-                    @if (!$perjanjianSecretariatSubmitted)
+                    @if ($hasRejectedDocuments)
+                        <button type="button" onclick="document.getElementById('modal-perjanjian-return-feedback').classList.remove('hidden')" class="inline-flex items-center justify-center rounded-2xl bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700">
+                            Return Feedback Peserta
+                        </button>
+                    @elseif (!$perjanjianSecretariatSubmitted && $canSahkanToKetuaPmo)
                         <form action="{{ route('perjanjian.sekretariat-sahkan', $permohonan->id) }}" method="POST" class="shrink-0">
                             @csrf
                             <button type="submit" class="perjanjian-role-action inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold text-white transition">
                                 Sahkan &amp; Hantar ke Ketua PMO
                             </button>
                         </form>
+                    @elseif (!$perjanjianSecretariatSubmitted)
+                        <span class="inline-flex items-center gap-2 rounded-2xl bg-teal-100 px-4 py-2.5 text-sm font-semibold text-teal-800">
+                            Menunggu Semua Dokumen Lulus
+                        </span>
                     @else
                         <span class="inline-flex items-center gap-2 rounded-2xl bg-emerald-100 px-4 py-2.5 text-sm font-semibold text-emerald-800">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -846,6 +858,26 @@
             <div class="flex gap-3 justify-end">
                 <button type="button" onclick="document.getElementById('modal-perjanjian-pengesahan').classList.add('hidden')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">Batal</button>
                 <button type="submit" class="px-4 py-2 bg-fuchsia-600 text-white rounded-lg hover:bg-fuchsia-700 text-sm">Simpan Keputusan</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
+
+@if ($canManagePerjanjianReview && $hasRejectedDocuments)
+<div id="modal-perjanjian-return-feedback" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-1">Pulangkan Maklum Balas Kepada Peserta</h3>
+        <p class="text-sm text-gray-500 mb-4">Sekurang-kurangnya satu dokumen ditolak. Nyatakan pembetulan yang perlu dibuat peserta sebelum semakan semula.</p>
+        <form action="{{ route('perjanjian.return-feedback', $permohonan->id) }}" method="POST">
+            @csrf
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Catatan Pembetulan <span class="text-red-500">*</span></label>
+                <textarea name="catatan" rows="4" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-400 outline-none" placeholder="Contoh: Sila kemas kini dokumen yang ditolak mengikut catatan semakan pada setiap dokumen."></textarea>
+            </div>
+            <div class="flex gap-3 justify-end">
+                <button type="button" onclick="document.getElementById('modal-perjanjian-return-feedback').classList.add('hidden')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">Batal</button>
+                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm">Pulangkan Kepada Peserta</button>
             </div>
         </form>
     </div>

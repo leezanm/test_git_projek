@@ -29,14 +29,21 @@ class PerjanjianController extends Controller
             ->sortBy(fn (PerjanjianDocument $doc) => $this->documentSortIndex($doc->document_key))
             ->values();
 
-        $canSahkanToKetuaPmo = Auth::user()?->role === 'sekretariat' && $permohonan->status === 'Semakan Perjanjian';
+        $hasRejectedDocuments = $documents->contains(fn (PerjanjianDocument $doc) => $doc->verification_status === 'tolak');
+        $participantDocs = $documents->where('required_uploader', 'participant');
+        $allParticipantVerified = $participantDocs->isNotEmpty()
+            && $participantDocs->every(fn (PerjanjianDocument $doc) => $doc->verification_status === 'lulus');
+        $canManagePerjanjianReview = Auth::user()?->role === 'sekretariat' && $permohonan->status === 'Semakan Perjanjian';
+        $canSahkanToKetuaPmo = $canManagePerjanjianReview && $allParticipantVerified && !$hasRejectedDocuments;
         $perjanjianSecretariatSubmitted = !is_null($permohonan->perjanjian_sekretariat_submitted_at);
 
         return view('perjanjian.index', [
             'permohonan' => $permohonan,
             'documents' => $documents,
             'isStaff' => Auth::user()?->role !== 'participant',
+            'canManagePerjanjianReview' => $canManagePerjanjianReview,
             'canSahkanToKetuaPmo' => $canSahkanToKetuaPmo,
+            'hasRejectedDocuments' => $hasRejectedDocuments,
             'perjanjianSecretariatSubmitted' => $perjanjianSecretariatSubmitted,
             'perjanjianSecretariatSubmittedAt' => $permohonan->perjanjian_sekretariat_submitted_at,
         ]);
@@ -194,6 +201,10 @@ class PerjanjianController extends Controller
             ->whereIn('document_key', $this->definitionKeys())
             ->get();
 
+        if ($documents->contains(fn (PerjanjianDocument $doc) => $doc->verification_status === 'tolak')) {
+            return back()->with('error', 'Terdapat dokumen ditolak. Sila pulangkan kepada peserta untuk pembetulan sebelum hantar kepada Ketua PMO.');
+        }
+
         $participantDocs = $documents->where('required_uploader', 'participant');
 
         if (!$participantDocs->every(fn (PerjanjianDocument $doc) => $doc->verification_status === 'lulus')) {
@@ -215,6 +226,48 @@ class PerjanjianController extends Controller
         ]);
 
         return back()->with('success', 'Pengesahan dokumen perjanjian berjaya dihantar kepada Ketua PMO.');
+    }
+
+    public function returnFeedbackToParticipant(Request $request, Permohonan $permohonan): RedirectResponse
+    {
+        $this->authorize('view', $permohonan);
+        $this->ensureModuleAccessAllowed($permohonan);
+
+        abort_unless(Auth::user()?->role === 'sekretariat', 403, 'Hanya sekretariat boleh menghantar maklum balas ini.');
+        abort_unless($permohonan->status === 'Semakan Perjanjian', 422, 'Tindakan tidak sah untuk status semasa.');
+
+        $documents = $permohonan->perjanjianDocuments()
+            ->whereIn('document_key', $this->definitionKeys())
+            ->get();
+
+        abort_unless(
+            $documents->contains(fn (PerjanjianDocument $doc) => $doc->verification_status === 'tolak'),
+            422,
+            'Tiada dokumen ditolak untuk dipulangkan kepada peserta.'
+        );
+
+        $validated = $request->validate([
+            'catatan' => 'required|string|max:2000',
+        ]);
+
+        $oldStatus = $permohonan->status;
+
+        $permohonan->update([
+            'status' => 'Ditolak (Pembetulan)',
+            'catatan_penolakan' => $validated['catatan'],
+            'perjanjian_sekretariat_submitted_at' => null,
+        ]);
+
+        StatusHistory::create([
+            'permohonan_id' => $permohonan->id,
+            'old_status' => $oldStatus,
+            'new_status' => 'Ditolak (Pembetulan)',
+            'changed_by' => Auth::id(),
+            'notes' => $validated['catatan'],
+            'created_at' => now(),
+        ]);
+
+        return back()->with('success', 'Maklum balas telah dipulangkan kepada peserta untuk pembetulan dokumen perjanjian.');
     }
 
     public function pengesahanKetuaPmo(Request $request, Permohonan $permohonan): RedirectResponse
@@ -421,11 +474,11 @@ class PerjanjianController extends Controller
             $newStatus = 'Ditolak (Pembetulan)';
         } elseif (!$allParticipantUploaded || !$participantSubmitted) {
             $newStatus = 'Menunggu Dokumen Perjanjian';
-        } elseif ($allUploaded && $allVerified && !$allSecretariatUploaded) {
+        } elseif ($allUploaded && $allVerified && !is_null($permohonan->perjanjian_sekretariat_submitted_at) && !$allSecretariatUploaded) {
             $newStatus = $permohonan->status === 'Menunggu Surat Tawaran'
                 ? 'Menunggu Surat Tawaran'
                 : 'Menunggu Surat Tawaran MKN';
-        } elseif ($allUploaded && $allVerified) {
+        } elseif ($allUploaded && $allVerified && $allSecretariatUploaded) {
             $newStatus = 'Selesai Perjanjian';
         } elseif ($allUploaded) {
             $newStatus = 'Semakan Perjanjian';
