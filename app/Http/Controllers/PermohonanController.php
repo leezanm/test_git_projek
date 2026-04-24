@@ -86,6 +86,10 @@ class PermohonanController extends Controller
                 'label' => 'Fasa Menunggu Pengesahan Ketua PMO',
                 'statuses' => ['Menunggu Pengesahan', 'Menunggu Surat Tawaran MKN', 'Semakan Serahan 50%', 'Semakan Serahan 100%'],
             ],
+            'permohonan_pengesahan' => [
+                'label' => 'Fasa Permohonan Menunggu Pengesahan Ketua PMO',
+                'statuses' => ['Menunggu Pengesahan'],
+            ],
             'menunggu_surat_tawaran' => [
                 'label' => 'Kes Menunggu Surat Tawaran',
                 'statuses' => ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'],

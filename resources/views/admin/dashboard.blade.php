@@ -142,16 +142,11 @@
     </div>
 
     <div class="border-t border-slate-200 pt-6">
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div class="dashboard-stat-card rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">Jumlah Permohonan</p>
             <p class="mt-3 text-3xl font-bold text-slate-900">{{ $permohonanCounts['total'] }}</p>
             <p class="mt-2 text-sm text-slate-500">Semua rekod permohonan yang direkodkan dalam sistem.</p>
-        </div>
-        <div class="dashboard-stat-card rounded-[24px] border border-amber-100 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Dalam Semakan</p>
-            <p class="mt-3 text-3xl font-bold text-slate-900">{{ $permohonanCounts['dalam_semakan'] }}</p>
-            <p class="mt-2 text-sm text-slate-500">Permohonan yang aktif dalam mana-mana peringkat semakan.</p>
         </div>
         <div class="dashboard-stat-card rounded-[24px] border border-emerald-100 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Lulus</p>
@@ -434,24 +429,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function renderUserRows(rows) {
         return rows.map(function (row) {
-            return '<tr class="border-t border-slate-200">'
-                + '<td class="px-3 py-2 text-slate-700">#' + escapeHtml(row.id) + '</td>'
-                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.name) + '</td>'
-                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.email) + '</td>'
-                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.role_label) + '</td>'
-                + '<td class="px-3 py-2 text-slate-500">' + escapeHtml(row.created_at) + '</td>'
+            return '<tr class="dashboard-inline-row">'
+                + '<td class="px-3 py-2 dashboard-inline-cell">#' + escapeHtml(row.id) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell">' + escapeHtml(row.name) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell">' + escapeHtml(row.email) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell">' + escapeHtml(row.role_label) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell-muted">' + escapeHtml(row.created_at) + '</td>'
                 + '</tr>';
         }).join('');
     }
 
     function renderPermohonanRows(rows) {
         return rows.map(function (row) {
-            return '<tr class="border-t border-slate-200">'
-                + '<td class="px-3 py-2 text-slate-700"><a href="/permohonan/' + encodeURIComponent(row.id) + '" class="font-semibold text-blue-700 hover:underline">#' + escapeHtml(row.id) + '</a></td>'
-                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.tajuk_cadangan) + '</td>'
-                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.nama_syarikat) + '</td>'
-                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.status) + '</td>'
-                + '<td class="px-3 py-2 text-slate-500">' + escapeHtml(row.updated_at) + '</td>'
+            return '<tr class="dashboard-inline-row">'
+                + '<td class="px-3 py-2 dashboard-inline-cell"><a href="/permohonan/' + encodeURIComponent(row.id) + '" class="dashboard-inline-link">#' + escapeHtml(row.id) + '</a></td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell">' + escapeHtml(row.tajuk_cadangan) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell">' + escapeHtml(row.nama_syarikat) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell">' + escapeHtml(row.status) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell-muted">' + escapeHtml(row.updated_at) + '</td>'
                 + '</tr>';
         }).join('');
     }
@@ -471,13 +466,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const safeRows = Array.isArray(rows) ? rows : [];
-        const userTable = '<div class="mt-3 overflow-x-auto"><table class="min-w-full text-xs"><thead><tr class="bg-slate-100 text-left text-slate-600"><th class="px-3 py-2 font-semibold">ID</th><th class="px-3 py-2 font-semibold">Nama</th><th class="px-3 py-2 font-semibold">Emel</th><th class="px-3 py-2 font-semibold">Peranan</th><th class="px-3 py-2 font-semibold">Dicipta</th></tr></thead><tbody>' + renderUserRows(safeRows) + '</tbody></table></div>';
-        const permohonanTable = '<div class="mt-3 overflow-x-auto"><table class="min-w-full text-xs"><thead><tr class="bg-slate-100 text-left text-slate-600"><th class="px-3 py-2 font-semibold">ID</th><th class="px-3 py-2 font-semibold">Tajuk Cadangan</th><th class="px-3 py-2 font-semibold">Syarikat</th><th class="px-3 py-2 font-semibold">Status</th><th class="px-3 py-2 font-semibold">Kemaskini</th></tr></thead><tbody>' + renderPermohonanRows(safeRows) + '</tbody></table></div>';
+        const userTable = '<div class="mt-3 overflow-x-auto"><table class="dashboard-inline-table min-w-full text-xs"><thead><tr class="dashboard-inline-header text-left"><th class="px-3 py-2 font-semibold">ID</th><th class="px-3 py-2 font-semibold">Nama</th><th class="px-3 py-2 font-semibold">Emel</th><th class="px-3 py-2 font-semibold">Peranan</th><th class="px-3 py-2 font-semibold">Dicipta</th></tr></thead><tbody>' + renderUserRows(safeRows) + '</tbody></table></div>';
+        const permohonanTable = '<div class="mt-3 overflow-x-auto"><table class="dashboard-inline-table min-w-full text-xs"><thead><tr class="dashboard-inline-header text-left"><th class="px-3 py-2 font-semibold">ID</th><th class="px-3 py-2 font-semibold">Tajuk Cadangan</th><th class="px-3 py-2 font-semibold">Syarikat</th><th class="px-3 py-2 font-semibold">Status</th><th class="px-3 py-2 font-semibold">Kemaskini</th></tr></thead><tbody>' + renderPermohonanRows(safeRows) + '</tbody></table></div>';
         const bodyContent = safeRows.length > 0
             ? (tableType === 'users' ? userTable : permohonanTable)
-            : '<p class="mt-3 text-sm text-slate-500">Tiada rekod ditemui bagi kategori ini.</p>';
+            : '<p class="dashboard-inline-empty">Tiada rekod ditemui bagi kategori ini.</p>';
 
-        tableContainer.innerHTML = '<div class="flex items-center justify-between gap-3"><button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 text-base font-semibold text-slate-700 hover:bg-slate-100" data-role="back-to-chart" aria-label="Kembali ke carta">&#8592;</button><p class="text-sm font-semibold text-slate-900">Perincian: ' + escapeHtml(title) + ' <span class="text-slate-500">(' + safeRows.length + ')</span></p></div>' + bodyContent;
+        tableContainer.innerHTML = '<div class="flex items-center justify-between gap-3"><button type="button" class="dashboard-back-button inline-flex h-8 w-8 items-center justify-center rounded-full border text-base font-semibold" data-role="back-to-chart" aria-label="Kembali ke carta">&#8592;</button><p class="text-sm font-semibold text-slate-900">Perincian: ' + escapeHtml(title) + ' <span class="text-slate-500">(' + safeRows.length + ')</span></p></div>' + bodyContent;
 
         if (chartView) {
             chartView.classList.add('hidden');
@@ -532,8 +527,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const legendEl = document.getElementById('donut-legend-admin');
     donutData.forEach(function (item) {
         const row = document.createElement('div');
-        row.className = 'flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-sm hover:bg-slate-50';
-        row.innerHTML = '<span class="flex items-center gap-2"><span style="background:' + item.color + '" class="inline-block h-2.5 w-2.5 rounded-full shrink-0"></span><span class="text-slate-600">' + item.label + '</span></span><span class="font-semibold text-slate-900">' + item.value + '</span>';
+        row.className = 'dashboard-legend-row flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-sm';
+        row.innerHTML = '<span class="flex items-center gap-2"><span style="background:' + item.color + '" class="inline-block h-2.5 w-2.5 rounded-full shrink-0"></span><span class="dashboard-legend-label">' + item.label + '</span></span><span class="dashboard-legend-value font-semibold">' + item.value + '</span>';
         row.addEventListener('click', function () {
             renderDetailTable('donut', item.label, donutDetails[item.label] || [], 'users');
         });

@@ -198,6 +198,7 @@ class DashboardController extends Controller
 
         $stats = [
 			'untuk_disahkan' => (clone $pendingKetuaApprovalQuery)->count(),
+			'permohonan_kelulusan' => Permohonan::query()->where('status', 'Menunggu Pengesahan')->count(),
             'perjanjian_kelulusan' => Permohonan::query()->where('status', 'Menunggu Surat Tawaran MKN')->count(),
 			'serahan_kelulusan' => (clone $pendingSerahanApprovalQuery)->count(),
             'menunggu_surat' => Permohonan::query()->whereIn('status', ['Menunggu Surat Tawaran', 'Menunggu Surat Tawaran MKN'])->count(),

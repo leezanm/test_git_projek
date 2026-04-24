@@ -10,7 +10,7 @@
 @section('content')
 @php
     $requiresKetuaAction = [
-        'untuk_disahkan' => $stats['untuk_disahkan'] > 0,
+        'permohonan_kelulusan' => $stats['permohonan_kelulusan'] > 0,
         'perjanjian_kelulusan' => $stats['perjanjian_kelulusan'] > 0,
         'serahan_kelulusan' => $stats['serahan_kelulusan'] > 0,
     ];
@@ -29,13 +29,19 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <a href="{{ $requiresKetuaAction['untuk_disahkan'] ? route('permohonan.index', ['status_group' => 'ketua_pmo_pengesahan']) : '#' }}" aria-disabled="{{ $requiresKetuaAction['untuk_disahkan'] ? 'false' : 'true' }}" data-action-state="{{ $requiresKetuaAction['untuk_disahkan'] ? 'active' : 'idle' }}" data-action-tone="rose" class="dashboard-stat-card sek-action-card block rounded-[24px] border-2 p-5 shadow-sm transition {{ $requiresKetuaAction['untuk_disahkan'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer border-rose-300 bg-rose-50' : 'cursor-not-allowed opacity-80 border-slate-200 bg-white' }}">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresKetuaAction['untuk_disahkan'] ? 'text-rose-700' : 'text-slate-500' }}">Menunggu Keputusan</p>
-            <p class="mt-3 text-3xl font-bold {{ $requiresKetuaAction['untuk_disahkan'] ? 'text-rose-900' : 'text-slate-900' }}">{{ $stats['untuk_disahkan'] }}</p>
-            <p class="mt-2 text-sm {{ $requiresKetuaAction['untuk_disahkan'] ? 'text-rose-700' : 'text-slate-500' }}">Permohonan dan perjanjian yang sedang menunggu keputusan peringkat anda.</p>
-            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresKetuaAction['untuk_disahkan'] ? 'text-rose-700' : 'text-slate-400' }}">{{ $requiresKetuaAction['untuk_disahkan'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
-        </a>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+
+        <div class="rounded-[24px] border-2 p-5 shadow-sm transition {{ $requiresKetuaAction['permohonan_kelulusan'] ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-white' }}">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresKetuaAction['permohonan_kelulusan'] ? 'text-rose-700' : 'text-slate-500' }}">Kelulusan Fasa Permohonan</p>
+            <p class="mt-3 text-3xl font-bold {{ $requiresKetuaAction['permohonan_kelulusan'] ? 'text-rose-900' : 'text-slate-900' }}">{{ $stats['permohonan_kelulusan'] }}</p>
+            <p class="mt-2 text-sm {{ $requiresKetuaAction['permohonan_kelulusan'] ? 'text-rose-700' : 'text-slate-500' }}">Permohonan peserta telah disemak oleh Sekretariat dan sedang menunggu keputusan anda.</p>
+            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresKetuaAction['permohonan_kelulusan'] ? 'text-rose-700' : 'text-slate-400' }}">{{ $requiresKetuaAction['permohonan_kelulusan'] ? 'Klik untuk semak' : 'Tiada tindakan' }}</p>
+            @if ($requiresKetuaAction['permohonan_kelulusan'])
+                <a href="{{ route('permohonan.index', ['status_group' => 'permohonan_pengesahan']) }}" class="mt-4 inline-flex items-center justify-center rounded-xl bg-rose-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-800">
+                    Buka Kes Permohonan
+                </a>
+            @endif
+        </div>
 
         <div class="rounded-[24px] border-2 p-5 shadow-sm transition {{ $requiresKetuaAction['perjanjian_kelulusan'] ? 'border-fuchsia-300 bg-fuchsia-50' : 'border-slate-200 bg-white' }}">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresKetuaAction['perjanjian_kelulusan'] ? 'text-fuchsia-700' : 'text-slate-500' }}">Kelulusan Fasa Perjanjian</p>
@@ -212,20 +218,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const safeRows = Array.isArray(rows) ? rows : [];
         const tableRows = safeRows.map(function (row) {
-            return '<tr class="border-t border-slate-200">'
-                + '<td class="px-3 py-2 text-slate-700"><a href="/permohonan/' + encodeURIComponent(row.id) + '" class="font-semibold text-blue-700 hover:underline">#' + escapeHtml(row.id) + '</a></td>'
-                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.tajuk_cadangan) + '</td>'
-                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.nama_syarikat) + '</td>'
-                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.status) + '</td>'
-                + '<td class="px-3 py-2 text-slate-500">' + escapeHtml(row.updated_at) + '</td>'
+            return '<tr class="dashboard-inline-row">'
+                + '<td class="px-3 py-2 dashboard-inline-cell"><a href="/permohonan/' + encodeURIComponent(row.id) + '" class="dashboard-inline-link">#' + escapeHtml(row.id) + '</a></td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell">' + escapeHtml(row.tajuk_cadangan) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell">' + escapeHtml(row.nama_syarikat) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell">' + escapeHtml(row.status) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell-muted">' + escapeHtml(row.updated_at) + '</td>'
                 + '</tr>';
         }).join('');
 
         const bodyContent = safeRows.length > 0
-            ? '<div class="mt-3 overflow-x-auto"><table class="min-w-full text-xs"><thead><tr class="bg-slate-100 text-left text-slate-600"><th class="px-3 py-2 font-semibold">ID</th><th class="px-3 py-2 font-semibold">Tajuk Cadangan</th><th class="px-3 py-2 font-semibold">Syarikat</th><th class="px-3 py-2 font-semibold">Status</th><th class="px-3 py-2 font-semibold">Kemaskini</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>'
-            : '<p class="mt-3 text-sm text-slate-500">Tiada rekod ditemui bagi kategori ini.</p>';
+            ? '<div class="mt-3 overflow-x-auto"><table class="dashboard-inline-table min-w-full text-xs"><thead><tr class="dashboard-inline-header text-left"><th class="px-3 py-2 font-semibold">ID</th><th class="px-3 py-2 font-semibold">Tajuk Cadangan</th><th class="px-3 py-2 font-semibold">Syarikat</th><th class="px-3 py-2 font-semibold">Status</th><th class="px-3 py-2 font-semibold">Kemaskini</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>'
+            : '<p class="dashboard-inline-empty">Tiada rekod ditemui bagi kategori ini.</p>';
 
-        tableContainer.innerHTML = '<div class="flex items-center justify-between gap-3"><button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 text-base font-semibold text-slate-700 hover:bg-slate-100" data-role="back-to-chart" aria-label="Kembali ke carta">&#8592;</button><p class="text-sm font-semibold text-slate-900">Perincian: ' + escapeHtml(title) + ' <span class="text-slate-500">(' + safeRows.length + ')</span></p></div>' + bodyContent;
+        tableContainer.innerHTML = '<div class="flex items-center justify-between gap-3"><button type="button" class="dashboard-back-button inline-flex h-8 w-8 items-center justify-center rounded-full border text-base font-semibold" data-role="back-to-chart" aria-label="Kembali ke carta">&#8592;</button><p class="text-sm font-semibold text-slate-900">Perincian: ' + escapeHtml(title) + ' <span class="text-slate-500">(' + safeRows.length + ')</span></p></div>' + bodyContent;
 
         if (chartView) {
             chartView.classList.add('hidden');
@@ -281,9 +287,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const legendEl = document.getElementById('donut-legend-kpmo');
     donutData.forEach(function (item) {
         const row = document.createElement('div');
-        row.className = 'flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-sm hover:bg-slate-50';
+        row.className = 'dashboard-legend-row flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-sm';
         row.setAttribute('data-detail-label', item.label);
-        row.innerHTML = '<span class="flex items-center gap-2"><span style="background:' + item.color + '" class="inline-block h-2.5 w-2.5 rounded-full shrink-0"></span><span class="text-slate-600">' + item.label + '</span></span><span class="font-semibold text-slate-900">' + item.value + '</span>';
+        row.innerHTML = '<span class="flex items-center gap-2"><span style="background:' + item.color + '" class="inline-block h-2.5 w-2.5 rounded-full shrink-0"></span><span class="dashboard-legend-label">' + item.label + '</span></span><span class="dashboard-legend-value font-semibold">' + item.value + '</span>';
         row.addEventListener('click', function () {
             renderDetailTable('donut', item.label, donutDetails[item.label] || []);
         });

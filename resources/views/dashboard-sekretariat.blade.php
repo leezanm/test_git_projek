@@ -12,7 +12,6 @@
     $requiresSekretariatAction = [
         'menunggu_tawaran' => $stats['menunggu_tawaran'] > 0,
         'baru' => $stats['baru'] > 0,
-        'diproses' => $stats['diproses'] > 0,
         'semakan_perjanjian' => $stats['semakan_perjanjian'] > 0,
         'semakan_serahan' => $stats['semakan_serahan'] > 0,
     ];
@@ -32,7 +31,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-2">
         <a href="{{ $requiresSekretariatAction['baru'] ? route('permohonan.index', ['status_group' => 'baru']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['baru'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['baru'] ? 'active' : 'idle' }}" data-action-tone="amber" class="dashboard-stat-card sek-action-card block rounded-[24px] border p-5 shadow-sm transition {{ $requiresSekretariatAction['baru'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['baru'] ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white' }}">
             <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresSekretariatAction['baru'] ? 'text-amber-700' : 'text-slate-500' }}">Permohonan Baru</p>
             <p class="mt-3 text-3xl font-bold {{ $requiresSekretariatAction['baru'] ? 'text-amber-900' : 'text-slate-900' }}">{{ $stats['baru'] }}</p>
@@ -47,12 +46,6 @@
             <p class="mt-3 text-3xl font-bold {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'text-rose-900' : 'text-slate-900' }}">{{ $stats['menunggu_tawaran'] }}</p>
             <p class="mt-2 text-sm {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'text-rose-700' : 'text-slate-500' }}">Permohonan diluluskan Ketua PMO — muat naik surat tawaran untuk aktifkan fasa perjanjian.</p>
             <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresSekretariatAction['menunggu_tawaran'] ? 'text-rose-700' : 'text-slate-400' }}">{{ $requiresSekretariatAction['menunggu_tawaran'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
-        </a>
-        <a href="{{ $requiresSekretariatAction['diproses'] ? route('permohonan.index', ['status_group' => 'sedang_diproses']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['diproses'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['diproses'] ? 'active' : 'idle' }}" data-action-tone="amber" class="dashboard-stat-card sek-action-card block rounded-[24px] border p-5 shadow-sm transition {{ $requiresSekretariatAction['diproses'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['diproses'] ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white' }}">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] {{ $requiresSekretariatAction['diproses'] ? 'text-amber-700' : 'text-slate-500' }}">Sedang Diproses</p>
-            <p class="mt-3 text-3xl font-bold {{ $requiresSekretariatAction['diproses'] ? 'text-amber-900' : 'text-slate-900' }}">{{ $stats['diproses'] }}</p>
-            <p class="mt-2 text-sm {{ $requiresSekretariatAction['diproses'] ? 'text-amber-700' : 'text-slate-500' }}">Permohonan yang sedang bergerak dalam aliran semakan.</p>
-            <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] {{ $requiresSekretariatAction['diproses'] ? 'text-amber-700' : 'text-slate-400' }}">{{ $requiresSekretariatAction['diproses'] ? 'Klik untuk tindakan' : 'Tiada tindakan' }}</p>
         </a>
         <a href="{{ $requiresSekretariatAction['semakan_perjanjian'] ? route('permohonan.index', ['status_group' => 'perjanjian_semakan']) : '#' }}" aria-disabled="{{ $requiresSekretariatAction['semakan_perjanjian'] ? 'false' : 'true' }}" data-action-state="{{ $requiresSekretariatAction['semakan_perjanjian'] ? 'active' : 'idle' }}" data-action-tone="violet" class="dashboard-stat-card sek-action-card block rounded-[24px] border-2 p-5 shadow-sm transition {{ $requiresSekretariatAction['semakan_perjanjian'] ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer' : 'cursor-not-allowed opacity-80' }} {{ $requiresSekretariatAction['semakan_perjanjian'] ? 'border-violet-300 bg-violet-50' : 'border-slate-200 bg-white' }}">
             <div class="flex items-start justify-between">
@@ -216,20 +209,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const safeRows = Array.isArray(rows) ? rows : [];
         const tableRows = safeRows.map(function (row) {
-            return '<tr class="border-t border-slate-200">'
-                + '<td class="px-3 py-2 text-slate-700"><a href="/permohonan/' + encodeURIComponent(row.id) + '" class="font-semibold text-blue-700 hover:underline">#' + escapeHtml(row.id) + '</a></td>'
-                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.tajuk_cadangan) + '</td>'
-                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.nama_syarikat) + '</td>'
-                + '<td class="px-3 py-2 text-slate-700">' + escapeHtml(row.status) + '</td>'
-                + '<td class="px-3 py-2 text-slate-500">' + escapeHtml(row.updated_at) + '</td>'
+            return '<tr class="dashboard-inline-row">'
+                + '<td class="px-3 py-2 dashboard-inline-cell"><a href="/permohonan/' + encodeURIComponent(row.id) + '" class="dashboard-inline-link">#' + escapeHtml(row.id) + '</a></td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell">' + escapeHtml(row.tajuk_cadangan) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell">' + escapeHtml(row.nama_syarikat) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell">' + escapeHtml(row.status) + '</td>'
+                + '<td class="px-3 py-2 dashboard-inline-cell-muted">' + escapeHtml(row.updated_at) + '</td>'
                 + '</tr>';
         }).join('');
 
         const bodyContent = safeRows.length > 0
-            ? '<div class="mt-3 overflow-x-auto"><table class="min-w-full text-xs"><thead><tr class="bg-slate-100 text-left text-slate-600"><th class="px-3 py-2 font-semibold">ID</th><th class="px-3 py-2 font-semibold">Tajuk Cadangan</th><th class="px-3 py-2 font-semibold">Syarikat</th><th class="px-3 py-2 font-semibold">Status</th><th class="px-3 py-2 font-semibold">Kemaskini</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>'
-            : '<p class="mt-3 text-sm text-slate-500">Tiada rekod ditemui bagi kategori ini.</p>';
+            ? '<div class="mt-3 overflow-x-auto"><table class="dashboard-inline-table min-w-full text-xs"><thead><tr class="dashboard-inline-header text-left"><th class="px-3 py-2 font-semibold">ID</th><th class="px-3 py-2 font-semibold">Tajuk Cadangan</th><th class="px-3 py-2 font-semibold">Syarikat</th><th class="px-3 py-2 font-semibold">Status</th><th class="px-3 py-2 font-semibold">Kemaskini</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>'
+            : '<p class="dashboard-inline-empty">Tiada rekod ditemui bagi kategori ini.</p>';
 
-        tableContainer.innerHTML = '<div class="flex items-center justify-between gap-3"><button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 text-base font-semibold text-slate-700 hover:bg-slate-100" data-role="back-to-chart" aria-label="Kembali ke carta">&#8592;</button><p class="text-sm font-semibold text-slate-900">Perincian: ' + escapeHtml(title) + ' <span class="text-slate-500">(' + safeRows.length + ')</span></p></div>' + bodyContent;
+        tableContainer.innerHTML = '<div class="flex items-center justify-between gap-3"><button type="button" class="dashboard-back-button inline-flex h-8 w-8 items-center justify-center rounded-full border text-base font-semibold" data-role="back-to-chart" aria-label="Kembali ke carta">&#8592;</button><p class="text-sm font-semibold text-slate-900">Perincian: ' + escapeHtml(title) + ' <span class="text-slate-500">(' + safeRows.length + ')</span></p></div>' + bodyContent;
 
         if (chartView) {
             chartView.classList.add('hidden');
@@ -284,8 +277,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const legendEl = document.getElementById('donut-legend-sek');
     donutData.forEach(function (item) {
         const row = document.createElement('div');
-        row.className = 'flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-sm hover:bg-slate-50';
-        row.innerHTML = '<span class="flex items-center gap-2"><span style="background:' + item.color + '" class="inline-block h-2.5 w-2.5 rounded-full shrink-0"></span><span class="text-slate-600">' + item.label + '</span></span><span class="font-semibold text-slate-900">' + item.value + '</span>';
+        row.className = 'dashboard-legend-row flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-sm';
+        row.innerHTML = '<span class="flex items-center gap-2"><span style="background:' + item.color + '" class="inline-block h-2.5 w-2.5 rounded-full shrink-0"></span><span class="dashboard-legend-label">' + item.label + '</span></span><span class="dashboard-legend-value font-semibold">' + item.value + '</span>';
         row.addEventListener('click', function () {
             renderDetailTable('donut', item.label, donutDetails[item.label] || []);
         });
