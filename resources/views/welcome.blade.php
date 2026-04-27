@@ -258,52 +258,6 @@
         </div>
     </section>
 
-    <!-- SKOP PROGRAM -->
-    <section style="padding:80px 0;background:linear-gradient(180deg,#f1f5f9 0%,#e8eef7 100%);">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16">
-                <span class="pill-light">Skop Pelaksanaan</span>
-                <h2 class="mt-4 text-3xl md:text-4xl font-black text-slate-900 tracking-tight">Skop Program</h2>
-                <p class="mt-3 text-slate-500 max-w-md mx-auto text-base">Tiga aktiviti teras yang akan dilaksanakan sepanjang program berjalan.</p>
-            </div>
-
-            <div class="grid md:grid-cols-3 gap-6">
-                <div class="skop-card">
-                    <div class="flex items-center justify-between mb-5">
-                        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);display:flex;align-items:center;justify-content:center;">
-                            <svg style="width:20px;height:20px;color:#1d4ed8;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-                        </div>
-                        <span style="font-size:2rem;font-weight:900;color:#60a5fa;letter-spacing:-1px;opacity:0.55;text-shadow:0 1px 0 rgba(255,255,255,0.65);">01</span>
-                    </div>
-                    <h4 class="font-bold text-slate-900 mb-3 text-base">Persekitaran Sandbox</h4>
-                    <p class="text-slate-500 text-sm leading-relaxed">Membangunkan persekitaran sandbox yang menjalankan piawaian PQC cadangan antarabangsa serta calon PQC MySEAL pada teknologi yang dicadangkan oleh organisasi.</p>
-                </div>
-
-                <div class="skop-card" style="background:linear-gradient(145deg,#f0f4ff 0%,#fff 100%);border-color:#c7d7fe;">
-                    <div class="flex items-center justify-between mb-5">
-                        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#e0e7ff,#c7d2fe);display:flex;align-items:center;justify-content:center;">
-                            <svg style="width:20px;height:20px;color:#4338ca;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                        </div>
-                        <span style="font-size:2rem;font-weight:900;color:#818cf8;letter-spacing:-1px;opacity:0.55;text-shadow:0 1px 0 rgba(255,255,255,0.65);">02</span>
-                    </div>
-                    <h4 class="font-bold text-slate-900 mb-3 text-base">Analisis &amp; Penilaian</h4>
-                    <p class="text-slate-500 text-sm leading-relaxed">Melaksanakan analisis dan penilaian terhadap piawaian PQC cadangan antarabangsa serta calon PQC MySEAL pada teknologi yang dicadangkan oleh organisasi.</p>
-                </div>
-
-                <div class="skop-card" style="background:linear-gradient(145deg,#f0fffe 0%,#fff 100%);border-color:#99f6e4;">
-                    <div class="flex items-center justify-between mb-5">
-                        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#ccfbf1,#99f6e4);display:flex;align-items:center;justify-content:center;">
-                            <svg style="width:20px;height:20px;color:#0f766e;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        </div>
-                        <span style="font-size:2rem;font-weight:900;color:#2dd4bf;letter-spacing:-1px;opacity:0.55;text-shadow:0 1px 0 rgba(255,255,255,0.65);">03</span>
-                    </div>
-                    <h4 class="font-bold text-slate-900 mb-3 text-base">Laporan Analisis</h4>
-                    <p class="text-slate-500 text-sm leading-relaxed">Menghasilkan laporan analisis dan penilaian komprehensif bagi setiap organisasi yang menyertai program ini.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- CTA -->
     @guest
     <section class="relative overflow-hidden" style="padding:80px 0; background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(6,182,212,0.14) 0%, transparent 60%), radial-gradient(ellipse 60% 80% at 15% 80%, rgba(59,130,246,0.14) 0%, transparent 55%), linear-gradient(150deg, #050b1f 0%, #0b1d47 30%, #0a3264 62%, #07496f 100%); background-image: linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px), radial-gradient(ellipse 80% 60% at 70% 40%, rgba(6,182,212,0.14) 0%, transparent 60%), radial-gradient(ellipse 60% 80% at 15% 80%, rgba(59,130,246,0.14) 0%, transparent 55%), linear-gradient(150deg, #050b1f 0%, #0b1d47 30%, #0a3264 62%, #07496f 100%); background-size: 60px 60px, 60px 60px, auto, auto, auto;">
